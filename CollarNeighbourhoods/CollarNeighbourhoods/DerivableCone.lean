@@ -486,7 +486,7 @@ lemma Convex.posTangentConeAt_eq_closure {s : Set E} (hs : Convex ℝ s) {p : E}
     simp only [mem_ofPred_eq] at he
     have he' : ∀ n, ∃ (r : ℝ), 0 < r ∧ p + r • e n ∈ s ∧ ‖r • e n‖ ≤ 1 / (n + 1) := by
       intro n
-      obtain ⟨r , hr, hrp⟩ := he n
+      obtain ⟨r, hr, hrp⟩ := he n
       by_cases! hen : ‖e n‖ = 0
       · use r
         simp [norm_smul_of_nonneg hr.le, hen, hr, hrp, (cast_add_one_pos n).le]
@@ -501,10 +501,7 @@ lemma Convex.posTangentConeAt_eq_closure {s : Set E} (hs : Convex ℝ s) {p : E}
       · rw [norm_smul_of_nonneg h0.le (e n), inf_mul₀ (norm_nonneg (e n))]
         apply (min_le_right _ _).trans
         rw [mul_inv_rev, one_div, mul_comm, mul_inv_cancel_left₀ hen]
-    let f n := Classical.choose (he' n)
-    have hf0 n : 0 < f n := (Classical.choose_spec (he' n)).1
-    have hfs n : p + f n • e n ∈ s := (Classical.choose_spec (he' n)).2.1
-    have hfe n : ‖f n • e n‖ ≤ 1 / (n + 1) := (Classical.choose_spec (he' n)).2.2
+    choose f hf0 hfs hfe using he'
     have hf0' n : 0 < (f n)⁻¹ := by simp [hf0 n]
     let g n : NNReal := ⟨(f n)⁻¹, (hf0' n).le⟩
     rw [mem_tangentConeAt_iff_exists_seq]
@@ -584,7 +581,7 @@ lemma Convex.derivableCone_subset {s : Set E} (hs : Convex ℝ s) {p : E} :
     refine hus _ (hεu ⟨inv_nonneg.2 this.le, ?_⟩)
     apply le_trans ?_ hN.le
     rw [one_div, inv_le_inv₀ this (cast_add_one_pos N)]
-    apply le_add_of_nonneg_right (cast_nonneg' n)
+    exact le_add_of_nonneg_right (cast_nonneg' n)
   · rw [tendsto_iff_seq_tendsto] at this
     apply this
     exact tendsto_inv_atTop_nhdsGT_zero.comp

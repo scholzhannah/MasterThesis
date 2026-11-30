@@ -558,7 +558,7 @@ The next lemma we need is the following for which the proof is inspired by \cite
 \todo[inline]{I expect this also holds for elements of the closure. 
 Verify this if I find the time.}
 
-\begin{lem}
+\begin{lem}\label{lem:derivableConeClosed}
 Let $p \in C$. 
 Then the derivable cone to $C$ at $p$ is closed in $E$. 
 \end{lem}
@@ -726,9 +726,29 @@ Otherwise we get
 \end{equation*}
 
 For the other direction, let $v$ be in the sequential closure of the feasible cone to $C$ at $p$. 
+Then there is a sequence $w \colon \bN \to E$ in the feasible closure with $\lim_{n \to \infty} w_n = v$. 
+For each $n \in \bN$ there is $r_n \in \bR_{>}$ such that $r_n \cdot w_n + p\in C$.
+By the convexity of $C$ we can assume without loss of generality that the $r_n$ are chosen in such a way that 
+\begin{equation*}
+\norm{r_n \cdot w_n} \le \frac{1}{n + 1}.
+\end{equation*}
 
-\todo[inline]{Continue here}
-
+To show that $v$ in in the tangent cone, we consider the sequences 
+\begin{equation*}
+c \colon \bN \to \bR_\ge, n \mapsto \inv{r_n}
+\end{equation*}
+and 
+\begin{equation*}
+d \colon \bN \to E, n \mapsto r_n \cdot w_n.
+\end{equation*}
+First, we have 
+\begin{equation*}
+\norm{d_n} = \norm{r_n \cdot w_n} \le \frac{1}{n + 1}
+\end{equation*}
+and thus $\lim_{n \to \infty} d_n = 0$. 
+Second, $p + d_n = p + r_n \cdot w_n \in C$ by assumption. 
+Lastly, $\lim_{n \to \infty} c_n \cdot d_n = \lim{n \to \infty} \inv{r_n} \cdot (r_n \cdot w_n) = \lim_{n \to \infty} w_n = v$. 
+Therefore, $v$ lies in the tangent cone to $C$ at $p$. 
 \end{proof}
 
 
@@ -737,15 +757,48 @@ Now we just need to show the following:
 \begin{lem}
 Let $C$ be convex and $p \in C$. Then the derivable cone to $C$ at $p$ equals the closure of the feasible cone to $C$ at $p$.
 \end{lem}
+\begin{proof}
+We again show both directions. 
+For the forward direction let $v$ be derivable within $C$ at $p$. 
+Take $\varepsilon > 0$ and $\gamma \colon [0, \varepsilon) \to E$ such that $\gamma$ is derivable at $0$ with $\gamma'(0) = v$, $\gamma(0) = p$ and $\gamma ([0, \varepsilon)) \subseteq C$.
+We now want to show such that $v$ is in the sequential closure of the feasible cone to $C$ at $p$. 
+Pick $N \in \bN$ such that $\frac{1}{N + 1} < \varepsilon$. 
+We consider the sequence 
+\begin{equation*}
+w \colon \bN \to E, n \mapsto \frac{\gamma\left(\frac{1}{N + 1 + n}\right)}{\frac{1}{N + 1 + n}}. 
+\end{equation*} 
+Because the derivative to $\gamma$ at $0$ is $v$, we know that $\lim_{n \to \infty} w_n = v$. 
+Thus it suffices to show that $w_n$ is in the feasible cone to $C$ at $p$ for all $n \in \bN$.
+For every $n \in \bN$ we have 
+\begin{equation*}
+\begin{split}
+\frac{1}{N + 1 + n} \cdot w_n + p &= \frac{1}{N + 1 + n} \cdot \frac{\gamma\left(\frac{1}{N + 1 + n}\right)}{\frac{1}{N + 1 + n}} + p \\
+&= \gamma\left(\frac{1}{N + 1 + n}\right) \\
+&\in \gamma([0, \varepsilon)) \\
+&\subseteq C
+\end{split}
+\end{equation*}
+and thus $w_n$ is in the feasible cone.
+
+For the backward direction, we first note that because the derivable cone is closed by Lemma \ref{lem:derivableConeClosed}, it suffices to show that the feasible cone to $C$ at $p$ is a subset of the derivable cone. 
+So let $v$ be in the feasible cone to $C$ at $p$. 
+Pick $r > 0$ such that $r \cdot v + p \in C$. 
+We want to show that 
+\begin{equation*}
+\gamma \colon [0 , r) \to E, i \mapsto i \cdot v + p
+\end{equation*}
+witnesses that $v$ is derivable within $C$ at $p$. 
+Clearly, $\gamma$ is derivable at $0$ with derivative $v$. 
+Additionally, $\gamma(0) = 0 \cdot v + p = p$ and because $C$ is convex, we know $\gamma([0, r)) \subseteq C$. 
+\end{proof}
+
+Now we can derive the desired result: 
 
 \begin{cor}\label{lem:derivConeEqTanCone}
 Let $C$ be convex and $p \in C$. Then the derivable cone and the tangent to $C$ at $p$ agree. 
 \end{cor}
+\begin{proof}
+This is a combination of the two previous lemmas. 
+\end{proof}
 
-\begin{lem}
-Let $C$ be convex and $p \in C$. Then any vector $v$ in the tangent cone to $C$ at $p$ is derivable within $C$ at $p$.
-\end{lem}
-
-Here I should show that this is equivalent to the tangent cone for convex sets. 
-
-\input{chapter_inwardPointing/section_integralCurve.tex}
+\todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}
