@@ -528,7 +528,7 @@ Thus let $v_1$ and $v_2$ be derivable vectors in $C$ at $p$.
 Then there are $\varepsilon_1, \varepsilon_2 > 0$ and $\gamma_1 \colon [0, \varepsilon_1) \to E$ and $\gamma_2 \colon [0, \varepsilon_2) \to E$ such that $\gamma_1$ and $\gamma_2$ are differentiable at $0$, we get $\gamma_1([0, \varepsilon_1)), \gamma_2([0, \varepsilon_2)) \subseteq C$, $\gamma_1(0) = \gamma_2(0) = p$ and $\gamma_1'(0)=v_1$ and $\gamma_2'(0) = v_2$.
 Let $a, b \in [0, 1]$ such that $a + b = 1$. 
 We need to show that $a \cdot v_1 + b \cdot v_2$ is derivable. 
-We set $\varepsilon \coloneq \min \varepsilon_1 \varepsilon_2$ and define $\gamma \colon [0, \varepsilon) \to E, x \mapsto a \cdot \gamma_1(x) + b \cdot \gamma_2(x)$.  
+We set $\varepsilon \coloneq \min (\varepsilon_1, \varepsilon_2$) and define $\gamma \colon [0, \varepsilon) \to E, x \mapsto a \cdot \gamma_1(x) + b \cdot \gamma_2(x)$.  
 Then we know that $\gamma$ is differentiable at $0$ and we get $\gamma (0) = a \cdot p + b \cdot p = p$. Additionally 
 \begin{equation*}
 \gamma'(0) = a \cdot \gamma_1'(0) + b \cdot \gamma_2'(0) = a \cdot v_1 + b \cdot v_2
@@ -696,7 +696,7 @@ We obtain $r, s > 0$ such that $r \cdot x + p, s \cdot y + p \in C$.
 Then 
 \begin{equation*}
 \begin{split}
-\frac{r * s}{r + s} \cdot (x + y) + p &= \Bigl(\frac{s}{r + s} \cdot (r \cdot x)\Bigr) + \Bigl(\frac{r}{r + s} \cdot (s \cdot y)\Bigr) + p \\
+\frac{r \cdot s}{r + s} \cdot (x + y) + p &= \Bigl(\frac{s}{r + s} \cdot (r \cdot x)\Bigr) + \Bigl(\frac{r}{r + s} \cdot (s \cdot y)\Bigr) + p \\
 &= \frac{s}{r + s} \cdot (r \cdot x + p) + \frac{r}{r + s} \cdot (s \cdot y + p) \in C \\
 \end{split}
 \end{equation*}
@@ -747,7 +747,7 @@ First, we have
 \end{equation*}
 and thus $\lim_{n \to \infty} d_n = 0$. 
 Second, $p + d_n = p + r_n \cdot w_n \in C$ by assumption. 
-Lastly, $\lim_{n \to \infty} c_n \cdot d_n = \lim{n \to \infty} \inv{r_n} \cdot (r_n \cdot w_n) = \lim_{n \to \infty} w_n = v$. 
+Lastly, $\lim_{n \to \infty} c_n \cdot d_n = \lim_{n \to \infty} \inv{r_n} \cdot (r_n \cdot w_n) = \lim_{n \to \infty} w_n = v$. 
 Therefore, $v$ lies in the tangent cone to $C$ at $p$. 
 \end{proof}
 

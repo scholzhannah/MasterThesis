@@ -63,7 +63,7 @@ Then there is a function
 \end{equation*}
 such that for all $x \in s \cap \closedBall{r}{x_0}$ the function $\alpha$ is differentiable in the second variable and for all $t \in[\minsub{t}, \maxsub{t}]$ we get 
 \begin{enumerate}
-    \item $\alpha(x, t_0) = x$, 
+    \item $\alpha(x, \minsub{t}) = x$, 
     \item $\partial_2 \alpha(x, t) = f(t, \alpha(x, t))$, 
     \item $\alpha(x, t) \in s$ and 
     \item $\alpha$ is continuous. 
@@ -102,7 +102,6 @@ We can express $\fM$ as the intersection of the following three sets:
 In any metric space, the set of function that is Lipschitz with a specific constant is closed. Thus the first set is closed. 
 The second set is closed since the function $g \mapsto \norm{g (\minsub{t}) - x_0}$ is continuous. 
 And the last set is closed because $s$ is closed. 
-
 Thus, as the intersection of these three sets, $\fM$ is also closed. 
 
 \end{proof}
@@ -110,11 +109,13 @@ Thus, as the intersection of these three sets, $\fM$ is also closed.
 Let us now define the relevant contraction: 
 
 \begin{defi}\label{defi:contraction}
-We define the function $C \colon \fM \to ([\minsub{t}, \maxsub{t}] \to E)$ as 
+
+Let $x$ be in $s \cap \closedBall{r}{x_0}$.
+Then we define the function $C_x \colon \fM \to ([\minsub{t}, \maxsub{t}] \to E)$ as 
 \begin{equation*}
     \begin{split}
         C(g) \colon [\minsub{t}, \maxsub{t}] &\to E \\
-        t &\mapsto x_0 + \int_{\minsub{t}}^t f(x, g(x)) \diff x
+        t &\mapsto x + \int_{\minsub{t}}^t f(y, g(y)) \diff y
     \end{split}
 \end{equation*}
 \end{defi}
@@ -139,12 +140,16 @@ Take any $t \in [\minsub{t}, \maxsub{t}]$. Then
         &\le a - r + r = a
     \end{split}
 \end{equation*}
-where in (2) we used both of the conditions imposed on $g$. 
+where in (1) we used both of the conditions imposed on $g$. 
 \end{proof}
 
 \begin{lem}\label{lem:contFunInInt}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$ and let $g \in \fM$. 
-Then the function $[\minsub{t}, \maxsub{t}] \to E, t \mapsto f ((t, g(t)))$ is continuous. 
+Let $f$ be Picard-Lindelöf and let $g \in \fM$. 
+Then the function 
+\begin{equation*}
+[\minsub{t}, \maxsub{t}] \to E, t \mapsto f (t, g(t))
+\end{equation*}
+is continuous. 
 \end{lem}
 \begin{proof}
 Using the above lemma and the fact that $g$ is continuous on $s$, it suffices to show that $f$ is continuous on $[\minsub{t}, \maxsub{t}] \times (s \cap \closedBall{a}{x_0})$. 
@@ -152,8 +157,8 @@ This then follows from conditions \ref{PicLindLipschitz} and \ref{PicLindCont} o
 \end{proof}
 
 \begin{lem}\label{lem:lipschitzFun}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$ and let $g \in \fM$. 
-Then $C(g)$ is Lipschitz continuous with constant $L$. 
+Let $x \in E$, $f$ be Picard-Lindelöf and $g \in \fM$. 
+Then $C_x(g)$ is Lipschitz continuous with constant $L$. 
 \end{lem}
 
 \begin{proof}
@@ -161,30 +166,32 @@ Take $t_1, t_2 \in [\minsub{t}, \maxsub{t}]$. We assume that $t_2 \le t_1$
 Then we get 
 \begin{equation*}
     \begin{split}
-        &\norm{C(f)(t_1) - C(f)(t_2)} \\
-        =& \norm{x_0 + \int_{\minsub{t}}^{t_1} f(x, g(x)) \diff x - (x_0 + \int_{\minsub{t}}^{t_2} f(x, g(x)) \diff x)} \\ 
-        \stackrel{(1)}{=}& \norm{\int_{t_2}^{t_1} f(x, g(x)) \diff x} \\ 
-        \le& \int_{t_2}^{t_1} \norm{f(x, g(x))} \diff x \\ 
-        \stackrel{(2)}{\le}& \int_{t_2}^{t_1} L \diff x \\ 
+        &\norm{C_x(f)(t_1) - C_x(f)(t_2)} \\
+        =& \norm{x + \int_{\minsub{t}}^{t_1} f(y, g(y)) \diff y - \left(x + \int_{\minsub{t}}^{t_2} f(y, g(y)) \diff y\right)} \\ 
+        \stackrel{(1)}{=}& \norm{\int_{t_2}^{t_1} f(y, g(y)) \diff y} \\ 
+        \le& \int_{t_2}^{t_1} \norm{f(y, g(y))} \diff y \\ 
+        \stackrel{(2)}{\le}& \int_{t_2}^{t_1} L \diff y \\ 
         =& L(t_1 - t_2)
     \end{split}
 \end{equation*}
-where in (1) we used that the function $x \mapsto f(x, g(x))$ is continuous by Lemma \ref{lem:contFunInInt} and thus integrable. 
-In (2), we used Lemma \ref{lem:contFunInInt} and condition \ref{PicLindLipschitz} of $f$ being Picard-Lindelöf.
+where in (1) we used that the function $y \mapsto f(y, g(y))$ is continuous by Lemma \ref{lem:contFunInInt} and thus integrable. 
+In (2), we used Lemma \ref{lem:contFunInInt} and condition \ref{PicLindNorm} of $f$ being Picard-Lindelöf.
 \end{proof}
 
-Now we want to show that the range of $C(f)$ lies in $s$. 
+Now we want to show that the range of $C_x(f)$ lies in $s$. 
 
 \begin{lem}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$ and let $g \in \fM$. 
-Then $C(g)([\minsub{t}, \maxsub{t}]) \subseteq s$. 
+Let $x \in s \cap \closedBall{r}{x_0}$, let $f$ be Picard-Lindelöf and $g \in \fM$. 
+Then we get $C_x(g)([\minsub{t}, \maxsub{t}]) \subseteq s$. 
 \end{lem}
 
 \begin{proof}
 Let $t \in [\minsub{t}, \maxsub{t}]$. 
-For $t = \minsub{t}$ this is clear. 
+For $t = \minsub{t}$ it is clear that $C_x(g)(\minsub{t}) = x \in s$. 
 So let us assume $t > \minsub{t}$.
-We want to apply condition \ref{PicLindShape} of $f$ being derivable. 
+We need to show that $C_x(g)(t) \in s$.
+To do that we want to apply condition \ref{PicLindShape} of $f$ being Picard-Lindelöf. 
+\todo[inline]{Continue adapting the proof here.}
 To do that we need to show that $C(f)(t) - x_0$ is derivable within $s$ at $x_0$ and $\norm{C(f)(t)} \le a$. 
 The second condition holds by Lemma \ref{lem:funInBall} since 
 $C(f)(\minsub{t}) = x_0 \in \closedBall{r}{x_0}$ and $C(f)$ is Lipschitz with constant $L$ by Lemma \ref{lem:lipschitzFun}. 
