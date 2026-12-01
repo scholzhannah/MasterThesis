@@ -342,13 +342,13 @@ lemma lipschitzWith_picard (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a 
 
 lemma mem_derivableCone_compProj (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r L K)
     (hx : x ∈ closedBall x₀ r ∩ s)
-    (α : FunSpaceWithin s tmin tmax x₀ hx₀ h r L) (t : Icc tmin tmax) (t' : ℝ)
-    (ht' : t' ∈ Icc tmin t) :
+    (α : FunSpaceWithin s tmin tmax x₀ hx₀ h r L) (t' : ℝ)
+    (ht' : t' ∈ Icc tmin tmax) :
     f t' (compProj h α t') ∈ derivableCone x (hf.convex x hx) := by
   apply inwardPointing.derivableWithinAt
   apply hf.isInwardPointing _ _ hx
-  use t', ⟨ht'.1, ht'.2.trans t.2.2⟩
-  have hf' := hf.lipschitzOnWith t' ⟨ht'.1, ht'.2.trans t.2.2⟩
+  use t', ⟨ht'.1, ht'.2⟩
+  have hf' := hf.lipschitzOnWith t' ⟨ht'.1, ht'.2⟩
   rw [lipschitzOnWith_iff_norm_sub_le] at hf'
   have h1 : x₀ ∈ closedBall x₀ a ∩ s := by simp [hx₀]
   have h2 : (compProj h α t') ∈ closedBall x₀ a ∩ s :=
@@ -382,7 +382,7 @@ lemma range_picard_subset (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r
       intro y hy
       rw [uIoc_of_le t.2.1] at hy
       rw [SetLike.mem_coe]
-      exact mem_derivableCone_compProj h hf hx α t y (Ioc_subset_Icc_self hy)
+      exact mem_derivableCone_compProj h hf hx α y ⟨hy.1.le, hy.2.trans t.2.2⟩
     · rw [← intervalIntegrable_iff]
       exact intervalIntegrable_comp_compProj h hf α t
   · suffices picard f tmin x (compProj h α) t ∈ closedBall x a by simpa
@@ -729,31 +729,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} {s' 
 lemma continuousOn_uncurry (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r L K) :
     ContinuousOn (uncurry f) ((Icc tmin tmax) ×ˢ (closedBall x₀ a ∩ s)) :=
   continuousOn_prod_of_continuousOn_lipschitzOnWith' _ K hf.lipschitzOnWith hf.continuousOn
-
-/-
-structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : ℝ → E → E) (s : Set E) (s' : E → Set E) (tmin tmax : ℝ) (x₀ : E) (a r L K : ℝ≥0) :
-    Prop where
-  /-- The vector field at any time is Lipschitz with constant `K` within a closed ball. -/
-  lipschitzOnWith : ∀ t ∈ Icc tmin tmax, LipschitzOnWith K (f t) (closedBall x₀ a ∩ s)
-  /-- The vector field is continuous in time within a closed ball. -/
-  continuousOn : ∀ x ∈ closedBall x₀ a ∩ s, ContinuousOn (f · x) (Icc tmin tmax)
-  /-- `L` is an upper bound of the norm of the vector field. -/
-  norm_le : ∀ t ∈ Icc tmin tmax, ∀ x ∈ closedBall x₀ a ∩ s, ‖f t x‖ ≤ L
-  /-- The time interval of validity -/
-  mul_max_le : L * (tmax - tmin) ≤ a - r
-  /-- The set `s` is  convex. -/
-  convex : Convex ℝ s
-  isClosed : IsClosed s
-  convex' : ∀ x ∈ closedBall x₀ r ∩ s, Convex ℝ (s' x)
-  mem_set : ∀ x ∈ closedBall x₀ r ∩ s, x ∈ s' x
-  /-- The vector field is inward pointing within a closed ball. -/
-  isInwardPointing: ∀ v, ∀ x ∈ closedBall x₀ r ∩ s, (∃ t ∈ Icc tmin tmax, ‖f t x₀ - v‖ ≤ K * a) →
-    inwardPointing (s' x) x v
-  --norm_sub_le : ∀ t ∈ Icc tmin tmax, ‖f tmin x₀ - f t x₀‖ ≤ L * a
-  mem_of_derivableWithinAt : ∀ x ∈ closedBall x₀ r ∩ s,
-    ∀ v, derivableWithinAt (s' x) x v → ‖v‖ ≤ a → (x + v) ∈ s
--/
 
 lemma of_closedBall_subset (f : ℝ → E → E) (hs₂ : IsClosed s)
     {tmin tmax : ℝ} {x₀ : E} {a r L K : ℝ≥0} (hr : r > 0)

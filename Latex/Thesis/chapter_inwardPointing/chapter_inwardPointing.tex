@@ -4,7 +4,7 @@ Defining the notion of inward pointing vectors in manifolds with corners is subs
 
 Here is a common definition for manifolds with boundary without corners:
 
-\begin{defi}[\cite{Lee2006} p.\ 136]\label{defi:InwLee1}
+\begin{defi}[Inward Pointing, \cite{Lee2006} p.\ 136]\label{defi:InwLee1}
     Let $M$ be a smooth manifold with boundary without corners. Let $p \in M$. Then $v \in \tanspace{p}{M} \setminus \tanspace{p}{\boundary M}$ is inward pointing if and only if there is an $\varepsilon > 0$ and a smooth curve $\gamma \colon [0, \varepsilon) \to M$ such that $\gamma (0) = p$ and $\gamma' (0) = v$.
 \end{defi}
 
@@ -18,7 +18,7 @@ So for manifolds with corners we either need a completely new definition that in
 
 We first tried the first option and considered these candidates for definitions which we either came up with ourselves or found in the literature: 
 
-\begin{defi}[Our idea inspired by Definition \ref{defi:InwLee1}]
+\begin{defi}[Inward Pointing, our idea inspired by Definition \ref{defi:InwLee1}]
     Let $M$ be a smooth manifold with corners. 
     Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if there is an $\varepsilon > 0$ and a smooth curve $\gamma \colon [0, \varepsilon) \to M$ such that $\gamma (0) = p$, $\gamma' (0) = v$ and $\gamma ((0, \varepsilon)) \subseteq \interior{M}$.
 \end{defi}
@@ -49,7 +49,7 @@ Unfortunately, this definition doesn't exclude vectors tangent to the boundary:
 
 Then we found a definition by \citeauthor{Melrose1996} of inward pointing vector fields. Here is an adapted version for individual vectors:  
 
-\begin{defi}[adapted from \cite{Melrose1996} Definition 1.13.10]\label{defi:InwMelrose}
+\begin{defi}[Inward Pointing, adapted from \cite{Melrose1996} Definition 1.13.10]\label{defi:InwMelrose}
     Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if $\direcderiv{v}f (p) \ge 0$ for every non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$. 
 \end{defi}
 
@@ -65,7 +65,7 @@ For some manifolds this definition includes vectors tangent to the boundary:
 Thus this definition is clearly intended to define what we call ``realisable''. 
 To remedy this we came up with this definition: 
 
-\begin{defi}[Our idea inspired by Definition \ref{defi:InwMelrose}]\label{defi:InwMelrose2}
+\begin{defi}[Inward Pointing, our idea inspired by Definition \ref{defi:InwMelrose}]\label{defi:InwMelrose2}
     Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if there is a non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$ such that $\direcderiv{v}f (p) > 0$. 
 \end{defi}
 
@@ -86,7 +86,7 @@ This definition however does give the correct notion for smooth vector fields wh
 
 Lastly, here is another popular definition that falls into this category: 
 
-\begin{defi}[E.g.\ \cite{Joyce2009} Definition 2.2]
+\begin{defi}[Inward Pointing, e.g.\ \cite{Joyce2009} Definition 2.2]
     Let $M$ be a smooth manifold with corners. 
     Let $p \in M$ be a corner point of codimension $k$, i.e.\ let there be a chart $(U, \varphi)$ with $U \subseteq \bR^n_k = [0, \infty)^k \times \bR^{n - k}$ such that $0 \in U$ and $\varphi(U) = p$. 
     Then a vector $v \in \tanspace{p}{M}$ is inward pointing if and only if it is in $\derivat{\varphi}{0} ((0, \infty)^k \times \bR^{n - k})$ where $\derivat{\varphi}{0} \colon \bR^n = \tanspace{0}{\bR^n_k} \to \tanspace{p}{M}$.
@@ -187,7 +187,7 @@ So we can take the ``sensible notion'' in Remark \ref{rem:realcond2} to mean tha
 Now let us consider possibilities for the definition of realisability.
 The first was already provided to us in Definition \ref{defi:InwLee1}: 
 
-\begin{defi}[\cite{Lee2006} p.\ 136]
+\begin{defi}[Realisability, \cite{Lee2006} p.\ 136]
     Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is \emph{realisable} if and only if there is an $\varepsilon > 0$ and a smooth curve $\gamma \colon [0, \varepsilon) \to M$ such that $\gamma (0) = p$ and $\gamma' (0) = v$.
 \end{defi}
 
@@ -304,7 +304,7 @@ def derivableWithinAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 Again, the function $\gamma$ is taken to be total and instead we use predicates on the set $[0, \infty)$. 
 Additionally, we use the weaker condition that $\gamma (x)$ eventually lies in $s$ as $x$ approaches $0$ from the right. 
 This allows us to drop the $\varepsilon$ from Definition \ref{defi:derivability}.
-\todo[inline]{Explain the filter part either here or in the prerequisites}. 
+\todo[inline]{Explain the filter part either here or in the prerequisites.}
 
 We also define inward pointing vectors for normed spaces specifically in the same way as for manifolds: 
 
@@ -479,7 +479,7 @@ We now need to show that this definition of realisability does indeed equal our 
 
 For this we need to describe different convex cones. 
 Let us first define what a convex cone actually is: 
-\begin{defi}\label{defi:convexCone}
+\begin{defi}[Convex Cone]\label{defi:convexCone}
 Let $R$ be an ordered ring and $M$ a module over $R$. 
 A set $s \subseteq M$ is a \emph{convex cone} if 
 \begin{enumerate}
@@ -676,7 +676,7 @@ In (2) we used property \ref{point:normLT} of Claim \ref{claim:sequenceProps}.
 
 Now we need yet another cone: 
 
-\begin{defi}
+\begin{defi}[Feasible Cone]
 The set of all vectors $v$ such that there is an $r > 0$ such that $r \cdot v + p \in C$ is called the \emph{feasible cone} to $C$ at $p$.
 \end{defi}
 
@@ -754,7 +754,7 @@ Therefore, $v$ lies in the tangent cone to $C$ at $p$.
 
 Now we just need to show the following: 
 
-\begin{lem}
+\begin{lem}\label{lem:derivableConeFeasibleCone}
 Let $C$ be convex and $p \in C$. Then the derivable cone to $C$ at $p$ equals the closure of the feasible cone to $C$ at $p$.
 \end{lem}
 \begin{proof}
@@ -800,5 +800,29 @@ Let $C$ be convex and $p \in C$. Then the derivable cone and the tangent to $C$ 
 \begin{proof}
 This is a combination of the two previous lemmas. 
 \end{proof}
+
+\section{More on cones}
+
+There are some additional statements about cones which we will need later on. 
+
+Again, let $E$ be a normed space over $\bR$, let $C \subseteq E$ be a set and $p \in E$. 
+
+First, we want to prove an analogue of Lemma \ref{lem:derivableConeFeasibleCone} for inward pointing vectors. 
+We start with the following lemma:  
+
+\todo[inline]{Make up notation for the other cones.}
+
+\begin{lem}
+Let $C$ be convex with non-empty interior. 
+Then the closure of the feasible cone to $C$ at $p$ and the closure of the feasible cone to $\interior{C}$ at $p$ agree. 
+\end{lem}
+
+This allows us to derive
+
+\begin{lem}
+Let $C$ be convex with non-empty interior.
+Additionally, assume $p \in C$. 
+Then $\interior{\tancone{p}{C}}$ agrees with the feasible tangent cone to $\interior{C}$ at $p$.
+\end{lem}
 
 \todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}

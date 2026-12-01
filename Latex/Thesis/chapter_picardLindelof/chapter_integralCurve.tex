@@ -45,8 +45,8 @@ Then we say that $f$ is \emph{Picard-Lindelöf} with respect to these variables 
     \item \label{PicLindTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
     \item \label{PicLindSet} \emph{Set condition}: The set $s$ is closed.
     \item \label{PicLindFamily} \emph{Set family conditions}: For all $x \in s \cap \closedBall{a}{x_0}$ the set $s'_x$ is convex and $x \in s'_x$. 
-    \item \label{PicLindVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{a}{x_0}$ if there is a $t \in [\minsub{t}, \maxsub{t}]$ such that $\norm{v - f ((t, x_0))} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x_0$.
-    \item \label{PicLindShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{a}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x_0$ and fulfil $\norm{v} \le a$, we get $x_0 + v \in s$. 
+    \item \label{PicLindVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{a}{x_0}$ if there is a $t \in [\minsub{t}, \maxsub{t}]$ such that $\norm{v - f (t, x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
+    \item \label{PicLindShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{a}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
 \end{enumerate}
 \end{defi}
 
@@ -126,15 +126,15 @@ So let us prove this.
 We first need some helper lemmas: 
 
 \begin{lem}\label{lem:funInBall}
-Let $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that $g$ is Lipschitz continuous with constant $L$ and $f (\minsub{t}) \in \closedBall{r}{x_0}$. 
-Assume additionally that $L (\maxsub{t} - \minsub{t}) \le a - r$. Then for all $t \in [\minsub{t}, \maxsub{t}]$, we get $g (t) \in \closedBall{a}{x_0}$. 
-In particular, this lemma holds for all $g \in \fM$.
+Let $x \in E$ and $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that $g$ is Lipschitz continuous with constant $L$ and $f (\minsub{t}) \in \closedBall{r}{x}$. 
+Assume additionally that $L (\maxsub{t} - \minsub{t}) \le a - r$. Then for all $t \in [\minsub{t}, \maxsub{t}]$, we get $g (t) \in \closedBall{a}{x}$. 
+In particular, this lemma holds for all $g \in \fM$ with $x = x_0$.
 \end{lem}
 \begin{proof}
 Take any $t \in [\minsub{t}, \maxsub{t}]$. Then
 \begin{equation*}
     \begin{split}
-        \norm{g(t) - x_0} &\le \norm{g(t) - g(\minsub{t})} + \norm{g(\minsub{t}) - x_0} \\
+        \norm{g(t) - x} &\le \norm{g(t) - g(\minsub{t})} + \norm{g(\minsub{t}) - x} \\
         &\stackrel{(1)}{\le} \norm{t - \minsub{t}} + r \\ 
         &\le \norm{\maxsub{t} - \minsub{t}} + r \\
         &\le a - r + r = a
@@ -178,9 +178,30 @@ where in (1) we used that the function $y \mapsto f(y, g(y))$ is continuous by L
 In (2), we used Lemma \ref{lem:contFunInInt} and condition \ref{PicLindNorm} of $f$ being Picard-Lindelöf.
 \end{proof}
 
+\begin{lem}\label{lem:funInDerivableCone}
+Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$ and $g \in \fM$.
+Then for all $t \in [\minsub{t}, \maxsub{t}]$, we get that $f(t, g(t))$ lies in the derivable cone to $s'_x$ at $x$. 
+\end{lem}
+\begin{proof}
+Take an arbitrary $t \in [\minsub{t}, \maxsub{t}]$. 
+We show the stronger statement that $f(t, g(t))$ is inward pointing within $s'_x$ at $x$.
+We want to apply condition \ref{PicLindVect} of $f$ being Picard-Lindelöf. 
+To do that we show that $\norm{f(t, g(t)) - f(t, x_0)} \le Ka$. 
+We get: 
+\begin{equation*}
+    \begin{split}
+        \norm{f(t, g(t)) - f(t, x_0)} &\stackrel{(1)}{\le} K \norm{g(t) - x_0} \\
+        &\stackrel{(2)}{\le} K a 
+    \end{split}
+\end{equation*}
+
+where in (1) we used that $f$ is Lipschitz continuous in the second variable with constant $K$ by property \ref{PicLindLipschitz} of $f$ being Picard-Lindelöf. 
+In step (2) we used Lemma \ref{lem:funInBall}. 
+\end{proof}
+
 Now we want to show that the range of $C_x(f)$ lies in $s$. 
 
-\begin{lem}
+\begin{lem}\label{lem:funRangeSubset}
 Let $x \in s \cap \closedBall{r}{x_0}$, let $f$ be Picard-Lindelöf and $g \in \fM$. 
 Then we get $C_x(g)([\minsub{t}, \maxsub{t}]) \subseteq s$. 
 \end{lem}
@@ -191,78 +212,67 @@ For $t = \minsub{t}$ it is clear that $C_x(g)(\minsub{t}) = x \in s$.
 So let us assume $t > \minsub{t}$.
 We need to show that $C_x(g)(t) \in s$.
 To do that we want to apply condition \ref{PicLindShape} of $f$ being Picard-Lindelöf. 
-\todo[inline]{Continue adapting the proof here.}
-To do that we need to show that $C(f)(t) - x_0$ is derivable within $s$ at $x_0$ and $\norm{C(f)(t)} \le a$. 
+We need to show that $C_x(f)(t) - x$ is derivable within $s'_x$ at $x$ and $\norm{C_x(f)(t) - x} \le a$. 
 The second condition holds by Lemma \ref{lem:funInBall} since 
-$C(f)(\minsub{t}) = x_0 \in \closedBall{r}{x_0}$ and $C(f)$ is Lipschitz with constant $L$ by Lemma \ref{lem:lipschitzFun}. 
+$C_x(f)(\minsub{t}) = x \in \closedBall{r}{x}$ and $C_x(f)$ is Lipschitz with constant $L$ by Lemma \ref{lem:lipschitzFun}. 
 
-It is left to show that $C(f)(t) - x_0$ is derivable within $a$ at $x_0$. 
-Since the derivable cone is a cone, this is equivalent to showing that $(t - \minsub{t})^{-1} (C(f)(t) - x_0) = \fint_{\minsub{t}}^t f(x, g(x)) \diff x$ is derivable. 
-
-Since the derivable cone is closed and convex and $g$ is integrable, it suffices to show that for all $x \in [\minsub{t}, t]$, $f(x, g(x))$ is in the derivable cone to $s$ at $x$.
-We show the stronger statement that $f(x, g(x))$ is inward pointing. 
-We want to apply condition \ref{PicLindVect} of $f$ being Picard-Lindelöf. 
-To do that we show that $\norm{f(x, g(x)) - f(x, x_0)} \le Ka$. 
-We get: 
-\begin{equation*}
-    \begin{split}
-        \norm{f(x, g(x)) - f(x, x_0)} &\stackrel{(1)}{\le} K \norm{g(x) - x_0} \\
-        &\stackrel{(2)}{\le} K a 
-    \end{split}
-\end{equation*}
-
-where in (1) we used that $f$ is Lipschitz continuous in the second variable with constant $K$ by property \ref{PicLindLipschitz} of $f$ being Picard-Lindelöf. 
-In step (2) we used Lemma \ref{lem:funInBall}. 
+It is left to show that $C_x(f)(t) - x$ is derivable within $s'_x$ at $x$. 
+Since the derivable cone is a cone, this is equivalent to showing that $(t - \minsub{t})^{-1} (C_x(f)(t) - x) = \fint_{\minsub{t}}^t f(y, g(y)) \diff y$ is derivable. 
+Since the derivable cone is closed and convex and $g$ is integrable, it suffices to show that for all $y \in [\minsub{t}, t]$, $f(y, g(y))$ is in the derivable cone to $s'_x$ at $x$.
+We know this by Lemma \ref{lem:funInDerivableCone}. 
 This finishes the proof.
 \end{proof}
 
 \begin{cor}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$ and let $g \in \fM$. 
-Then $C(g) \in \fM$.
+Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$ and let $g \in \fM$. 
+Then we know $C_x(g) \in \fM$.
 \end{cor}
+\begin{proof}
+This is a combination of the Lemmas \ref{lem:lipschitzFun}, \ref{lem:funRangeSubset} and the fact that $C_x(g)(t_min) = x \in \closedBall{r}{x_0}$.
+\end{proof}
 
-The above corollary means that we can regard our function $C$ defined in Definition \ref{defi:contraction} as a function $C \colon \fM \to \fM$. 
+The above corollary means that we can regard our function $C$ defined in Definition \ref{defi:contraction} as a function $C_x \colon \fM \to \fM$. 
 
-We show that for some $n$, $C^n$ is a contraction. 
-This will allow us to obtain a fixed point of $C^n$ which is then also a fixed point of $C$. 
+We show that for some $n$, $C_x^n$ is a contraction. 
+This will allow us to obtain a fixed point of $C_x^n$ which is then also a fixed point of $C_x$. 
 
 We first show the following lemma: 
 
 \begin{lem}\label{lem:contraction}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$, $g_1, g_2 \in \fM$ and $n \in \bN$.
-Then 
+Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$ and $n \in \bN$.
+Then for all $g_1, g_2 \in \fM$, 
 \begin{equation*}
-    \norm{C^n(g_1) - C^n(g_2)}_\infty \le \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty.
+    \norm{C_x^n(g_1) - C_x^n(g_2)}_\infty \le \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty.
 \end{equation*}
 \end{lem}
 \begin{proof}
 We show by induction on $n$ that for all $t \in [\minsub{t}, \maxsub{t}]$, 
 \begin{equation*}
-    \norm{C^n(g_1)(t) - C^n(g_2)(t)} \le \frac{(K(t - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty.
+    \norm{C_x^n(g_1)(t) - C_x^n(g_2)(t)} \le \frac{(K(t - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty.
 \end{equation*}
 For $n = 0$, the inequality reduces to $\norm{g_1(t) - g_2(t)} \le \norm{g_1 - g_2}_\infty$ which is clearly true.
 
 Let us now assume that we have shown the inequality for $n$.
 We need to show it for $n + 1$. 
 
-\begin{equation*}
-    \begin{split}
-        &\norm{C^{n + 1}(g_1)(t) - C^{n + 1}(g_2)(t)} \\ 
-        &= \norm{(C (C^n(g_1))) (t) - (C (C^n(g_2))) (t)} \\ 
-        &= \norm{\int_{\minsub{t}}^t f(x, (C^n(g_1))(x)) - f(x, (C^n(g_2))(x)) \diff x} \\ 
-        &\le \int_{\minsub{t}}^t \norm{f(x, (C^n(g_1))(x)) - f(x, (C^n(g_2))(x))} \diff x \\
-        &\stackrel{(1)}{\le} \int_{\minsub{t}}^t K\norm{(C^n(g_1))(x) - (C^n(g_2))(x)} \diff x \\
-        &\stackrel{(2)}{\le} \int_{\minsub{t}}^t K\frac{(K(x - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty \diff x \\
-        &= \frac{(K(t - \minsub{t}))^{n + 1}}{(n + 1)!}\norm{g_1 - g_2}_\infty
-    \end{split}
-\end{equation*}
-In step (1) we used that $f$ is Lipschitz continuous with constant $K$ in the second variable by property \ref{PicLindLipschitz} of $f$ being Picard-Lindelöf. 
+{\allowdisplaybreaks
+\begin{align*}
+    &\norm{C_x^{n + 1}(g_1)(t) - C_x^{n + 1}(g_2)(t)} \\ 
+    &= \norm{(C_x (C_x^n(g_1))) (t) - (C_x (C_x^n(g_2))) (t)} \\ 
+    &= \norm{\int_{\minsub{t}}^t f(y, (C_x^n(g_1))(y)) - f(y, (C_x^n(g_2))(y)) \diff y} \\ 
+    &\le \int_{\minsub{t}}^t \norm{f(y, (C_x^n(g_1))(y)) - f(y, (C_x^n(g_2))(y))} \diff y \\
+    &\stackrel{(1)}{\le} \int_{\minsub{t}}^t K\norm{(C_x^n(g_1))(y) - (C_x^n(g_2))(y)} \diff y \\
+    &\stackrel{(2)}{\le} \int_{\minsub{t}}^t K\frac{(K(y - \minsub{t}))^n}{n!}\norm{g_1 - g_2}_\infty \diff y \\
+    &= \frac{(K(t - \minsub{t}))^{n + 1}}{(n + 1)!}\norm{g_1 - g_2}_\infty
+\end{align*}}
+
+In step (1) we used that $f$ is Lipschitz continuous with constant $K$ in the second variable by Property \ref{PicLindLipschitz} of $f$ being Picard-Lindelöf. 
 In step (2) we applied the induction hypothesis. 
 \end{proof}
 
 \begin{cor}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$, $g_1, g_2 \in \fM$ and $n \in \bN$.
-Then there exists a function in $\fM$ that is a fixed point of $C$.
+Let $f$ be Picard-Lindelöf and $x \in s \cap \closedBall{r}{x_0}$.
+Then there exists a function in $\fM$ that is a fixed point of $C_x$.
 \end{cor}
 \begin{proof}
 Since the sequence 
@@ -297,30 +307,67 @@ Thus $g$ is also a fixed point of $C$.
 
 Now we get a version of the Picard-Lindelöf theorem: 
 
-\begin{lem}
-Let $f$ be Picard-Lindelöf with respect to $x_0, a, r, L, K$. 
-Then there is a differentiable $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that $g (\minsub{t}) = x_0$ and for all $t \in [\minsub{t}, \maxsub{t}]$ we get $g'(t) = f(t, g(t))$ and $g(t) \in s$. 
+\begin{lem} \label{lem:PicardLindelofAbstract}
+Let $f$ be Picard-Lindelöf. 
+There there is $g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E$ such that for every $x \in s \cap \closedBall{r}{x_0}$ and $t \in [\minsub{t}, \maxsub{t}]$,
+\begin{enumerate}
+    \item $g (x, \minsub{t}) = x$, 
+    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f (t, g (x, t))$ and 
+    \item $g(x, t) \in s$. 
+\end{enumerate} 
 \end{lem}
+
 \begin{proof}
-By the above corollary, there is a fixed point of $C$ in $\fM$. 
-Let $g$ be that fixed point. 
-We want to show that $g$ is the function we are looking for. 
-We know $g ([\minsub{t}, \maxsub{t}]) \subseteq s$ by the definition of $\fM$. 
+Let $x \in s \cap \closedBall{r}{x_0}$. 
+By the above corollary, there is a fixed point of $C_x$ in $\fM$. 
+Let $g_x$ be that fixed point. 
+We want to show that
+\begin{equation*}
+g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E, (x, t) \mapsto g_x(t)
+\end{equation*}
+is the function we are looking for. 
+Take $t \in [\minsub{t}, \maxsub{t}]$. 
+
+We know $g (x, t) = g_x(t) \in g_x ([\minsub{t}, \maxsub{t}]) \subseteq s$ by the definition of $\fM$. 
 Additionally, we get 
 \begin{equation*}
-    g(\minsub{t}) = C(g)(\minsub{t}) = x_0 + \int_{\minsub{t}}^{\minsub{t}} f(x, g(x)) \diff x = x_0.
+    g(x, \minsub{t}) = g_x(\minsub{t}) = C_x(g_x)(\minsub{t}) = x + \int_{\minsub{t}}^{\minsub{t}} f(y, g_x(y)) \diff y = x.
 \end{equation*}
-Lastly,  $g'(t) = C(g)'(t) = f(t, g(t))$ by the fundamental theorem of calculus. 
+Lastly,  $\partial_2g(x, t) = g_x'(t) = C_x(g_x)'(t) = f(t, g_x(t))$ by the fundamental theorem of calculus. 
 \end{proof}
 
-In particular we obtain: 
+\section{Verifying the abstract setting}
 
-\begin{cor}
-Let $f \colon s \to E$ be a continuously differentiable time-independent vector field. 
-Assume that $s$ is convex and closed and that $f(x_0)$ is inward pointing with respect to $s$ at $x_0$. 
-Lastly, assume that there is an $\varepsilon > 0$ such that for all $v \in E$ which fulfil $\norm{v} \le \varepsilon$ and are is derivable at $x_0$ within $s$, we get $x_0 + v \in s$. 
-
-Then there is a differentiable $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that $g (\minsub{t}) = x_0$ and for all $t \in [\minsub{t}, \maxsub{t}]$ we get $g'(t) = f(t, g(t))$ and $g(t) \in s$. 
+\begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets]
+Let $f \colon s \to E$ be a continuously differentiable time-independent vector field and $t_0 \in \bR$. 
+Assume that $s$ is convex and closed with non-empty interior and that $f(x_0)$ is inward pointing with respect to $s$ at $x_0$. 
+Then there are $r, \varepsilon > 0$ and 
+\begin{equation*}
+g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [t_0, t_0 + \varepsilon] \to E
+\end{equation*} 
+such that for all $x \in s \cap \closedBall{r}{x_0}$ and $t \in [t_0, t_0 + \varepsilon]$, 
+\begin{enumerate}
+    \item $g(x, t_0) = x$, 
+    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f(g(x, t))$ and 
+    \item $g(x, t) \in s$. 
+\end{enumerate}
 \end{cor}
 
-\section{Verifying the abstract setting}
+We want to prove this theorem by using Lemma \ref{lem:PicardLindelofAbstract}. 
+So we need to verify that this setting is present in this case. 
+
+For the rest of the section, let $E$ be a normed commutative additive group which is also a normed space over $\bR$ and a complete space. 
+Let $s \subseteq E$ be a closed convex set with non-empty interior and $x_0 \in s$. 
+Fix a vector field $f \colon s \to E$ that is continuously differentiable at $x_0$ and for which $f(x_0)$ is inward pointing within $s$ at $x_0$. 
+
+There are two cases to consider: either $x_0$ is in the interior of $s$ or it is in its boundary. 
+The difficult part is the second case, so we will treat this first. 
+
+\subsection{Boundary case}
+
+First, we want to define the family of sets $s' \colon s \to \powset (E)$. 
+We start with the following lemma:
+
+\begin{lem}
+There is are $r > 0$ and $\varepsilon > 0$ such that $\closedBall{\varepsilon}{x_0 + r \cdot f(x_0)} \subseteq \interior{s}$. 
+\end{lem}
