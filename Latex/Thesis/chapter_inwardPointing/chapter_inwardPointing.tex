@@ -289,7 +289,7 @@ In a normed space Definition \ref{defi:realisability} reduces to the following d
 \begin{defi}[Derivability, \cite{Rockafellar1998}]\label{defi:derivability}
 Let $E$ be a normed space over $\bR$, let $C \subseteq E$ be a set and let $p \in E$ be a point. 
 We call a vector $v$ \emph{derivable} in $C$ at $p$ if there is and $\varepsilon > 0$ and a function $\gamma \colon [0, \varepsilon) \to E$ that is differentiable at $0$ with $\gamma ([0, \varepsilon)) \subseteq C$, $\gamma (0) = p$ and $\gamma' (0) = v$. 
-The set of all derivable vectors in $C$ at $p$ is called the \emph{derivable cone} to $C$ at $p$. 
+The set of all derivable vectors in $C$ at $p$ is called the \emph{derivable cone} to $C$ at $p$ which we denote by $\derivCone{p}{C}$. 
 \end{defi}
 
 In Lean this definition takes the following form: 
@@ -677,7 +677,7 @@ In (2) we used property \ref{point:normLT} of Claim \ref{claim:sequenceProps}.
 Now we need yet another cone: 
 
 \begin{defi}[Feasible Cone]
-The set of all vectors $v$ such that there is an $r > 0$ such that $r \cdot v + p \in C$ is called the \emph{feasible cone} to $C$ at $p$.
+The set of all vectors $v$ such that there is an $r > 0$ such that $r \cdot v + p \in C$ is called the \emph{feasible cone} to $C$ at $p$ which we denote by $\feasCone{p}{C}$.
 \end{defi}
 
 Again we get the following lemma: 
@@ -710,7 +710,7 @@ and the convexity of $C$.
 Now we can show our first equality of cones: 
 
 \begin{lem}
-Let $C$ be convex and $p \in C$. Then the tangent cone to $C$ at $p$ agrees with the closure of the feasible cone to $C$ at $p$. 
+Let $C$ be convex and $p \in C$. Then the $\tancone{p}{C} = \closure{\feasCone{p}{C}}$. 
 \end{lem}
 
 \begin{proof}
@@ -755,7 +755,8 @@ Therefore, $v$ lies in the tangent cone to $C$ at $p$.
 Now we just need to show the following: 
 
 \begin{lem}\label{lem:derivableConeFeasibleCone}
-Let $C$ be convex and $p \in C$. Then the derivable cone to $C$ at $p$ equals the closure of the feasible cone to $C$ at $p$.
+Let $C$ be convex and $p \in C$. 
+Then $\derivCone{p}{C} = \closure{\feasCone{p}{C}}$.
 \end{lem}
 \begin{proof}
 We again show both directions. 
@@ -795,7 +796,8 @@ Additionally, $\gamma(0) = 0 \cdot v + p = p$ and because $C$ is convex, we know
 Now we can derive the desired result: 
 
 \begin{cor}\label{lem:derivConeEqTanCone}
-Let $C$ be convex and $p \in C$. Then the derivable cone and the tangent to $C$ at $p$ agree. 
+Let $C$ be convex and $p \in C$. 
+Then $\derivCone{p}{C} = \tancone{p}{C}$.
 \end{cor}
 \begin{proof}
 This is a combination of the two previous lemmas. 
@@ -808,14 +810,38 @@ There are some additional statements about cones which we will need later on.
 Again, let $E$ be a normed space over $\bR$, let $C \subseteq E$ be a set and $p \in E$. 
 
 First, we want to prove an analogue of Lemma \ref{lem:derivableConeFeasibleCone} for inward pointing vectors. 
-We start with the following lemma:  
-
-\todo[inline]{Make up notation for the other cones.}
+We start with the following lemma: 
 
 \begin{lem}
 Let $C$ be convex with non-empty interior. 
-Then the closure of the feasible cone to $C$ at $p$ and the closure of the feasible cone to $\interior{C}$ at $p$ agree. 
+The $\closure{\feasCone{p}{C}} = \closure{\feasCone{\interior{C}}{p}}$.
 \end{lem}
+\begin{proof}
+We show both inclusions. 
+The backward inclusion is clear. 
+For the forward direction, it suffices to show that $\feasCone{p}{C} \subseteq \closure{\feasCone{\interior{C}}{p}}$. 
+Let $v$ be in the feasible cone to $C$ at $p$. 
+Take $r > 0$ such that $r \cdot v + p \in C$. 
+We want to show that for all $\varepsilon > 0$, there is a $w \in \feasCone{p}{\interior{C}}$ with $\norm{w - v} < \varepsilon$.
+So let $\varepsilon > 0$. 
+Since $r \cdot v + p \in C$, there is a $q \in \interior{C}$ such that $\norm{q - \left( r \cdot v + p \right)} \le r \cdot \varepsilon$.
+We want to show that $\inv{r} \cdot (q - p)$ is the desired $w \in \feasCone{p}{\interior{C}}$. 
+First, 
+\begin{equation*}
+r \cdot \left(\inv{r} \cdot (q - p)\right) + p = q \in \interior{C}
+\end{equation*}
+and thus $\inv{r} \cdot (q - p) \in \feasCone{p}{\interior{C}}$.
+Additionally, 
+\begin{equation*}
+\begin{split}
+\norm{v - \inv{r} \cdot (q - p)}  &= \inv{r} \cdot \norm{r \cdot v - (q - p)} \\
+&= \inv{r} \cdot \norm{p + r \cdot v - q} \\
+& < \inv{r} \cdot (r \cdot \varepsilon) \\
+&= \varepsilon.
+\end{split}
+\end{equation*}
+This finishes the proof. 
+\end{proof}
 
 This allows us to derive
 
