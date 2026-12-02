@@ -450,6 +450,39 @@ Additionally, let $v \in E$ with
 Then $v$ is inward pointing within $c_q$ at $q$. 
 \end{lem}
 
+%\sr \cdot \frac{\sepsilon}{3 \cdot \sr} + \frac{\sepsilon}{12} + \sr \cdot \frac{\sepsilon}{6 \cdot \sr} + \frac{\sepsilon}{12} \\
+%bye
+
 \begin{proof}
-\todo[inline]{Continue here. }
+Let $q, v \in E$ with the describes property. 
+By Corollary \ref{cor:inwardPointingIfExists} it is enough to show that there in $r > 0$ such that $r \cdot v + q \in \interior{c_q}$. 
+We want to show that $\sr \cdot v + q \in \oball{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q} \subseteq c_q$.
+We get: 
+\begin{equation*}
+\begin{split}
+&\norm{\sr \cdot v + q - (\sr \cdot f(q) + q)} \\
+&\le \norm{\sr \cdot v + q - (\sr \cdot f(x_0) + x_0)} + \norm{\sr \cdot f (x_0) + x_0 - (\sr \cdot f(q) + q)} \\
+&\le \sr \cdot \norm{v - f(x_0)} + \norm{q - x_0} + \sr \cdot \norm{f(x_0) - f(q)} + \norm{q - x_0} \\
+&\stackrel{(1)}{<} \sr \cdot \frac{\sepsilon}{3 \cdot \sr} + \frac{\sepsilon}{12} + \sr \cdot \frac{\sepsilon}{6 \cdot \sr} + \frac{\sepsilon}{12} \\
+&< \sepsilon
+\end{split}
+\end{equation*} 
+where in (1) we used the conditions on $q$ and $v$.
+This finishes the proof. 
+\end{proof}
+
+Now we can prove the desired result: 
+
+\begin{lem}
+Assume that $x_0 \in \boundary s$. 
+Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$. 
+$f$ is Picard-Lindelöf with respect to $s$, $x_0$, $a$, $r$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
+\end{lem}
+
+\begin{proof}
+Because $f$ is continuously differentiable at $x_0$ and $s$ is convex, there is an $a_1 > 0$ a $K > 0$ such that $f$ is Lipschitz continuous on $s \cap \oball{a_1}{x_0}$ with constant $K$. 
+Pick $a_2 > 0$ such that $\oball{a_2}{f(x_0)} \subseteq \interior{\derivCone{x_0}{s}}$. 
+
+\todo[inline]{Continue here}
+
 \end{proof}

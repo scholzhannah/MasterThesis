@@ -422,7 +422,6 @@ def feasibleCone {s : Set E} (hs : Convex ℝ s) (p : E) : ConvexCone ℝ E wher
       apply hs hrs hts
       all_goals (field_simp; simp [ht.le, hr.le, add_comm])
 
-
 lemma Convex.isOpen_feasibleCone_of_isOpen {s : Set E} {p : E} (hs : Convex ℝ s) (hs' : IsOpen s) :
     IsOpen (feasibleCone hs p : Set E) := by
   rw [isOpen_iff]
@@ -804,6 +803,7 @@ lemma inwardPointing_of_dist (f : E → E) {s : Set E} (hs : Convex ℝ s)
       · exact coneLength_pos hs hs' hp hv
       · exact (coneLength_pos hs hs' hp hv).le
 
+-- I think this might not be needed anymore?
 def coneNhdWithin {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
     Set E :=

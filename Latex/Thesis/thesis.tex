@@ -1,75 +1,59 @@
 \documentclass[paper=a4, fontsize=11pt, BCOR=13mm, DIV=13, headinclude, toc=index, toc=bibliography, british, twoside]{scrreprt}
-% Die verwendete Dokumentenklasse ist scrreprt. Die verwendeten Optionen sind:
-%
-% paper=a4              Papier ist a4.
-% fontsize=11pt         Schrifgröße ist 11.
-% DIV=13                Das Papier wird in d viele Spalten und d' viele Zeilen eingeteilt. Die Werte werden aus DIV berechnet.
-% BCOR=1cm              Definiert den Patz, der auf der Innenseite beim Binden verloren geht.
-% headinclude           sorgt dafür, dass genug Platz für die Header vorhanden ist.
-% toc=index             legt im Inhaltsverzeichnis einen Eintrag für das Stichwortverzeichnis an.
-% toc=bibliography      legt im Inhaltsverzeichnis einen Eintrag für das Literaturverzeichnis an.
-% english               englische Worte wie "Chapter" und "References".
-% twoside               Beidseitiges Dokument, wie in einem Buch.
-
 
 %If you don't want this fancyheaders comment out lines 17 to 24
 % Fancyheader
-\usepackage{fancyhdr}                   % Wie der Name schon sagt, um fancy Header zu generieren.
-\pagestyle{fancy}                       % Fancy Header sollen angezeigt werden
-\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}{}}    % Verhindert dass rightmark ausschließlich Grußbuchstaben benutzt
-\fancyhead[LE,RO]{\rightmark}           % Links bei geraden und rechts bei ungeraden Seitenzahlen soll der Name der Section stehen.
-\fancyhead[LO,RE]{}                     % Links bei ungeraden und rechts bei geraden Seitenzahlen soll nichts stehen.
-\fancyfoot[C]{}                         % Keine mittigen Seitenzahlen
-\fancyfoot[LE,RO]{\thepage}             % Seitenzahlen unten in die jeweilige äußere Ecke
+\usepackage{fancyhdr}                   % fancy headers
+\pagestyle{fancy}                       % display fancy headers
+\renewcommand{\sectionmark}[1]{\markright{\thesection.\ #1}{}}    % also use lowercase in right mark
+\fancyhead[LE,RO]{\rightmark}           % section names in the outside
+\fancyhead[LO,RE]{}                     % nothing in the middle
+\fancyfoot[C]{}                         % no page numbers in the middle
+\fancyfoot[LE,RO]{\thepage}             % page numbers on the outside
 
 
 
 
 
-\setcounter{secnumdepth}{3}     % Nummerierungstiefe (chapter, section, subsection, ...).
-\setcounter{tocdepth}{3}        % Nummerierungstiefe im Inhaltsverzeichn is.
+\setcounter{secnumdepth}{3}     % numbering depth (chapter, section, subsection, ...).
+\setcounter{tocdepth}{3}        % numbering depth in toc
 
-\usepackage[linesnumbered,ruled,vlined]{algorithm2e}    % Algorithmen setzen.
-\usepackage{amsmath,amssymb,amsthm,amsfonts,amsbsy,latexsym}    % "Notwendige" AMS-Math Pakete.
-\usepackage{array}                      % Bessere Tabellen.
-\renewcommand{\arraystretch}{1.15}      % Tabellen bekommen ein wenig mehr Platz.
-%\usepackage{bbm}                        % Dicke 1.
-\usepackage[backend=biber, style=alphabetic, language=british]{biblatex}  % Gute Erweiterung zu bibtex, Wird für Referenzen benutzt.
-\bibliography{thesis}                   % Die verwendeten Referenzen (.bib-Datei)
-\usepackage[hypcap]{caption}            % Damit Hyperrefs bei der figure-Umgebung auf die Figure zeigt statt auf die Caption.
-\usepackage[nodayofweek]{datetime}                   % Um \today einzustellen.
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}    % algorithms
+\usepackage{amsmath,amssymb,amsthm,amsfonts,amsbsy,latexsym}    % always good to have
+\usepackage{array}                      % better tables
+\renewcommand{\arraystretch}{1.15}      % bigger tables
+\usepackage[backend=biber, style=alphabetic, language=british]{biblatex}  % references
+\bibliography{thesis}                   % reference file
+\usepackage[hypcap]{caption}            % hyperrefs should lik to figure not caption
+\usepackage[nodayofweek]{datetime}      % \today 
 \newdateformat{mydate}{\THEDAY{}th \monthname{} \THEYEAR{}}
-\usepackage{diagbox}                    % Diagonale in Tabellen.
-\usepackage{enumitem}                   % Zum Ändern der Nummerierungsumgenung 'enumerate'
-\setlist[enumerate,1]{label=(\roman*)}  % Aufzählungen sind vom Typ 'Klammer auf; kleine römische Zahl; Klammer zu'
-\usepackage[T1]{fontenc}                % Bessere Schrift
-\usepackage{ifthen}                     % Zum checken ob Parameter leer sind.
-\usepackage{lmodern}                    % Bessere Schrift
-\usepackage{listings}                   % Code Listings.
-\usepackage{mathtools}                  % Subscript unter Summen behandeln. Der Befehl lautet \mathclap.
-\usepackage{makeidx}                    % Stichwortverzeichnis.
-\makeindex                              % Stichwortverzeichnis erstellen.
-\renewcommand{\indexname}{Index}        % Name des Index definieren.
-\usepackage{multirow}                   % In Tabellen mehrere Zeilen zu einer machen.
-\usepackage{rotating}                   % Um Figures zu drehen.
-\usepackage{scrhack}                    % Verbessert die Zusammenarbeit von KOMA mit anderen Paketen (z.B, listing).
-\usepackage{stackrel}                   % Symbole übereinander stapeln.
-\usepackage[dvipsnames]{xcolor}         % Gefärbter Text und so.
-\usepackage{tikz}                       % Graphen und kommutative Diagramme. Muss nach xcolor eingebunden werden.
+\usepackage{enumitem}                   % change enumeration item
+\setlist[enumerate,1]{label=(\roman*)}  % use (i)
+\usepackage[T1]{fontenc}                % fonts
+\usepackage{ifthen}                     % if then
+\usepackage{lmodern}                    % fonts
+\usepackage{listings}                   % code listings
+\usepackage{mathtools}                  
+\usepackage{makeidx}                    % index
+\makeindex                              % make index
+\renewcommand{\indexname}{Index}        % name of index
+\usepackage{scrhack}                    % make KOMA work better with other packages
+\usepackage{stackrel}                   % text over relation
+\usepackage[dvipsnames]{xcolor}         % colours
+\usepackage{tikz}                       % diagrams and pictures, after xcolor!
 \usepackage{todonotes}                  % todo notes
-\usepackage{tikz-cd}                    % Kommutative Diagramme.
+\usepackage{tikz-cd}                    % commutative diagram
 \usepackage{comment}                    % Multiline comments
 \usepackage{esint}                      % For the average integral symbol
 
-\graphicspath{{pictures/}}              % Pfad in dem die mit Inkscape erstellen Bilder liegen (relativ zum Hauptverzeichnis).
+\graphicspath{{pictures/}}              % where to find pictures
 
-% Workaround, damit keine unnötigen Leerzeichen entstehen.
+% Workaround to get rid of some empty spaces
 \let\oldindexdefn\index
 \renewcommand*{\index}[1]{\oldindexdefn{#1}\ignorespaces}
 \let\oldlabeldefn\label
 \renewcommand*{\label}[1]{\oldlabeldefn{#1}\ignorespaces}
 
-% Workaround, Linebreak nach ldots erlaubt.
+% Workaround, linebreak after ldots
 \newcommand{\origldots}{}
 \let\origldots\ldots
 \renewcommand{\ldots}{\allowbreak\origldots}
@@ -105,15 +89,13 @@
 \usepackage{cprotect}
 
 
-% Symbolverzeichnis
-\usepackage[intoc, english]{nomencl}     % Symbolverzeichnis.
-% intoc                 die Symbolliste in das Inhaltsverzeichnis aufnehmen.
-% english               englische Worte wie "Seite".
-\renewcommand{\nomname}{Symbol Index}   % Definiert die Überschrift des Symbolverzeichnises.
-\renewcommand{\nomlabelwidth}{80pt}     % Platz der einem Symbol gegönnt wird.
-\newcommand{\symbolindex}[4][]{{\nomenclature[#1]{#2}{#3\ifthenelse{\equal{#4}{}}{}{ -- #4}\nomnorefpage}}\ignorespaces}    % Verbesserte Version von "\nomenclature". Erzeugt Symbol Beschreibung - Referenz.
-\renewcommand*{\nompreamble}{\markright{\nomname}}    % Workaround: Fancyhdr schreibt im Symbolverzeichnis sonst den Namen des leztztes Kapitels.
-\makenomenclature                       % Symbolverzeichnis erstellen.
+% symbol index
+\usepackage[intoc, english]{nomencl}     
+\renewcommand{\nomname}{Symbol Index}   % defines header
+\renewcommand{\nomlabelwidth}{80pt}     % space for symbol
+\newcommand{\symbolindex}[4][]{{\nomenclature[#1]{#2}{#3\ifthenelse{\equal{#4}{}}{}{ -- #4}\nomnorefpage}}\ignorespaces}    
+\renewcommand*{\nompreamble}{\markright{\nomname}}    % Workaround: otherwise the page header is incorrect
+\makenomenclature                       % make symbol index
 
 \usepackage{MA_Titlepage}
 
@@ -122,13 +104,13 @@
 
 \usepackage{bm}                         % for bold mTH
 
-% Anklickbare Referenzen (letztes eingebundenes Paket)
-\usepackage{hyperref}                   % Referenzen innerhalb des Dokuments anklickbar machen. Achtung: Muss das letzte Paket im Präambel sein.
-\hypersetup{                            % Optionen von hyperref Einstellen.
-    colorlinks=true,                    % gefärbte Links an Stelle von Boxen.
-    linkcolor=black,                     % Farbe interner Links.
-    citecolor=black,                     % Farbe von Referenzen.
-    urlcolor=black                       % Farbe von Internetlinks.
+% clickable references, last package!!
+\usepackage{hyperref}                  
+\hypersetup{                            
+    colorlinks=true,                   
+    linkcolor=black,                    
+    citecolor=black,                     
+    urlcolor=black                       
 }
 
 
@@ -160,7 +142,7 @@
 %Do not change!
 \ausarbeitungstyp{Master's Thesis  Mathematics}
 
-%       Theoreme
+%       Theorems
 \theoremstyle{definition}               % Name: dick            Text: normal.
 \newtheorem{defi}{Definition}[section]  % Der Zähler ist defi = Sectionzähler.1 . Sectionzähler soll bei Benutzung von defi nicht erhöht werden.
 \newtheorem*{defi*}{Definition}
@@ -214,15 +196,15 @@
   \Claim\item[\textbf{Claim \theclaimcounter:}]%
 }{\endClaim\InsideClaimfalse\let\qedsymbol\originalqedsymbol}
 
-%       Makros
+% macros
 \input{thesis_macros}
 
 
 \begin{document}
-% Titelseite
-\maketitle              % Titelseite ausgeben
-\setcounter{page}{3}    % Die Titelseite und die darauffolgende leere Seite sollen Seite 1 und 2 sein.
-\tableofcontents        % Inhaltsverzeichnis ausgeben
+% title page
+\maketitle              % print title page
+\setcounter{page}{3}    % start with page 3 afterwards
+\tableofcontents        % print toc
 
 %mathematics of CW-complexes
 \cleardoublepage 
@@ -231,13 +213,13 @@
 \input{chapter_inwardPointing/chapter_inwardPointing.tex}
 \input{chapter_picardLindelof/chapter_integralCurve.tex}
 
-% Symbolverzeichnis
-\cleardoublepage        % Auch diese sollen auf der rechten Seite beginnen
-\printnomenclature      % Symbolverzeichnis ausgeben
+% symbol index
+\cleardoublepage        % start on the right
+\printnomenclature      % symbol index
 
-% Referenzen
-\nocite{*}              % Alle Einträge der Bib-Datei sollen in die Referenzen
-\cleardoublepage        % Auch diese sollen auf der rechten Seite beginnen
-\printbibliography      % Bibliographie ausgeben.
+% References
+%\nocite{*}              % if everything in the bib file should appear
+\cleardoublepage        % start on the right
+\printbibliography      % print references
 
 \end{document}

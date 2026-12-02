@@ -855,12 +855,9 @@ lemma of_contDiffWithinAt_one_of_mem_interior (hs₁ : Convex ℝ s) (hs₂ : Is
       (fun _ ↦ f) s (fun x ↦ closedBall x r) t₀ (t₀ + ε) x₀ a r L K := by
   obtain ⟨K', s', hs', hl'⟩ := hf.exists_lipschitzOnWith hs₁
   let K := K' ⊔ 1
-  let r₁ := ((Metric.isOpen_iff.1 (isOpen_interior (s := s))) x₀ hx₀).choose
-  have hr₁ : r₁ > 0 := ((Metric.isOpen_iff.1 (isOpen_interior (s := s))) x₀ hx₀).choose_spec.1
-  have hr₂ : ball x₀ r₁ ⊆ interior s :=
-    ((Metric.isOpen_iff.1 (isOpen_interior (s := s))) x₀ hx₀).choose_spec.2
   have hl : LipschitzOnWith K f s' := LipschitzOnWith.weaken hl' le_sup_left
   have hK : 0 < (K : ℝ) := NNReal.coe_pos.mpr (lt_max_of_lt_right zero_lt_one)
+  choose r₁ hr₁ hr₂ using ((Metric.isOpen_iff.1 (isOpen_interior (s := s))) x₀ hx₀)
   obtain ⟨a₁, ha₁ : 0 < a₁, has₁⟩ := Metric.mem_nhdsWithin_iff.mp hs'
   let a := a₁ ⊓ r₁ / 2
   have ha : a > 0 := by simp [a, ha₁, hr₁]
