@@ -369,5 +369,87 @@ First, we want to define the family of sets $s' \colon s \to \powset (E)$.
 We start with the following lemma:
 
 \begin{lem}
-There is are $r > 0$ and $\varepsilon > 0$ such that $\closedBall{\varepsilon}{x_0 + r \cdot f(x_0)} \subseteq \interior{s}$. 
+There are $r > 0$ and $\varepsilon > 0$ such that $\closedBall{\varepsilon}{x_0 + r \cdot f(x_0)} \subseteq \interior{s}$. 
 \end{lem}
+\begin{proof}
+Using Corollary \ref{cor:inwardPointingIfExists} pick an $r > 0$ such that $r \cdot f(x_0) + x_0 \in \interior{s}$. 
+Using the openness of the interior, we can then simply pick $\varepsilon > 0$ such that $\closedBall{\varepsilon}{x_0 + r \cdot f(x_0)} \subseteq \interior{s}$. 
+\end{proof}
+
+For the rest of the section we choose $\sr > 0$ and $\sepsilon > 0$ such that $\closedBall{\sepsilon}{x_0 + \sr \cdot f(x_0)} \subseteq \interior{s}$.
+
+Now we can define the family: 
+
+\begin{defi}
+For any $q \in s$, we define its \emph{conical neighbourhood} as the convex hull of 
+\begin{equation*}
+    \{q\} \cup \closedBall{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q}
+\end{equation*}
+which we denote by $c_q$. 
+\end{defi}
+
+Let us collect some facts about these conical neighbourhoods: 
+
+\begin{lem}
+The set $c_q$ is closed for all $q \in s$. 
+\end{lem}
+\begin{proof}
+Let $q \in s$. 
+The convex hull of the union of a compact convex set with a closed convex bounded set is closed. 
+Since $\{q\}$ is compact and convex and $\closedBall{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q}$ is closed convex and bounded. 
+This finishes the proof. 
+\end{proof}
+
+\begin{lem}
+Let $q \in s$ with 
+\begin{equation*}
+\norm{q - x_0} \le \frac{\sepsilon}{6}
+\end{equation*}
+and 
+\begin{equation*}
+\norm{f(q) - f(x_0)} \le \frac{\sepsilon}{6 \cdot \sr}.
+\end{equation*}
+Then we get $c_q \subseteq s$.
+\end{lem}
+
+\begin{proof} 
+Since $s$ is convex and $q \in s$, it suffices to show that 
+$\closedBall{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q} \subseteq s$. 
+We show that $\closedBall{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q}$ is a subset of $\closedBall{\sepsilon}{\sr \cdot f(x_0) + x_0}$ which is a subset of $s$ by definition of $\sepsilon$ and $\sr$. 
+So take $x \in E$ with 
+\begin{equation*}
+\norm{x - (\sr \cdot f(q) + q)} \le \frac{2}{3}\sepsilon. 
+\end{equation*}
+We get 
+\begin{equation*}
+\begin{split}
+\norm{x - (\sr \cdot f(x_0) + x_0)} &\le \norm{x - (\sr \cdot f(q) + q)} + \norm{\sr \cdot f(q) + q - (\sr \cdot f(x_0) + x_0)} \\
+&\stackrel{(1)}{\le} \frac{2}{3}\sepsilon + \norm{\sr \cdot f(q) + q - (\sr \cdot f(x_0) + x_0)} \\
+&\le \frac{2}{3}\sepsilon + \norm{q - x_0} + \sr \cdot \norm{f(q) - f(x_0)} \\
+&\stackrel{(2)}{\le} \frac{2}{3}\sepsilon + \frac{\sepsilon}{6} + \sr \cdot \frac{\sepsilon}{6 \cdot \sr} \\
+&= \varepsilon.
+\end{split}
+\end{equation*}
+where in (1) we used the condition on $x$ from above and in (2) we used both conditions on $q$ from the lemma statement. 
+This finishes the proof. 
+\end{proof}
+
+\begin{lem}
+Let $q \in E$ such that 
+\begin{equation*}
+\norm{q - x_0} \le \frac{\sepsilon}{12}
+\end{equation*}
+and 
+\begin{equation*}
+\norm{f(q) - f(x_0)} \le \frac{\sepsilon}{6 \cdot \sr}.
+\end{equation*}
+Additionally, let $v \in E$ with 
+\begin{equation*}
+\norm{v - f(x_0)} < \frac{\sepsilon}{3 \cdot \sr}.
+\end{equation*}
+Then $v$ is inward pointing within $c_q$ at $q$. 
+\end{lem}
+
+\begin{proof}
+\todo[inline]{Continue here. }
+\end{proof}

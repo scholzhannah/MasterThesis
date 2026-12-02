@@ -553,7 +553,7 @@ Additionally, $\mu (0) = \gamma (c \cdot 0) = p$ and $\mu'(0) = c \cdot \gamma' 
 Thus $c \cdot v$ is derivable. 
 \end{proof}
 
-The next lemma we need is the following for which the proof is inspired by \cite{Rios2018}: 
+The next lemma we need is the following of which the proof is inspired by Theorem 1 in \cite{Rios2018}: 
 
 \todo[inline]{I expect this also holds for elements of the closure. 
 Verify this if I find the time.}
@@ -812,7 +812,7 @@ Again, let $E$ be a normed space over $\bR$, let $C \subseteq E$ be a set and $p
 First, we want to prove an analogue of Lemma \ref{lem:derivableConeFeasibleCone} for inward pointing vectors. 
 We start with the following lemma: 
 
-\begin{lem}
+\begin{lem}\label{lem:closureFeasConeInterior}
 Let $C$ be convex with non-empty interior. 
 The $\closure{\feasCone{p}{C}} = \closure{\feasCone{\interior{C}}{p}}$.
 \end{lem}
@@ -843,12 +843,51 @@ Additionally,
 This finishes the proof. 
 \end{proof}
 
+Next we show that the feasible cone to open sets is open: 
+
+\begin{lem}
+Let $C$ be open and convex. 
+Then $\feasCone{p}{C}$ is open. 
+\end{lem}
+\begin{proof}
+We want to show that for all $v \in \feasCone{p}{C}$ there is an $\varepsilon > 0$ such that $\oball{\varepsilon}{v} \subseteq \feasCone{p}{C}$.
+So take $v \in \feasCone{p}{C}$. 
+Using the definition of the feasible cone, we pick $r > 0$ such that $r \cdot v + p \in C$. 
+By the openness of $C$ there is an $\varepsilon > 0$ such that $\oball{\varepsilon}{r \cdot v + p} \subseteq C$. 
+We want to show that $\oball{\inv{r} \cdot \varepsilon}{v} \subseteq \feasCone{p}{C}$. 
+So take $w \in E$ with $\norm{w - v} \le \inv{r} \cdot \varepsilon$.
+Then 
+\begin{equation*}
+\norm{(r \cdot w + p - (r \cdot v + p))} = r \cdot \norm{w - v} \le r \cdot (\inv{r} \cdot \varepsilon) = \varepsilon.
+\end{equation*} 
+Thus $r \cdot w + p \in \oball{\varepsilon}{r \cdot v + p} \subseteq C$. 
+This proves $w \in \feasCone{p}{C}$.
+\end{proof}
+
 This allows us to derive
 
 \begin{lem}
 Let $C$ be convex with non-empty interior.
 Additionally, assume $p \in C$. 
-Then $\interior{\tancone{p}{C}}$ agrees with the feasible tangent cone to $\interior{C}$ at $p$.
+Then $\interior{\derivCone{p}{C}} = \feasCone{p}{\interior{C}}$. 
 \end{lem}
+\begin{proof}
+By Lemma \ref{lem:derivableConeFeasibleCone} and \ref{lem:closureFeasConeInterior}, it suffices to show that 
+\begin{equation*}
+\interior{\closure{\feasCone{p}{\interior{C}}}} = \feasCone{p}{\interior{C}}.
+\end{equation*} 
+We know that for all convex sets $s$ with non-empty interior, we have $\interior{\closure{s}} = \interior{s}$. 
+Since $\interior{\feasCone{p}{\interior{C}}} = \feasCone{p}{\interior{C}}$ by the above lemma, we only need to verify these two conditions. 
+Clearly, $\feasCone{p}{\interior{C}}$ is convex because it is a convex cone. 
+It is left to show that $\interior{\feasCone{p}{\interior{C}}} = \feasCone{p}{\interior{C}}$ is non-empty.
+We know that there exists an $x \in \interior{C}$. 
+Then $x - p \in \feasCone{p}{\interior{C}}$. 
+\end{proof}
+
+\begin{cor}\label{cor:inwardPointingIfExists}
+Let $C$ be convex with non-empty interior.
+Additionally, assume $p \in C$ and take $v \in E$.
+Then $v$ is inward pointing if and only if there is an $r > 0$ such that $r \cdot v + p \in \interior{C}$.
+\end{cor}
 
 \todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}

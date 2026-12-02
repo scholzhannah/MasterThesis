@@ -358,6 +358,7 @@ private lemma convex_derivableCone {s : Set E} {p : E} (hs : Convex ℝ s) :
     exact hs (ht1s _ (hu1t1 ⟨hy1, hy2.trans (min_le_left _ _)⟩))
       (ht2s _ (hu2t2 ⟨hy1, hy2.trans (min_le_right _ _)⟩)) ha hb hab
 
+@[simps!]
 def derivableCone {s : Set E} (p : E) (hs : Convex ℝ s) : ConvexCone ℝ E :=
   ConvexCone.ofConvexSmul ℝ E {v | derivableWithinAt s p v} (by exact convex_derivableCone hs)
     (by
@@ -422,16 +423,20 @@ def feasibleCone {s : Set E} (hs : Convex ℝ s) (p : E) : ConvexCone ℝ E wher
       all_goals (field_simp; simp [ht.le, hr.le, add_comm])
 
 
-lemma Convex.isOpen_feasibleCone_interior {s : Set E} {p : E} (hs : Convex ℝ s) :
-    IsOpen (feasibleCone hs.interior p : Set E) := by
+lemma Convex.isOpen_feasibleCone_of_isOpen {s : Set E} {p : E} (hs : Convex ℝ s) (hs' : IsOpen s) :
+    IsOpen (feasibleCone hs p : Set E) := by
   rw [isOpen_iff]
   intro y ⟨r, hr, hry⟩
-  obtain ⟨ε, hε, hεs⟩ := (isOpen_iff.1 isOpen_interior) _ hry
+  obtain ⟨ε, hε, hεs⟩ := (isOpen_iff.1 hs') _ hry
   use r⁻¹ * ε, by simp [hε, hr]
   intro x hx
   use r, hr
   apply hεs
   simpa [dist_smul₀, abs_of_pos hr, ← lt_inv_mul_iff₀ hr]
+
+lemma Convex.isOpen_feasibleCone_interior {s : Set E} {p : E} (hs : Convex ℝ s) :
+    IsOpen (feasibleCone hs.interior p : Set E) :=
+  hs.interior.isOpen_feasibleCone_of_isOpen isOpen_interior
 
 lemma Convex.nonempty_feasibleCone_interior {s : Set E} {p : E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) :
@@ -628,11 +633,11 @@ lemma closure_feasibleCone_eq_closure_feasibleCone_interior {s : Set E} (hs : Co
     rw [feasibleCone_carrier, feasibleCone_carrier hs p]
     grw [interior_subset]
 
-lemma Convex.interior_posTangentCone_eq_feasibleCone_interior {s : Set E} (hs : Convex ℝ s)
+lemma Convex.interior_derivableCone_eq_feasibleCone_interior {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) :
-    interior (posTangentConeAt s p) =
-      feasibleCone hs.interior p := by
-  rw [hs.posTangentConeAt_eq_closure hp, ConvexCone.coe_closure,
+    interior (derivableCone p hs) =
+      (feasibleCone hs.interior p : Set E)  := by
+  rw [hs.derivableCone_eq_closure_feasibleCone hp, ConvexCone.coe_closure,
     closure_feasibleCone_eq_closure_feasibleCone_interior hs hs',
     (feasibleCone hs.interior p).convex.interior_closure_eq_interior_of_nonempty_interior
     (hs.isOpen_feasibleCone_interior.interior_eq.symm ▸ nonempty_feasibleCone_interior hs hs'),
@@ -641,8 +646,10 @@ lemma Convex.interior_posTangentCone_eq_feasibleCone_interior {s : Set E} (hs : 
 lemma inwardPointing_iff_exist {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) (v : E) :
     inwardPointing s p v ↔ ∃ r > (0 : ℝ), p + r • v ∈ interior s := by
-  simp [inwardPointing, hs.derivableWithinAt_iff_mem_posTangentConeAt hp,
-    hs.interior_posTangentCone_eq_feasibleCone_interior hs' hp, feasibleCone_carrier hs.interior p]
+  rw [inwardPointing,
+    ← derivableCone_carrier _ hs, hs.interior_derivableCone_eq_feasibleCone_interior hs' hp,
+    feasibleCone_carrier (Convex.interior hs) p]
+  simp
 
 lemma inwardPointing_of_mem_interior {s : Set E} (hs : Convex ℝ s) {p : E} (hp : p ∈ interior s)
     (v : E) : inwardPointing s p v := by

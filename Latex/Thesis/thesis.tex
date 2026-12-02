@@ -33,9 +33,9 @@
 \usepackage{amsmath,amssymb,amsthm,amsfonts,amsbsy,latexsym}    % "Notwendige" AMS-Math Pakete.
 \usepackage{array}                      % Bessere Tabellen.
 \renewcommand{\arraystretch}{1.15}      % Tabellen bekommen ein wenig mehr Platz.
-\usepackage{bbm}                        % Dicke 1.
+%\usepackage{bbm}                        % Dicke 1.
 \usepackage[backend=biber, style=alphabetic, language=british]{biblatex}  % Gute Erweiterung zu bibtex, Wird für Referenzen benutzt.
-\bibliography{thesis}   % Die verwendeten Referenzen (.bib-Datei)
+\bibliography{thesis}                   % Die verwendeten Referenzen (.bib-Datei)
 \usepackage[hypcap]{caption}            % Damit Hyperrefs bei der figure-Umgebung auf die Figure zeigt statt auf die Caption.
 \usepackage[nodayofweek]{datetime}                   % Um \today einzustellen.
 \newdateformat{mydate}{\THEDAY{}th \monthname{} \THEYEAR{}}
@@ -119,6 +119,8 @@
 
 % to get the external link symbol
 \usepackage{fontawesome}
+
+\usepackage{bm}                         % for bold mTH
 
 % Anklickbare Referenzen (letztes eingebundenes Paket)
 \usepackage{hyperref}                   % Referenzen innerhalb des Dokuments anklickbar machen. Achtung: Muss das letzte Paket im Präambel sein.
