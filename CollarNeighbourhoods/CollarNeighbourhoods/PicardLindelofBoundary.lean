@@ -840,12 +840,12 @@ lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s
       rw [div_le_div_iff_of_pos_left (coneWidth_pos hs₁ hs₃ hx₀.left hfx₀) (by norm_num)
         (by norm_num)]
       norm_num
-    refine has x ?_ _ hv (lt_of_le_of_lt hva (lt_of_le_of_lt inf_le_right (half_lt_self ha')))
-    apply (hr2 x ⟨hx1, hx2⟩).trans
-    rw [div_mul_eq_div_mul_one_div, div_mul_eq_div_mul_one_div,
-      mul_le_mul_iff_right₀ (div_pos (coneWidth_pos hs₁ hs₃ hx₀.left hfx₀)
-      (coneLength_pos hs₁ hs₃ hx₀.left hfx₀))]
-    norm_num
+    · refine has x ?_ _ hv (lt_of_le_of_lt hva (lt_of_le_of_lt inf_le_right (half_lt_self ha')))
+      apply (hr2 x ⟨hx1, hx2⟩).trans
+      rw [div_mul_eq_div_mul_one_div, div_mul_eq_div_mul_one_div,
+        mul_le_mul_iff_right₀ (div_pos (coneWidth_pos hs₁ hs₃ hx₀.left hfx₀)
+        (coneLength_pos hs₁ hs₃ hx₀.left hfx₀))]
+      norm_num
 
 /-- A time-independent, continuously differentiable ODE satisfies the hypotheses of the
 Picard-Lindelöf theorem. -/
@@ -929,6 +929,7 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
   obtain ⟨a₂, ha₂, has₂⟩ := Metric.isOpen_iff.1
     (isOpen_interior (s := {w | derivableWithinAt s x₀ w})) (f x₀) hfx₀
   obtain ⟨a₃, ha₃, r₁, hr₁, har₁, har₂⟩ := exists_inwardPointing_and_norm hs₁ hs₃ hx₀ hfx₀ hf hK
+  -- our final `a` will end up being half of this
   set a := a₁ ⊓ (a₂ / K) ⊓ a₃
   have ha : 0 < a := by
     unfold a
@@ -939,6 +940,7 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
     exact le_trans (min_le_left _ _) (min_le_left _ _)
   set L := K * a + ‖f x₀‖ + 1 with hL
   have hL0 : 0 < L := by positivity
+  -- our final `r` will end up being half of this
   let r := r₁ ⊓ a / 2
   have hr : 0 < r := by simp [r, hr₁, ha]
   have hb (x : E) (hx : x ∈ closedBall x₀ (a / 2) ∩ s) : ‖f x‖ ≤ L := by

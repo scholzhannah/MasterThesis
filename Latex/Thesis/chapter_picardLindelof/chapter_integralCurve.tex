@@ -33,7 +33,7 @@ The following proof is based on the implementation of Picard-Lindelöf for open 
 
 We first collect the conditions in this setting. 
 
-\begin{defi}
+\begin{defi}[Picard-Lindelöf conditions] \label{defi:PicardLindelofConditions}
 Let $E$ be a normed commutative group under addition and a normed space over $\bR$. 
 Let $s \subseteq E$ a set, $\minsub{t}, \maxsub{t} \in \bR$, $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$ a function, $x_0 \in E$ and $a, r, L, K \in \bR_{\ge 0}$. 
 Additionally, let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
@@ -360,6 +360,30 @@ For the rest of the section, let $E$ be a normed commutative additive group whic
 Let $s \subseteq E$ be a closed convex set with non-empty interior and $x_0 \in s$. 
 Fix a vector field $f \colon s \to E$ that is continuously differentiable at $x_0$ and for which $f(x_0)$ is inward pointing within $s$ at $x_0$. 
 
+First let us describe a time-independent version of the function $f$ being Picard-Lindelöf. 
+
+\begin{lem}[Time-independent version of \ref{defi:PicardLindelofConditions}]
+Let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
+Let $\minsub{t}, \maxsub{t} \in \bR$ and $a, r, L, K \in \bR_\ge$. 
+Assume that these constants fulfil the following conditions: 
+
+\begin{enumerate}
+    \item \label{PicLindIndLipschitz} \emph{Lipschitz condition}: the function $f$ is Lipschitz on $s \cap \closedBall{a}{x_0}$ with Lipschitz constant $K$. 
+    \item \label{PicLindIndNorm} \emph{Norm condition}: for all $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (x)} \le L$.
+    \item \label{PicLindIndTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
+    \item \label{PicLindIndSet} \emph{Set condition}: The set $s$ is closed.
+    \item \label{PicLindIndFamily} \emph{Set family conditions}: For all $x \in s \cap \closedBall{a}{x_0}$ the set $s'_x$ is convex and $x \in s'_x$. 
+    \item \label{PicLindIndVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ if $\norm{v - f (x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
+    \item \label{PicLindIndShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{r}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
+\end{enumerate}
+
+Then $f$ is Picard-Lindelöf with respect to these constants.
+\end{lem}
+\begin{proof}
+All conditions are direct simplifications of the ones in \ref{defi:PicardLindelofConditions}. 
+The continuity condition \ref{PicLindCont} in the second variable disappears entirely. 
+\end{proof}
+
 There are two cases to consider: either $x_0$ is in the interior of $s$ or it is in its boundary. 
 The difficult part is the second case, so we will treat this first. 
 
@@ -400,7 +424,7 @@ Since $\{q\}$ is compact and convex and $\closedBall{\frac{2}{3}\sepsilon}{\sr \
 This finishes the proof. 
 \end{proof}
 
-\begin{lem}
+\begin{lem}\label{lem:setFamilySubsetOfNorm}
 Let $q \in s$ with 
 \begin{equation*}
 \norm{q - x_0} \le \frac{\sepsilon}{6}
@@ -547,7 +571,7 @@ Since $f$ is continuous at $x_0$, there is an $r > 0$ such that for all $x \in s
 We can assume without loss of generality that $r < \frac{\sepsilon}{12}$. 
 \end{proof}
 
-\begin{lem}
+\begin{lem}\label{lem:existsInwardPointingAndNorm}
 Assume that $x_0 \in \boundary s$. 
 Take $K > 0$.
 Then there are $a > 0$ and $r > 0$ such that 
@@ -589,8 +613,26 @@ For (3), we get
 \end{equation*}
 
 Now let us move on to (ii). 
+Take $q \in s \cap \closedBall{r}{x_0}$ and $v \in E$ such that $v$ is derivable within $c_q$ at $q$ and  $\norm{v} \le a$. 
+We want to prove this using Lemma \ref{lem:setFamilySubsetOfNorm}. 
+To finish the proof we need to show the following two inequalities and show that $q + v \in c_q$. 
 
-\todo[inline]{Continue here first!}
+\begin{equation*}
+\begin{split}
+\norm{q - x_0} &\stackrel{(1)}{\le} \frac{\sepsilon}{6} \\
+\norm{f(q) - f(x_0)} &\stackrel{(2)}{\le} \frac{\sepsilon}{6 \cdot \sr}.
+\end{split}
+\end{equation*}
+
+For inequality (1), notice that $\norm{q - x_0} \le r < \frac{\sepsilon}{12} < \frac{\sepsilon}{6}$. 
+Inequality (2) holds by the definition of $r$. 
+
+Lastly, let us show that $q + v \in c_q$. 
+We picked $a'$ using Lemma \ref{lem:existsDerivableNorm} and now want to apply it. 
+We know $\norm{v} \le a \le \frac{a'}{2} < a'$ and that $v$ is derivable within $c_q$ at $q$. 
+It is left to show that $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{3 \sr}$. 
+By the definition of $r$, we get $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{6 \sr} \le \frac{\sepsilon}{3 \sr}$. 
+This finishes the proof. 
 \end{proof}
 
 Now we can prove the desired result: 
@@ -598,12 +640,35 @@ Now we can prove the desired result:
 \begin{lem}
 Assume that $x_0 \in \boundary s$. 
 Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$. 
-$f$ is Picard-Lindelöf with respect to $s$, $x_0$, $a$, $r$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
+$f$ is Picard-Lindelöf with respect to $s$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
 \end{lem}
 
 \begin{proof}
 Because $f$ is continuously differentiable at $x_0$ and $s$ is convex, there is an $a_1 > 0$ a $K > 0$ such that $f$ is Lipschitz continuous on $s \cap \oball{a_1}{x_0}$ with constant $K$. 
 Pick $a_2 > 0$ such that $\oball{a_2}{f(x_0)} \subseteq \interior{\derivCone{x_0}{s}}$. 
+Additionally, we pick $a_2 > 0$ and $r_1 > 0$ using Lemma \ref{lem:existsInwardPointingAndNorm}.
+Now we set 
+\begin{equation*}
+    a \coloneq \frac{\min (a_1, \frac{a_2}{K}, a_3)}{2}, 
+\end{equation*} 
+
+\begin{equation*}
+    L \coloneq K \cdot 2 * a + \norm{f(x_0)} + 1,
+\end{equation*}
+
+\begin{equation*}
+    r \coloneq \frac{\min (r_1, a)}{2}.
+\end{equation*}
+
+and 
+
+\begin{equation*}
+    \varepsilon \coloneq \frac{a}{2 L}.
+\end{equation*}
+
+We show that $f$ is Picard-Lindelöf with respect to these constants and the family $s \cap \closedBall{r}{x_0}, q \mapsto c_q$. 
+
+
 
 \todo[inline]{Continue here}
 
