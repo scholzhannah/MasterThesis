@@ -944,7 +944,6 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
   let r := r₁ ⊓ a / 2
   have hr : 0 < r := by simp [r, hr₁, ha]
   have hb (x : E) (hx : x ∈ closedBall x₀ (a / 2) ∩ s) : ‖f x‖ ≤ L := by
-    rw [hL]
     calc
       ‖f x‖ ≤ ‖f x - f x₀‖ + ‖f x₀‖ := norm_le_norm_sub_add _ _
       _ ≤ K * ‖x - x₀‖ + ‖f x₀‖ := by

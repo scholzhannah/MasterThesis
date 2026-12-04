@@ -362,7 +362,7 @@ Fix a vector field $f \colon s \to E$ that is continuously differentiable at $x_
 
 First let us describe a time-independent version of the function $f$ being Picard-Lindelöf. 
 
-\begin{lem}[Time-independent version of \ref{defi:PicardLindelofConditions}]
+\begin{lem}[Time-independent version of \ref{defi:PicardLindelofConditions}] \label{lem:timeIndependentPicardLindelofConditions}
 Let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
 Let $\minsub{t}, \maxsub{t} \in \bR$ and $a, r, L, K \in \bR_\ge$. 
 Assume that these constants fulfil the following conditions: 
@@ -639,14 +639,14 @@ Now we can prove the desired result:
 
 \begin{lem}
 Assume that $x_0 \in \boundary s$. 
-Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$. 
-$f$ is Picard-Lindelöf with respect to $s$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
+Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
+$f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
 \end{lem}
 
 \begin{proof}
 Because $f$ is continuously differentiable at $x_0$ and $s$ is convex, there is an $a_1 > 0$ a $K > 0$ such that $f$ is Lipschitz continuous on $s \cap \oball{a_1}{x_0}$ with constant $K$. 
 Pick $a_2 > 0$ such that $\oball{a_2}{f(x_0)} \subseteq \interior{\derivCone{x_0}{s}}$. 
-Additionally, we pick $a_2 > 0$ and $r_1 > 0$ using Lemma \ref{lem:existsInwardPointingAndNorm}.
+Additionally, we pick $a_3 > 0$ and $r_1 > 0$ using Lemma \ref{lem:existsInwardPointingAndNorm}.
 Now we set 
 \begin{equation*}
     a \coloneq \frac{\min (a_1, \frac{a_2}{K}, a_3)}{2}, 
@@ -666,10 +666,30 @@ and
     \varepsilon \coloneq \frac{a}{2 L}.
 \end{equation*}
 
-We show that $f$ is Picard-Lindelöf with respect to these constants and the family $s \cap \closedBall{r}{x_0}, q \mapsto c_q$. 
+We show that $f$ is Picard-Lindelöf with respect to these constants and the family $s \cap \closedBall{r}{x_0}, q \mapsto c_q$. To do that we need to verify the conditions in Lemma \ref{lem:timeIndependentPicardLindelofConditions}. 
 
+Condition \ref{PicLindIndLipschitz} holds by the definition of $K$ and the fact that $a \le a_1$. 
 
+For Condition \ref{PicLindIndNorm}, take $x \in s \cap \closedBall{a}{x_0}$. 
+Then 
+\begin{equation*}
+\begin{split}
+\norm{f(x)} &\le \norm{f(x) - f(x_0)} + \norm{f(x_0)} \\
+&\stackrel{(1)}{\le} K \cdot \norm{x - x_0} + \norm{f(x_0)} \\
+&\le K \cdot a + \norm{f(x_0)} \\
+&\le L
+\end{split}
+\end{equation*}
 
-\todo[inline]{Continue here}
+where in (1) we used that $f$ is Lipschitz continuous on $s \cap \closedBall{a}{x_0}$ with constant $K$ as observed above. 
+
+For Condition \ref{PicLindIndTime}, we get 
+\begin{equation*}
+    L (t_0 + \varepsilon - t_0) = L \cdot \varepsilon = L \cdot \frac{a}{2 L} = \frac{a}{2} = a - \frac{a}{2} \le a - r.
+\end{equation*}
+
+Next, Condition \ref{PicLindIndSet} holds by assumption and Condition \ref{PicLindIndFamily} holds by the definition of $c_q$ as the convex hull of a set that contains $q$. 
+
+Lastly, Conditions \ref{PicLindIndVect} and \ref{PicLindIndShape} hold because $a \le a_3$, $r \le r_1$ and because $a_3$ and $r_1$ were chosen to fulfil Lemma \ref{lem:existsInwardPointingAndNorm}.
 
 \end{proof}
