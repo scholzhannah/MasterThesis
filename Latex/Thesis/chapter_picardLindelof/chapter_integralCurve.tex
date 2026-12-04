@@ -45,8 +45,8 @@ Then we say that $f$ is \emph{Picard-Lindelöf} with respect to these variables 
     \item \label{PicLindTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
     \item \label{PicLindSet} \emph{Set condition}: The set $s$ is closed.
     \item \label{PicLindFamily} \emph{Set family conditions}: For all $x \in s \cap \closedBall{a}{x_0}$ the set $s'_x$ is convex and $x \in s'_x$. 
-    \item \label{PicLindVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{a}{x_0}$ if there is a $t \in [\minsub{t}, \maxsub{t}]$ such that $\norm{v - f (t, x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
-    \item \label{PicLindShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{a}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
+    \item \label{PicLindVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ if there is a $t \in [\minsub{t}, \maxsub{t}]$ such that $\norm{v - f (t, x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
+    \item \label{PicLindShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{r}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
 \end{enumerate}
 \end{defi}
 
@@ -434,7 +434,7 @@ where in (1) we used the condition on $x$ from above and in (2) we used both con
 This finishes the proof. 
 \end{proof}
 
-\begin{lem}
+\begin{lem}\label{lem:inwardPointingOfNorm}
 Let $q \in E$ such that 
 \begin{equation*}
 \norm{q - x_0} \le \frac{\sepsilon}{12}
@@ -469,6 +469,128 @@ We get:
 \end{equation*} 
 where in (1) we used the conditions on $q$ and $v$.
 This finishes the proof. 
+\end{proof}
+
+\begin{lem}\label{lem:existsDerivableNorm}
+Assume that $x_0 \in \boundary s$. 
+Then there is an $a > 0$ such that for all $q \in s$ with $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{3 \cdot \sr}$ and for all $v \in E$ that are derivable within $c_q$ at $q$ and fulfil $\norm{v} < a$, we get $q + v \in c_q$. 
+\end{lem}
+
+\begin{proof}
+We want to show that $\sr \cdot \norm{f(x_0)} - \sepsilon$ is the desired $a$. 
+We first need to show that $\sr \cdot \norm{f(x_0)} - \sepsilon > 0$. 
+
+Towards a contradiction suppose that $\sr \cdot \norm{f(x_0)} \le \sepsilon$. 
+Then $x_0 \in \closedBall{\sepsilon}{\sr \cdot f(x_0) + x_0} \subseteq \interior{s}$ by the definition of $\sr$ and $\sepsilon$. 
+This is a contradiction to $x_0 \in \boundary s$. 
+
+Now take $q \in s$ with $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{3 \cdot \sr}$. We need to show that for all $v \in E$ which are derivable within $c_q$ at $q$ and fulfil $\norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon$, we get $q + v \in c_p$.
+
+By Definition \ref{lem:derivableConeFeasibleCone} this is equivalent to 
+
+\begin{equation*}
+    \closure{\feasCone{q}{c_q}} \subseteq \{ v \mid \norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon \implies q + v \in c_q\}.
+\end{equation*}
+
+The set on the right is closed because $c_q$ is closed. 
+Therefore it suffices to show 
+
+\begin{equation*}
+    \feasCone{q}{c_q} \subseteq \{ v \mid \norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon \implies q + v \in c_q\}.
+\end{equation*}
+
+Take $v \in \feasCone{q}{c_q}$ and choose $t > 0$ such that $t \cdot v + q \in c_q$. 
+Additionally, assume that $\norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon$. 
+
+By the definition of $c_q$ there is an $x \in \closedBall{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q}$ and an $i \in [0, 1]$ such that $t \cdot v = i \cdot (x - q)$. 
+We want to show that $q + v \in c_q$ in the same way. 
+If we could show that $\frac{i}{t} \le 1$, then we would get
+\begin{equation*}
+v = \inv{t} \cdot (t \cdot v) = \inv{t} \cdot (i \cdot (x - q)) = \frac{i}{t} (x - q)
+\end{equation*}
+and thus $q + v \in c_q$. 
+
+So let us finish the proof by showing that $\frac{i}{t} \le 1$. 
+Towards a contradiction suppose $\frac{i}{t} > 1$. 
+We show $\sr \cdot \norm{f(x_0)} - \norm{v} \le \sepsilon$ which is a contradiction to one of the conditions on $v$. 
+We get 
+
+\begin{equation*}
+\begin{split}
+\sr \cdot \norm{f(x_0)} - \norm{v} &\le \sr \cdot \norm{f(x_0) - f(q)} + \norm{\sr \cdot f(q)} - \norm{v} \\
+&\stackrel{(1)}{\le} \frac{\sepsilon}{3} + \norm{\sr \cdot f(q)} - \norm{v} \\ 
+&\stackrel{(2)}{=} \frac{\sepsilon}{3} + \norm{\sr \cdot f(q)} - \frac{i}{t}\norm{x - q} \\
+&\stackrel{(3)}{\le} \frac{\sepsilon}{3} + \norm{\sr \cdot f(q)} - \norm{x - q} \\
+&\le \frac{\sepsilon}{3} + \norm{\sr \cdot f(q) + q - x} \\
+&\stackrel{(4)}{\le} \frac{\sepsilon}{3} + \frac{2}{3}\sepsilon \\
+&= \sepsilon
+\end{split}
+\end{equation*}
+where in (1) we used the first condition on $q$. 
+In (2) we used the definition of $i$ and $x$ and in (3) we used $\frac{i}{r} > 1$.
+Lastly, in (4) we used the definition of $x$. 
+
+\end{proof}
+
+We need some more technical lemmas about the existence of the required constants: 
+
+\begin{lem}
+There is an $r > 0$ such that $r < \frac{\sepsilon}{12}$ and for all $x \in \closedBall{r}{x_0}$, we get 
+
+\begin{equation*}
+    \norm{f(x_0) - f(x)} \le \frac{\sepsilon}{6 \cdot \sr}.
+\end{equation*}
+\end{lem}
+
+\begin{proof}
+Since $f$ is continuous at $x_0$, there is an $r > 0$ such that for all $x \in s$ with $\norm{x_0 - x} \le r$ we know $\norm{f(x_0) - f(x)} \le \frac{\sepsilon}{6 \cdot \sr}$. 
+We can assume without loss of generality that $r < \frac{\sepsilon}{12}$. 
+\end{proof}
+
+\begin{lem}
+Assume that $x_0 \in \boundary s$. 
+Take $K > 0$.
+Then there are $a > 0$ and $r > 0$ such that 
+\begin{enumerate}
+    \item for all $v \in E$ and $q \in s \cap \closedBall{r}{x_0}$ with $\norm{v - f ( x_0)} \le Ka$, we get that $v$ is inward pointing with respect to $c_q$ at $q$.
+    \item for all $q \in s \cap \closedBall{r}{x_0}$ and vectors $v \in E$ that are derivable within $c_q$ at $q$ and fulfil $\norm{v} \le a$, we get $q + v \in s$. 
+\end{enumerate}
+\end{lem}
+\begin{proof}
+Using the above lemma, take $r > 0$ such that $r < \frac{\sepsilon}{12}$ and such that for all $x \in \closedBall{r}{x_0}$, we get $\norm{f(x_0) - f(x)} \le \frac{\sepsilon}{6 \cdot \sr}$.
+
+Using Lemma \ref{lem:existsDerivableNorm}, pick $a' > 0$ such that the conditions of that lemma are fulfilled. 
+
+Now we set 
+
+\begin{equation*}
+    a \coloneq \min \left( \frac{\sepsilon}{4 \sr K},  \frac{a'}{2}\right).
+\end{equation*}
+
+We want to show that $a$ and $r$ are the desired constants. 
+
+We start by showing (i).
+So take $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ such that $\norm{v - f(x_0)} \le K a$. 
+By Lemma \ref{lem:inwardPointingOfNorm}, it suffices to prove the following three inequalities: 
+
+\begin{equation*}
+\begin{split}
+\norm{q - x_0} &\stackrel{(1)}{\le} \frac{\sepsilon}{12} \\
+\norm{f(q) - f(x_0)} &\stackrel{(2)}{\le} \frac{\sepsilon}{6 \cdot \sr} \\
+\norm{v - f(x_0)} &\stackrel{(3)}{<} \frac{\sepsilon}{3 \cdot \sr}.
+\end{split}
+\end{equation*}
+
+To show (1), we notice that $\norm{q - x_0} \le r < \frac{\sepsilon}{12}$. 
+Inequality (2) is one of the conditions on $r$. 
+For (3), we get 
+\begin{equation*}
+    \norm{v - f(x_0)} \le K a \le K \frac{\sepsilon}{4 \sr K} = \frac{\sepsilon}{4 \sr} < \frac{\sepsilon}{3 \cdot \sr}. 
+\end{equation*}
+
+Now let us move on to (ii). 
+
+\todo[inline]{Continue here first!}
 \end{proof}
 
 Now we can prove the desired result: 

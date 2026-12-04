@@ -891,7 +891,7 @@ lemma mem_coneNhdClose_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs :
     apply hεr
     simpa [norm_smul_of_nonneg hr.le _]
   use r * ‖f p‖ - ε, ha
-  intro q hfpq
+  intro q (hfpq : dist (f p) (f q) ≤ ε / (r * 3))
   simp_rw [(convex_coneNhdClose f hs hs' hp.1 hv).derivableWithinAt_iff_mem_posTangentConeAt
     (mem_coneNhdClose f hs hs' hp.1 hv),
     (convex_coneNhdClose f hs hs' hp.1 hv).posTangentConeAt_eq_closure
@@ -912,21 +912,20 @@ lemma mem_coneNhdClose_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs :
     rw [mem_closedBall, dist_eq_norm, sub_add_eq_sub_sub, norm_sub_rev] at hy
     rw [← eq_inv_smul_iff₀ ht.ne'] at hiy
     contrapose! hxv
+    rw [sub_le_comm]
     calc
-      r * ‖f p‖ - ε ≤ r * ‖f q‖ - 2 * ε  / 3 := by
-        rw [sub_le_comm, ← norm_smul_of_nonneg hr.le _, ← sub_add, norm_smul_of_nonneg hr.le,
-          ← mul_sub]
+      r * ‖f p‖ - ‖x‖ ≤ r * ‖f p - f q‖ + ‖r • f q‖ - ‖x‖ := by
+        grw [← norm_smul_of_nonneg hr.le, ← norm_smul_of_nonneg hr.le,
+          smul_sub, norm_le_norm_sub_add]
+      _ ≤ ε / 3 + ‖r • f q - (y - q)‖ := by
         rw [dist_eq_norm] at hfpq
-        grw [norm_sub_norm_le, hfpq]
-        change r * (ε / (r * 3)) + _ ≤ _
-        rw [mul_div, mul_div_mul_left ε 3 hr.ne.symm, ← add_div, ← one_add_mul, add_comm 1 2,
-          two_add_one_eq_three, mul_div_cancel_left₀ ε three_ne_zero]
-      _ ≤ ‖y - q‖ := by
-        rw [sub_le_comm, ← norm_smul_of_nonneg hr.le _]
-        grw [norm_sub_norm_le _ _, hy]
-      _ ≤ ‖x‖ := by
-        rw [hiy, norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc]
-        exact le_mul_of_one_le_left (norm_nonneg _) hxv.le
+        grw [hfpq, hiy, mul_div_left_comm, div_mul_cancel_left₀ hr.ne', ← division_def,
+          norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc,
+          sub_le_sub_left (le_mul_of_one_le_left (norm_nonneg (y - q)) hxv.le),
+          add_sub_assoc, norm_sub_norm_le]
+      _ ≤ ε := by
+        grw [hy, ← add_div, ← one_add_mul]
+        norm_num
   · rw [← isSeqClosed_iff_isClosed]
     intro x y hx hxy hxv
     apply (isClosed_coneNhdClose f hs hs' hp.1 hv).mem_of_tendsto (hf := hxy.const_add _)

@@ -778,16 +778,16 @@ lemma of_time_independent (hs₂ : IsClosed s)
   isInwardPointing := fun _ _ hx ⟨_, _, hvt⟩ ↦ hva _ _ hx hvt
   mem_of_derivableWithinAt := hsv
 
-lemma hiwqiqd (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
-    {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s \ interior s) (hfx₀ : inwardPointing s x₀ (f x₀))
+private lemma exists_dist_le_frac (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
+    {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s) (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) :
-    letI r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
-    let ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
+    letI r' := coneLength hs₁ hs₃ hx₀ hfx₀
+    letI ε := coneWidth hs₁ hs₃ hx₀ hfx₀
     ∃ r > 0, r ≤ ε / 12 ∧ ∀ x ∈ closedBall x₀ r ∩ s, dist (f x₀) (f x) ≤ ε / (r' * 6) := by
-  let r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
-  have hr : r' > 0 := coneLength_pos hs₁ hs₃ hx₀.1 hfx₀
-  let ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
-  have hε : ε > 0 := coneWidth_pos hs₁ hs₃ hx₀.1 hfx₀
+  let r' := coneLength hs₁ hs₃ hx₀ hfx₀
+  have hr : r' > 0 := coneLength_pos hs₁ hs₃ hx₀ hfx₀
+  let ε := coneWidth hs₁ hs₃ hx₀ hfx₀
+  have hε : ε > 0 := coneWidth_pos hs₁ hs₃ hx₀ hfx₀
   have hε' : ε / (r' * 6) > 0 := div_pos hε (mul_pos hr (by norm_num))
   obtain ⟨r, hr, h⟩ := Metric.continuousWithinAt_iff_le.1 hf.continuousWithinAt (ε / (r' * 6))
       hε'
@@ -798,21 +798,21 @@ lemma hiwqiqd (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
   rw [mem_closedBall] at hx1
   exact h hx2 (hx1.trans inf_le_left)
 
-lemma hoifpq (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
+lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s \ interior s) (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) {K : ℝ≥0} (hK : K > 0) :
     letI r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
     letI ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
     ∃ a > 0, ∃ r > 0,
-      (∀ v, ∀ x ∈ closedBall x₀ r ∩ s, (‖f x₀ - v‖ ≤ K * a) →
-        inwardPointing (coneNhdClose f x r' ε) x v) ∧
-      (∀ x ∈ closedBall x₀ r ∩ s, ∀ v, derivableWithinAt (coneNhdClose f x r' ε) x v →
-        ‖v‖ ≤ a → (x + v) ∈ s) := by
+      (∀ v, ∀ q ∈ closedBall x₀ r ∩ s, (‖f x₀ - v‖ ≤ K * a) →
+        inwardPointing (coneNhdClose f q r' ε) q v) ∧
+      (∀ q ∈ closedBall x₀ r ∩ s, ∀ v, derivableWithinAt (coneNhdClose f q r' ε) q v →
+        ‖v‖ ≤ a → (q + v) ∈ s) := by
   let r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
   have hr' : r' > 0 := coneLength_pos hs₁ hs₃ hx₀.1 hfx₀
   let ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
   have hε : ε > 0 := coneWidth_pos hs₁ hs₃ hx₀.1 hfx₀
-  obtain ⟨r, hr, hr1, hr2⟩ := hiwqiqd hs₁ hs₃ hx₀ hfx₀ hf
+  obtain ⟨r, hr, hr1, hr2⟩ := exists_dist_le_frac hs₁ hs₃ hx₀.1 hfx₀ hf
   obtain ⟨a', ha', has⟩ := mem_coneNhdClose_of_lt_of_not_mem_interior f hs₁ hs₃ hx₀ hfx₀
   let a := ε / (r' * 4 * K) ⊓ a' / 2
   have ha : 0 < a := by simp [a, ha', hε, hr', hK]
@@ -823,7 +823,8 @@ lemma hoifpq (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
     · rw [mem_closedBall'] at hx1
       exact hx1.trans hr1
     · exact hr2 _ ⟨hx1, hx2⟩
-    · rw [← dist_eq_norm'] at hvx₀
+    · -- there should be a way to make this shorter
+      rw [← dist_eq_norm'] at hvx₀
       apply lt_of_le_of_lt hvx₀
       change K * a < ε / (r' * 3)
       rw [← lt_div_iff₀' (by exact hK), div_div]
@@ -927,7 +928,7 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
   obtain ⟨a₁, ha₁ : 0 < a₁, has₁⟩ := Metric.mem_nhdsWithin_iff.mp ht
   obtain ⟨a₂, ha₂, has₂⟩ := Metric.isOpen_iff.1
     (isOpen_interior (s := {w | derivableWithinAt s x₀ w})) (f x₀) hfx₀
-  obtain ⟨a₃, ha₃, r₁, hr₁, har₁, har₂⟩ := hoifpq hs₁ hs₃ hx₀ hfx₀ hf hK
+  obtain ⟨a₃, ha₃, r₁, hr₁, har₁, har₂⟩ := exists_inwardPointing_and_norm hs₁ hs₃ hx₀ hfx₀ hf hK
   set a := a₁ ⊓ (a₂ / K) ⊓ a₃
   have ha : 0 < a := by
     unfold a
