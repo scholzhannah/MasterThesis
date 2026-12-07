@@ -730,32 +730,6 @@ lemma continuousOn_uncurry (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a 
     ContinuousOn (uncurry f) ((Icc tmin tmax) ×ˢ (closedBall x₀ a ∩ s)) :=
   continuousOn_prod_of_continuousOn_lipschitzOnWith' _ K hf.lipschitzOnWith hf.continuousOn
 
-lemma of_closedBall_subset (f : ℝ → E → E) (hs₂ : IsClosed s)
-    {tmin tmax : ℝ} {x₀ : E} {a r L K : ℝ≥0} (hr : r > 0)
-    (hb : ∀ t ∈ Icc tmin tmax, ∀ x ∈ closedBall x₀ a ∩ s, ‖f t x‖ ≤ L)
-    (hc : ∀ x ∈ closedBall x₀ a ∩ s, ContinuousOn (f · x) (Icc tmin tmax))
-    (hl : ∀ t ∈ Icc tmin tmax, LipschitzOnWith K (f t) (closedBall x₀ a ∩ s))
-    (hm : L * (tmax - tmin) ≤ a - r)
-    (ha : closedBall x₀ (a + r) ⊆ s) :
-    (IsPicardLindelofWithin f s (fun x ↦ closedBall x r) tmin tmax x₀ a r L K) where
-  lipschitzOnWith := hl
-  continuousOn := hc
-  norm_le := hb
-  mul_max_le := hm
-  isClosed := hs₂
-  convex x _ := convex_closedBall x r
-  mem_set _ _ := by simp
-  isInwardPointing v x _ _ := by
-    refine inwardPointing_of_mem_interior (convex_closedBall x r) ?_ v
-    rw [interior_closedBall x (by exact Ne.symm (Std.ne_of_lt hr))]
-    simp [hr]
-  mem_of_derivableWithinAt := by
-    intro x ⟨hx, _⟩ hv hxv hva
-    apply ha
-    rw [mem_closedBall_iff_norm] at hx ⊢
-    grw [add_sub_right_comm, norm_add_le, hx, hva, add_comm]
-
-
 /-- The special case where the vector field is independent of time -/
 lemma of_time_independent (hs₂ : IsClosed s)
     {f : E → E} {tmin tmax : ℝ} {x₀ : E} {a r L K : ℝ≥0}
@@ -862,8 +836,8 @@ lemma of_contDiffWithinAt_one_of_mem_interior (hs₁ : Convex ℝ s) (hs₂ : Is
   obtain ⟨a₁, ha₁ : 0 < a₁, has₁⟩ := Metric.mem_nhdsWithin_iff.mp hs'
   let a := a₁ ⊓ r₁ / 2
   have ha : a > 0 := by simp [a, ha₁, hr₁]
-  let r := r₁ ⊓ a / 2
-  have hr : r > 0 := by simp [r, hr₁, ha]
+  let r := a / 2
+  have hr : r > 0 := by simp [r, ha]
   set L := K * a + ‖f x₀‖ + 1 with hL
   have hL0 : 0 < L := by positivity
   have hb (x : E) (hx : x ∈ closedBall x₀ (a / 2) ∩ s) : ‖f x‖ ≤ L := by
@@ -886,27 +860,32 @@ lemma of_contDiffWithinAt_one_of_mem_interior (hs₁ : Convex ℝ s) (hs₂ : Is
   have hε : 0 < ε := by positivity
   use ε, hε, .mk (a / 2) (half_pos ha).le, .mk r hr.le / 2, .mk L hL0.le, K, half_pos hr
   intro t₀
-  apply of_closedBall_subset _ hs₂ (half_pos hr)
-  · intro t ht x hx
+  apply of_time_independent hs₂
+  · intro x hx
+    exact convex_closedBall _ _
+  · simp [(half_pos hr).le]
+  · intro x hx
     exact hb _ hx
-  · fun_prop
-  · intro t ht
-    apply hl.mono
+  · apply hl.mono
     apply subset_trans ?_ has₁
     refine inter_subset_inter ?_ (Subset.refl s)
     apply (closedBall_subset_ball (half_lt_self ha)).trans
     exact ball_subset_ball inf_le_left
   · simp only [NNReal.coe_mk, add_sub_cancel_left, mul_div, mul_div_cancel_left₀ a hL0.ne',
       NNReal.coe_div, NNReal.coe_ofNat, le_sub_iff_add_le, ε]
-    suffices r ≤ a / 2 by grw [this, add_halves]
-    exact inf_le_right
-  · apply subset_trans ?_  interior_subset
-    apply subset_trans ?_ hr₂
-    refine closedBall_subset_ball ?_
-    simp only [NNReal.coe_mk, NNReal.coe_div, NNReal.coe_ofNat]
-    have har₁ : a ≤ r₁ / 2 := inf_le_right
-    have hrr₁ : r ≤ r₁ := inf_le_left
-    grw [har₁, hrr₁, half_lt_self (half_pos hr₁), add_halves]
+    simp_rw [r, add_halves]
+    rfl
+  · intro v x hx hvx
+    refine inwardPointing_of_mem_interior (convex_closedBall x _) ?_ v
+    rw [interior_closedBall x (by simp [hr.ne'])]
+    simp [hr]
+  · intro x ⟨hx, _⟩ v hvx hv
+    apply hr₂.trans interior_subset
+    rw [mem_closedBall_iff_norm] at hx
+    rw [mem_ball_iff_norm]
+    grw [add_sub_right_comm, norm_add_le, hx, hv, add_comm]
+    simp
+    grind
 
 /-- A time-independent, continuously differentiable ODE satisfies the hypotheses of the
 Picard-Lindelöf theorem. -/

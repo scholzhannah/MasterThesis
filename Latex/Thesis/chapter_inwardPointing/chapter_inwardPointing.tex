@@ -890,4 +890,24 @@ Additionally, assume $p \in C$ and take $v \in E$.
 Then $v$ is inward pointing if and only if there is an $r > 0$ such that $r \cdot v + p \in \interior{C}$.
 \end{cor}
 
+This allows us to easily show that all vectors are inward pointing at interior points: 
+
+\begin{lem}\label{lem:inwardPointingOfInterior}
+Let $C$ be convex and $p \in \interior{C}$. Take $v \in E$. 
+Then $v$ is inward pointing within $C$ at $p$. 
+\end{lem}
+
+\begin{proof}
+By the above it suffices to show there there is an $r > 0$ such that $r \cdot v + p \in \interior{C}$. 
+If $v = 0$ this is clear, so we may assume $v \ne 0$. 
+There is $\delta > 0$ such that $\oball{\delta}{p} \subseteq \interior{s}$. 
+Then 
+\begin{equation*}
+    \norm{\frac{\delta}{2 \norm{v}} \cdot v} = \frac{\delta}{2 \norm{v}} \norm{v} = \frac{\delta}{2} < \delta. 
+\end{equation*}
+
+Thus $\frac{\delta}{2 \norm{v}} \cdot v + p \in \oball{\delta}{p} \subseteq \interior{s}$. 
+
+\end{proof}
+
 \todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}

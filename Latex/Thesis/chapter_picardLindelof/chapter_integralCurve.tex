@@ -338,7 +338,7 @@ Lastly,  $\partial_2g(x, t) = g_x'(t) = C_x(g_x)'(t) = f(t, g_x(t))$ by the fund
 
 \section{Verifying the abstract setting}
 
-\begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets]
+\begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets]\label{cor:existenceLocalFlows}
 Let $f \colon s \to E$ be a continuously differentiable time-independent vector field and $t_0 \in \bR$. 
 Assume that $s$ is convex and closed with non-empty interior and that $f(x_0)$ is inward pointing with respect to $s$ at $x_0$. 
 Then there are $r, \varepsilon > 0$ and 
@@ -386,8 +386,6 @@ The continuity condition \ref{PicLindCont} in the second variable disappears ent
 
 There are two cases to consider: either $x_0$ is in the interior of $s$ or it is in its boundary. 
 The difficult part is the second case, so we will treat this first. 
-
-\subsection{Boundary case}
 
 First, we want to define the family of sets $s' \colon s \to \powset (E)$. 
 We start with the following lemma:
@@ -637,7 +635,7 @@ This finishes the proof.
 
 Now we can prove the desired result: 
 
-\begin{lem}
+\begin{lem}\label{lem:PicardLindelofOfBoundary}
 Assume that $x_0 \in \boundary s$. 
 Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
 $f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
@@ -653,7 +651,7 @@ Now we set
 \end{equation*} 
 
 \begin{equation*}
-    L \coloneq K \cdot 2 * a + \norm{f(x_0)} + 1,
+    L \coloneq 2 K \cdot a + \norm{f(x_0)} + 1,
 \end{equation*}
 
 \begin{equation*}
@@ -666,7 +664,7 @@ and
     \varepsilon \coloneq \frac{a}{2 L}.
 \end{equation*}
 
-We show that $f$ is Picard-Lindelöf with respect to these constants and the family $s \cap \closedBall{r}{x_0}, q \mapsto c_q$. To do that we need to verify the conditions in Lemma \ref{lem:timeIndependentPicardLindelofConditions}. 
+We show that $f$ is Picard-Lindelöf with respect to these constants and the family $s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_q$. To do that we need to verify the conditions in Lemma \ref{lem:timeIndependentPicardLindelofConditions}. 
 
 Condition \ref{PicLindIndLipschitz} holds by the definition of $K$ and the fact that $a \le a_1$. 
 
@@ -693,3 +691,67 @@ Next, Condition \ref{PicLindIndSet} holds by assumption and Condition \ref{PicLi
 Lastly, Conditions \ref{PicLindIndVect} and \ref{PicLindIndShape} hold because $a \le a_3$, $r \le r_1$ and because $a_3$ and $r_1$ were chosen to fulfil Lemma \ref{lem:existsInwardPointingAndNorm}.
 
 \end{proof}
+
+Next, we prove the same for $x_0 \in \interior{s}$.
+
+\begin{lem}\label{lem:PicarcLindelofOfInterior}
+Assume that $x_0 \in \interior{s}$. 
+Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
+$f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto \closedBall{r}{x}$. 
+\end{lem}
+\begin{proof}
+We pick most of the constants in a similar way to to proof for the boundary. 
+So take $a_1 > 0$ and $K > 0$ such that $f$ is Lipschitz continuous on $s \cap \oball{a_1}{x_0}$ with constant $K$.
+Pick $r_1 > 0$ such that $\oball{r_1}{x_0} \subseteq \interior{s}$. 
+Now we set 
+
+\begin{equation*}
+a \coloneq \frac{\min(a_1,\frac{r_1}{2})}{2},
+\end{equation*}
+
+\begin{equation*}
+r \coloneq \frac{a}{2}
+\end{equation*}
+
+\begin{equation*}
+L \coloneq 2 K a + \norm{f(x_0)} + 1
+\end{equation*}
+
+and
+
+\begin{equation*}
+\varepsilon \coloneq \frac{a}{2 L}. 
+\end{equation*}
+
+Again, we want to verify the conditions of Lemma \ref{lem:timeIndependentPicardLindelofConditions}. 
+Conditions \ref{PicLindIndLipschitz} - \ref{PicLindIndSet} are proven in a similar way as to the lemma above. 
+
+Condition \ref{PicLindIndFamily} holds because clearly $\closedBall{r}{x}$ is convex and contains $x$. 
+
+For \ref{PicLindIndVect}, take  $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ with $\norm{v - f(x_0)} \le Ka$. 
+We need to show that $v$ is inward pointing with respect to $\closedBall{r}{x}$ at $x$. 
+Since $x \in \oball{r}{x}$, this holds by Lemma \ref{lem:inwardPointingOfInterior}. 
+
+Lastly, let us prove Condition \ref{PicLindIndShape}. 
+Take $x \in s \cap \closedBall{r}{x_0}$ and $v \in E$ which is derivable within $\closedBall{r}{x}$ and fulfils $\norm{v} \le a$. 
+We have to show $x + v \in s$. 
+It suffices to show that $x + v \in \oball{r_1}{x_0}$. 
+We get: 
+
+\begin{equation*}
+    \norm{x + v - x_0} \le \norm{x - x_0} + \norm{v} \le r + a = \frac{3}{2} a \le  \frac{3}{2} \left( \frac{r_1}{4} \right) = \frac{3}{8}r_1 < r_1. 
+\end{equation*}
+
+This finishes the proof. 
+\end{proof}
+
+Now we prove the desired result from the beginning of the section. 
+
+\begin{proof}[Proof of Corollary \ref{cor:existenceLocalFlows} (Picard-Lindelöf for the existence of local flows)]
+
+We want to apply Lemma \ref{lem:PicardLindelofAbstract}. 
+To do that we need to show that there exists constants such that $f$ is Picard-Lindelöf with respect to these constants. 
+For $x_0 \in \interior{s}$, this is proven in Lemma \ref{lem:PicarcLindelofOfInterior} and for $x_0 \in \boundary s$, we have shown this in Lemma \ref{lem:PicardLindelofOfBoundary}. 
+\end{proof}
+
+\section{Smoothness}
