@@ -1,0 +1,114 @@
+\chapter{Prerequisites}
+
+In this chapter we first want to discuss any mathematical or Lean prerequisites.
+This thesis will assume basic familiarity with differential geometry and will thus only provide mathematical definitions where their realisations in \mathlib differ from conventions. 
+Otherwise we will mostly focus on discussing the formalised concepts. 
+We will start by giving a short disclaimer on style and afterward go into discussing differential calculus and differential geometry in \mathlib. 
+
+You will notice that throughout this thesis, the style might be slightly different than conventional. 
+There is always a conflict between staying close to the Lean code to enable easy cross-referencing and adhering to convention to ease understanding for readers not familiar with Lean. 
+Often, the mathematical presentation will differ slightly, as we will discuss below. 
+Other times, for example in the naming of variables, we will stay close to the code. 
+
+Now let us start discussing differential calculus in Lean. 
+
+\section{Reading Lean Code}
+
+\todo[inline]{Here I shortly explain how to read the code snippets, i.e.\ types, assumptions, add this to the summary above}
+
+More topics: 
+- total vs partial functions 
+- currying
+
+\section{Differential Calculus}\label{sec:differentialCalculus}
+
+To define continuous differentiability on manifolds with corners, we will need a definition of continuous differentiability on non-open sets. 
+For example, \cite{Lee2006} does this as follows: 
+
+\begin{defi}[Continuous Differentiability, \cite{Lee2006} p.\ 645]
+Let $A \subset \bR^n$ be an arbitrary subset and let $f \colon A \to \bR$ be a function. Let $m \in \bN \cup {\infty}$. 
+We say that $f$ is \emph{$m$-times continuously differentiable} on $A$ if for every $x \in A$ there is a neighbourhood $U_x \subseteq \bR^n$ of $x$ and an $m$-times continuously differentiable function $f_x \colon U_x \to \bR$ such that $f_x$ and $f$ agree on $U_x \cap A$. 
+\end{defi}
+
+If one then wants to define the derivative of such a function, this would a priori depend on the choice of $f_x$ and one would have to show that it is independent of this choice. 
+For this and other reasons, this definition was not chosen for \mathlib. 
+Read \cite{Gouezel2026} for a detailed discussion of the definition in \mathlib and the reasons for choosing this specific one. 
+
+Now let us discuss this definition. 
+We first define formal multilinear series: 
+
+\begin{defi}[Formal Mulilinear Series]
+Let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
+Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Then a \emph{formal multilinear series} from $E$ to $F$ over $\bk$ is a family $(p_n)_{n \in \bN}$ of $\bk$-linear maps $p_n \colon E^n \to F$. 
+\end{defi}
+
+In \mathlib this definition takes the following shape: 
+
+\begin{lstlisting}
+def FormalMultilinearSeries (𝕜 : Type*) (E : Type*) (F : Type*) [Semiring 𝕜] 
+    [AddCommMonoid E] [Module 𝕜 E] [TopologicalSpace E] [ContinuousAdd E] 
+    [ContinuousConstSMul 𝕜 E] [AddCommMonoid F] [Module 𝕜 F] [TopologicalSpace F] 
+    [ContinuousAdd F] [ContinuousConstSMul 𝕜 F] :=
+  ∀ n : ℕ, E [×n]→L[𝕜] F
+\end{lstlisting}
+
+We can see that the conditions of this theorem are more general than above. 
+We will not discuss them in detail here. 
+Here, \lstinline|E [×n]| stands for $E^n$ and \lstinline|A →L[𝕜] B| denotes the space of $\bk$-linear maps between \lstinline|A| and \lstinline|B|. 
+So \lstinline|∀ n : ℕ, E [×n]→L[𝕜] F| means that for every $n \in \bN$ we pick a $\bk$-linear map $E^n \to F$. 
+
+Next, we define, what is means for a formal multilinear series to be the Taylor sequence of a function. 
+
+\begin{defi}[Taylor series on a set]
+Again, let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
+Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Additionally, let $n \in \bN$, $f \colon E \to F$, $s \subseteq E$, and $(p^x)_{x \in s}$ a family of formal multilinear series from $E$ to $F$. 
+Then we say that $f$ \emph{has Taylor series $(p_x)_{x \in s}$ on $s$ up to $n$} if 
+\begin{enumerate}
+    \item \label{TaylorOne} for all $x \in s$, $p^x_0 = f(x)$, 
+    \item \label{TaylorTwo} for all $m < n$ and $x \in s$, the function $E \to (E^m \to F), y \mapsto p^y_m$ has as its derivative the function $E \to (E^m \to F), y_1 \mapsto (y_2 \mapsto p^x_{m + 1}(y_1, y_2))$ and
+    \item for all $m \le n$, the function $E^m \to F, x \mapsto p^x_m$ is continuous on $s$. 
+\end{enumerate} 
+\end{defi}
+
+\todo[inline]{I don't entirely get what is going on above. }
+
+The \mathlib realisation of this is the following: 
+
+\begin{lstlisting}
+structure HasFTaylorSeriesUpToOn {𝕜 : Type*} [NontriviallyNormedField 𝕜] 
+    {E F : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] 
+    [NormedSpace 𝕜 F] (n : ℕ∞ω) (f : E → F) 
+    (p : E → FormalMultilinearSeries 𝕜 E F) (s : Set E) : Prop where
+  zero_eq : ∀ x ∈ s, (p x 0).curry0 = f x
+  protected fderivWithin : ∀ m : ℕ, m < n → ∀ x ∈ s,
+    HasFDerivWithinAt (p · m) (p x m.succ).curryLeft s x
+  cont : ∀ m : ℕ, m ≤ n → ContinuousOn (p · m) s
+\end{lstlisting}
+
+Here, \lstinline|ℕ∞ω| stands for $\bN \cup \{\infty, \omega\}$ where $\omega$ is used to represent analytic functions which we do not care about in our applications. 
+The property \lstinline|zero_eq| corresponds to Property \ref{TaylorOne} from above. 
+\lstinline|.curry0| turns the $0$-ary function \lstinline|p x 0| into its value in \lstinline|F|.
+Next, \lstinline|fderivWithin| encodes Property \ref{TaylorTwo}. 
+You can ignore the \lstinline|protected|; this is an implementation detail. 
+\lstinline|HasFDerivWithinAt f f' s x| means that the function \lstinline|f| has as its derivative the function \lstinline|f'| at \lstinline|x| within \lstinline|s|. 
+The dot in \lstinline|p · m| denotes that we consider this as a function with the input marked by the dot. 
+So in this case, this describes the function $y \mapsto p^y_m$. 
+On the same line, the \lstinline|.curryLeft| turns \lstinline|p x m.succ| from a function of type $E^{m + 1} \to F$ into a function $E \to (E^m \to F)$ by extracting the first value. 
+\todo[inline]{Stopped the explanation here. I am not sure that I should be including the actual lean code for all these definitions instead of just their names. This doesn't have anything to do with my thesis and takes up a lot of space.}
+
+Now we can use this to define continuous differentiability at a point within a set: 
+
+\begin{defi}[Continuous Differentiability, \cite{Gouezel2026}] \label{defi:contDiff}
+Let $\bk$ be a non-trivially normed field. 
+Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Additionally, let $n \in \bN \cup \{\infty\}$, $f \colon E \to F$ a function, $s \subseteq E$ and $x \in E$.
+Then $f$ is \emph{$n$-times continuously differentiable at $x$ within $s$} if for all $m \le n$, there is a neighbourhood $u$ of $x$ and a family of formal power series $(p^x)_{x \in s \cap u}$ such that $f$ has Taylor series $(p^x)_x$ on $s \cap u$ up to $m$. 
+
+We say that $f$ is \emph{$n$-times continuously differentiable on $s$} if it is $n$-times continuously differentiable at $y$ within $s$ for all $y \in s$. 
+\end{defi}
+
+In \mathlib we express that $f$ is $n$-times continuously differentiable within $s$ at $x$ by writing \lstinline|ContDiffWithinAt n f s x|. 
+
+When talking about continuous differentiability of a function $f \colon E \to F$ on a set $s$, we will often be talking about continuously differentiability of $f \colon s \to F$ instead. 

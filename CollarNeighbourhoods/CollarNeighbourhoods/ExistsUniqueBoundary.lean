@@ -62,7 +62,7 @@ theorem exists_eq_forall_mem_Icc_hasDerivWithinAt
   refine ⟨?_, α.compProj_mem_set h⟩
   apply hasDerivWithinAt_picard_Icc (t₀ := tmin) (by simp [h]) hf.continuousOn_uncurry
     α.continuous_compProj.continuousOn
-    (fun _ ht' ↦ ⟨α.compProj_mem_closedBall h hf.mul_max_le, α.compProj_mem_set⟩)
+    (fun _ ht' ↦ ⟨α.compProj_mem_closedBall h hf.mul_le, α.compProj_mem_set⟩)
     x ht |>.congr_of_mem _ ht
   intro t' ht'
   nth_rw 1 [← hα]
@@ -101,7 +101,7 @@ theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt_lipschitzOnWith
     constructor
     · apply hasDerivWithinAt_picard_Icc (t₀ := tmin) (by simp [h]) hf.continuousOn_uncurry
         (α x hx |>.continuous_compProj.continuousOn)
-        (fun _ ht' ↦ ⟨(α x hx).compProj_mem_closedBall h hf.mul_max_le, (α x hx).compProj_mem_set⟩)
+        (fun _ ht' ↦ ⟨(α x hx).compProj_mem_closedBall h hf.mul_le, (α x hx).compProj_mem_set⟩)
         x ht |>.congr_of_mem _ ht
       intro t' ht'
       nth_rw 1 [← hα]

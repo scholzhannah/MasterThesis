@@ -84,7 +84,7 @@ structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E] [NormedSpace
   /-- `L` is an upper bound of the norm of the vector field. -/
   norm_le : ∀ t ∈ Icc tmin tmax, ∀ x ∈ closedBall x₀ a ∩ s, ‖f t x‖ ≤ L
   /-- The time interval of validity -/
-  mul_max_le : L * (tmax - tmin) ≤ a - r
+  mul_le : L * (tmax - tmin) ≤ a - r
   /-- The set `s` is closed. -/
   isClosed : IsClosed s
   convex : ∀ x ∈ closedBall x₀ r ∩ s, Convex ℝ (s' x)
@@ -92,7 +92,7 @@ structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E] [NormedSpace
   /-- The vector field is inward pointing within a closed ball. -/
   isInwardPointing: ∀ v, ∀ x ∈ closedBall x₀ r ∩ s, (∃ t ∈ Icc tmin tmax, ‖f t x₀ - v‖ ≤ K * a) →
     inwardPointing (s' x) x v
-  --norm_sub_le : ∀ t ∈ Icc tmin tmax, ‖f tmin x₀ - f t x₀‖ ≤ L * a
+  /-- Within a closed ball all vectors derivable within `s'` up to a certain length lie in `s`. -/
   mem_of_derivableWithinAt : ∀ x ∈ closedBall x₀ r ∩ s,
     ∀ v, derivableWithinAt (s' x) x v → ‖v‖ ≤ a → (x + v) ∈ s
 
@@ -316,7 +316,7 @@ lemma continuousOn_comp_compProj (hf : IsPicardLindelofWithin f s s' tmin tmax x
     (continuousOn_prod_of_continuousOn_lipschitzOnWith' (uncurry f) K hf.lipschitzOnWith
       hf.continuousOn)
     (α.continuous_compProj h).continuousOn
-    fun _ _ ↦ ⟨compProj_mem_closedBall h α hf.mul_max_le, compProj_mem_set h α⟩
+    fun _ _ ↦ ⟨compProj_mem_closedBall h α hf.mul_le, compProj_mem_set h α⟩
 
 /-- The integrand in `next` is integrable. -/
 lemma intervalIntegrable_comp_compProj (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r L K)
@@ -338,7 +338,7 @@ lemma lipschitzWith_picard (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a 
     -- Can `grind` do this in the future?
     have ht : t ∈ Icc tmin tmax := subset_trans uIoc_subset_uIcc (uIcc_subset_Icc t₂.2 t₁.2) ht
     apply hf.norm_le _ ht
-    exact ⟨α.mem_closedBall h hf.mul_max_le, compProj_mem_set h α⟩
+    exact ⟨α.mem_closedBall h hf.mul_le, compProj_mem_set h α⟩
 
 lemma mem_derivableCone_compProj (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r L K)
     (hx : x ∈ closedBall x₀ r ∩ s)
@@ -352,7 +352,7 @@ lemma mem_derivableCone_compProj (hf : IsPicardLindelofWithin f s s' tmin tmax x
   rw [lipschitzOnWith_iff_norm_sub_le] at hf'
   have h1 : x₀ ∈ closedBall x₀ a ∩ s := by simp [hx₀]
   have h2 : (compProj h α t') ∈ closedBall x₀ a ∩ s :=
-    ⟨compProj_mem_closedBall h α hf.mul_max_le, compProj_mem_set h α⟩
+    ⟨compProj_mem_closedBall h α hf.mul_le, compProj_mem_set h α⟩
   specialize hf' h1 h2
   apply hf'.trans
   apply mul_le_mul_of_nonneg_left ?_ K.2
@@ -388,7 +388,7 @@ lemma range_picard_subset (hf : IsPicardLindelofWithin f s s' tmin tmax x₀ a r
   · suffices picard f tmin x (compProj h α) t ∈ closedBall x a by simpa
     exact ODEWithin.FunSpaceWithin.mem_closedBall' h
       (picard f tmin x (compProj h α) ∘ Subtype.val)
-      (α.lipschitzWith_picard h hf) (by simp) (hf.mul_max_le)
+      (α.lipschitzWith_picard h hf) (by simp) (hf.mul_le)
 
 /-- The map on `FunSpace` defined by `picard`, some `n`-th iterate of which will be a contracting
 map -/
@@ -435,8 +435,8 @@ lemma dist_comp_iterate_next_le (hf : IsPicardLindelofWithin f s s' tmin tmax x�
   calc
     _ ≤ K * dist ((next h hf hx)^[n] α t) ((next h hf hx)^[n] β t) := by
       apply (hf.lipschitzOnWith t.1 t.2).dist_le_mul
-      · exact ⟨(FunSpaceWithin.mem_closedBall h _ hf.mul_max_le), range_subset _ (mem_range_self _)⟩
-      · exact ⟨(FunSpaceWithin.mem_closedBall h _ hf.mul_max_le), range_subset _ (mem_range_self _)⟩
+      · exact ⟨(FunSpaceWithin.mem_closedBall h _ hf.mul_le), range_subset _ (mem_range_self _)⟩
+      · exact ⟨(FunSpaceWithin.mem_closedBall h _ hf.mul_le), range_subset _ (mem_range_self _)⟩
     _ ≤ K ^ (n + 1) * |t - tmin| ^ n / n ! * dist α β := by
       rw [pow_succ', mul_assoc, mul_div_assoc, mul_assoc]
       gcongr
@@ -745,7 +745,7 @@ lemma of_time_independent (hs₂ : IsClosed s)
   lipschitzOnWith _ _ := hl
   continuousOn _ _ := continuousOn_const
   norm_le _ _ := hb
-  mul_max_le := hm
+  mul_le := hm
   isClosed := hs₂
   convex := hs'₁
   mem_set := hs'₂
