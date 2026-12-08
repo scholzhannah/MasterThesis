@@ -144,7 +144,7 @@
 
 %       Theorems
 \theoremstyle{definition}               % Name: dick            Text: normal.
-\newtheorem{defi}{Definition}[section]  % Der Zähler ist defi = Sectionzähler.1 . Sectionzähler soll bei Benutzung von defi nicht erhöht werden.
+\newtheorem{defi}{Definition}[chapter]  % Der Zähler ist defi = Sectionzähler.1 . Sectionzähler soll bei Benutzung von defi nicht erhöht werden.
 \newtheorem*{defi*}{Definition}
 \newtheorem{example}[defi]{Example}
 \newtheorem{notation}[defi]{Notation}
@@ -203,16 +203,23 @@
 \begin{document}
 % title page
 \maketitle              % print title page
-\setcounter{page}{3}    % start with page 3 afterwards
+
+\input{chapter_acknowledgement/chapter_acknowledgement.tex}
+
+\setcounter{page}{5}    % start with page 3 afterwards
+\cleardoublepage 
 \tableofcontents        % print toc
 
 %mathematics of CW-complexes
 \cleardoublepage 
 %\input{chapter_mathematics/chapter_mathematics.tex}
 %\input{chapter_lee/chapter_lee.tex}
+\input{chapter_introduction/chapter_introduction.tex}
 \input{chapter_prerequisites/chapter_prerequisites.tex}
 \input{chapter_inwardPointing/chapter_inwardPointing.tex}
 \input{chapter_picardLindelof/chapter_integralCurve.tex}
+
+\input{chapter_collarNeighbourhood/chapter_collarNeighbourhood.tex}
 
 % symbol index
 \cleardoublepage        % start on the right

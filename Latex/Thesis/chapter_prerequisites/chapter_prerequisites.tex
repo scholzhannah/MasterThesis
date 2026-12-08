@@ -22,11 +22,11 @@ More topics:
 
 \section{Differential Calculus}\label{sec:differentialCalculus}
 
-To define continuous differentiability on manifolds with corners, we will need a definition of continuous differentiability on non-open sets. 
+To define $\Cn{n}$ functions on manifolds with corners, we will need a definition of continuous differentiability on non-open sets. 
 For example, \cite{Lee2006} does this as follows: 
 
 \begin{defi}[Continuous Differentiability, \cite{Lee2006} p.\ 645]
-Let $A \subset \bR^n$ be an arbitrary subset and let $f \colon A \to \bR$ be a function. Let $m \in \bN \cup {\infty}$. 
+Let $A \subseteq \bR^n$ be an arbitrary subset and let $f \colon A \to \bR$ be a function. Let $m \in \bN \cup {\infty}$. 
 We say that $f$ is \emph{$m$-times continuously differentiable} on $A$ if for every $x \in A$ there is a neighbourhood $U_x \subseteq \bR^n$ of $x$ and an $m$-times continuously differentiable function $f_x \colon U_x \to \bR$ such that $f_x$ and $f$ agree on $U_x \cap A$. 
 \end{defi}
 
@@ -35,14 +35,32 @@ For this and other reasons, this definition was not chosen for \mathlib.
 Read \cite{Gouezel2026} for a detailed discussion of the definition in \mathlib and the reasons for choosing this specific one. 
 
 Now let us discuss this definition. 
-We first define formal multilinear series: 
+To start, we need to define what it means for a function to be a derivative. 
 
-\begin{defi}[Formal Mulilinear Series]
+\begin{defi}{Derivatives and Differentiability}
 Let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
 Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
-Then a \emph{formal multilinear series} from $E$ to $F$ over $\bk$ is a family $(p_n)_{n \in \bN}$ of $\bk$-linear maps $p_n \colon E^n \to F$. 
+Let $f \colon E \to F$ be a function and $f' \colon E \to F$ be continuous and $\bk$-linear.
+Additionally, let $s \subseteq E$ be a set and let $x \in E$. 
+Then \emph{$f$ has derivative $f'$ within $s$ at $x$} if 
+\begin{equation*}
+\lim_{y \in s \setminus \{x\}, y \to x}\frac{\norm{f(y) - f(x) - f'(y - x)}}{\norm{y - x}} = 0. 
+\end{equation*}
+We say that $f \colon E \to F$ is \emph{differentiable over $\bk$ within $s$ at $x$} if there is a continuous $\bk$-linear map $g \colon E \to F$ such that $f$ has derivative $f'$ within $s$ at $x$. 
 \end{defi}
 
+In Lean we write \lstinline|HasFDerivWithinAt f f' s x| to mean that $f$ has derivative $f'$ within $s$ at $x$. 
+The \lstinline|F| in \lstinline|HasFDerivWithinAt f f' s x| stands for ``Fréchet'' to differentiate it from the one-dimensional notion. 
+\lstinline|DifferentiableWithinAt 𝕜 f s x| means that $s$ is differentiable within $s$ at $x$ over $\bk$.  
+
+Before defining continuous differentiability, we first define formal multilinear series: 
+
+\begin{defi}[Formal Mulilinear Series]
+Let $\bk$ be a non-trivially normed field, $E$ and $F$ normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Then a \emph{formal multilinear series} from $E$ to $F$ over $\bk$ is a family $(p_n)_{n \in \bN}$ of continuous $\bk$-linear maps $p_n \colon E^n \to F$. 
+\end{defi}
+
+\begin{comment}
 In \mathlib this definition takes the following shape: 
 
 \begin{lstlisting}
@@ -57,6 +75,7 @@ We can see that the conditions of this theorem are more general than above.
 We will not discuss them in detail here. 
 Here, \lstinline|E [×n]| stands for $E^n$ and \lstinline|A →L[𝕜] B| denotes the space of $\bk$-linear maps between \lstinline|A| and \lstinline|B|. 
 So \lstinline|∀ n : ℕ, E [×n]→L[𝕜] F| means that for every $n \in \bN$ we pick a $\bk$-linear map $E^n \to F$. 
+\end{comment}
 
 Next, we define, what is means for a formal multilinear series to be the Taylor sequence of a function. 
 
@@ -67,13 +86,12 @@ Additionally, let $n \in \bN$, $f \colon E \to F$, $s \subseteq E$, and $(p^x)_{
 Then we say that $f$ \emph{has Taylor series $(p_x)_{x \in s}$ on $s$ up to $n$} if 
 \begin{enumerate}
     \item \label{TaylorOne} for all $x \in s$, $p^x_0 = f(x)$, 
-    \item \label{TaylorTwo} for all $m < n$ and $x \in s$, the function $E \to (E^m \to F), y \mapsto p^y_m$ has as its derivative the function $E \to (E^m \to F), y_1 \mapsto (y_2 \mapsto p^x_{m + 1}(y_1, y_2))$ and
+    \item \label{TaylorTwo} for all $m < n$ and $x \in s$, the function $E \to (E^m \to F), y \mapsto p^y_m$ has as its derivative within $s$ at $x$ the function $E \to (E^m \to F), y_1 \mapsto (y_2 \mapsto p^x_{m + 1}(y_1, y_2))$ and
     \item for all $m \le n$, the function $E^m \to F, x \mapsto p^x_m$ is continuous on $s$. 
 \end{enumerate} 
 \end{defi}
 
-\todo[inline]{I don't entirely get what is going on above. }
-
+\begin{comment}
 The \mathlib realisation of this is the following: 
 
 \begin{lstlisting}
@@ -97,6 +115,7 @@ The dot in \lstinline|p · m| denotes that we consider this as a function with t
 So in this case, this describes the function $y \mapsto p^y_m$. 
 On the same line, the \lstinline|.curryLeft| turns \lstinline|p x m.succ| from a function of type $E^{m + 1} \to F$ into a function $E \to (E^m \to F)$ by extracting the first value. 
 \todo[inline]{Stopped the explanation here. I am not sure that I should be including the actual lean code for all these definitions instead of just their names. This doesn't have anything to do with my thesis and takes up a lot of space.}
+\end{comment}
 
 Now we can use this to define continuous differentiability at a point within a set: 
 

@@ -779,15 +779,15 @@ lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s
     letI ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
     ∃ a > 0, ∃ r > 0,
       (∀ v, ∀ q ∈ closedBall x₀ r ∩ s, (‖f x₀ - v‖ ≤ K * a) →
-        inwardPointing (coneNhdClose f q r' ε) q v) ∧
-      (∀ q ∈ closedBall x₀ r ∩ s, ∀ v, derivableWithinAt (coneNhdClose f q r' ε) q v →
+        inwardPointing (coneNhd f q r' ε) q v) ∧
+      (∀ q ∈ closedBall x₀ r ∩ s, ∀ v, derivableWithinAt (coneNhd f q r' ε) q v →
         ‖v‖ ≤ a → (q + v) ∈ s) := by
   let r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
   have hr' : r' > 0 := coneLength_pos hs₁ hs₃ hx₀.1 hfx₀
   let ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
   have hε : ε > 0 := coneWidth_pos hs₁ hs₃ hx₀.1 hfx₀
   obtain ⟨r, hr, hr1, hr2⟩ := exists_dist_le_frac hs₁ hs₃ hx₀.1 hfx₀ hf
-  obtain ⟨a', ha', has⟩ := mem_coneNhdClose_of_lt_of_not_mem_interior f hs₁ hs₃ hx₀ hfx₀
+  obtain ⟨a', ha', has⟩ := mem_coneNhd_of_lt_of_not_mem_interior f hs₁ hs₃ hx₀ hfx₀
   let a := ε / (r' * 4 * K) ⊓ a' / 2
   have ha : 0 < a := by simp [a, ha', hε, hr', hK]
   use a, ha, r, hr
@@ -807,8 +807,8 @@ lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s
         div_mul_eq_div_div _ _ 3,
         div_lt_div_iff_of_pos_left (by simp [hε, hr', hK]) four_pos three_pos]
       norm_num
-  · intro x ⟨hx1, hx2⟩ v (hv : derivableWithinAt (coneNhdClose f x r' ε) x v) hva
-    refine coneNhdClose_subset f hs₁ hs₃ hx₀.1 hfx₀ hx2 ?_ (hr2 _ ⟨hx1, hx2⟩) ?_
+  · intro x ⟨hx1, hx2⟩ v (hv : derivableWithinAt (coneNhd f x r' ε) x v) hva
+    refine coneNhd_subset f hs₁ hs₃ hx₀.1 hfx₀ hx2 ?_ (hr2 _ ⟨hx1, hx2⟩) ?_
     · rw [mem_closedBall'] at hx1
       apply hx1.trans (hr1.trans ?_)
       rw [div_le_div_iff_of_pos_left (coneWidth_pos hs₁ hs₃ hx₀.left hfx₀) (by norm_num)
@@ -896,7 +896,7 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
     letI r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
     letI ε' := coneWidth hs₁ hs₃ hx₀.1 hfx₀
     ∃ (ε : ℝ) (_ : 0 < ε) (a r L K : ℝ≥0) (_ : 0 < r), ∀ (t₀ : ℝ), IsPicardLindelofWithin
-      (fun _ ↦ f) s (fun x ↦ (coneNhdClose f x r' ε')) t₀ (t₀ + ε) x₀ a r L K := by
+      (fun _ ↦ f) s (fun x ↦ (coneNhd f x r' ε')) t₀ (t₀ + ε) x₀ a r L K := by
   let r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
   let ε := coneWidth hs₁ hs₃ hx₀.1 hfx₀
   -- Obtain ball of radius `a` within the domain in which f is `K`-lipschitz
@@ -943,9 +943,9 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
     .mk L hL0.le, K, half_pos hr, fun t₀ ↦ ?_⟩
   refine of_time_independent hs₂ ?_ ?_ ?_ ?_ ?_ ?_ ?_
   · intro x hx
-    exact convex_coneNhdClose f hs₁ hs₃ hx₀.left hfx₀
+    exact convex_coneNhd f hs₁ hs₃ hx₀.left hfx₀
   · intro x hx
-    exact mem_coneNhdClose f hs₁ hs₃ hx₀.left hfx₀
+    exact mem_coneNhd f hs₁ hs₃ hx₀.left hfx₀
   · intro x hx
     apply hb
     simpa using hx
@@ -979,7 +979,7 @@ lemma of_contDiffWithinAt_one (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃
     use (fun x ↦ closedBall x ↑r), ε, hε, a, r, L, K
   · obtain ⟨ε, hε, a, r, L, K, hr, h⟩ :=
       of_contDiffWithinAt_one_not_mem_interior hs₁ hs₂ hs₃ ⟨hx₀, hx⟩ hfx₀ hf
-    use (fun x ↦ coneNhdClose f x (coneLength hs₁ hs₃ hx₀ hfx₀) (coneWidth hs₁ hs₃ hx₀ hfx₀)), ε,
+    use (fun x ↦ coneNhd f x (coneLength hs₁ hs₃ hx₀ hfx₀) (coneWidth hs₁ hs₃ hx₀ hfx₀)), ε,
       hε, a, r, L, K, hr
 
 end

@@ -18,14 +18,13 @@ public import Mathlib.Geometry.Manifold.PartitionOfUnity
 open Set Function Filter Module EuclideanSpace Convexity
 open scoped Topology Manifold ContDiff
 
-section
+noncomputable section
 
 variable {M H : Type*} [TopologicalSpace H]
   [TopologicalSpace M] [ChartedSpace H M]
 
 -- this is how we say that `M` is a smooth manifold
-variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
-  [NormedSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M]
 
 variable (I M) in
@@ -42,15 +41,8 @@ instance : NeZero (n : ℕ∞ω) where
     norm_cast
     exact NeZero.out
 
--- `default - p`
-variable (E) in
-noncomputable def InwardPointingVec' (x : H) : TangentSpace I x :=
-  letI y := (I.nonempty_interior.preimage' interior_subset).choose
-  tangentSpaceCast I (I.symm (I x)) x (mfderiv[range I] I.symm (I x)
-     ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (I x)).symm (I y - I x)))
-
 variable (I E) in
-noncomputable def InwardPointingVec (x : H) : TangentSpace I x :=
+def InwardPointingVec (x : H) : TangentSpace I x :=
   letI y := (I.nonempty_interior.preimage' interior_subset).choose
   (mvfderivModelWithCorners I x).symm (I y - I x)
 
@@ -67,14 +59,11 @@ lemma IsInwardPointing_inwardPointingVec (x : H) :
   let y := (I.nonempty_interior.preimage' interior_subset).choose
   let hy : y ∈ I ⁻¹' interior (range I) :=
     (I.nonempty_interior.preimage' interior_subset).choose_spec
-  suffices I y - I x ∈ interior (posTangentConeAt (range I) (I x)) by
-    simpa [isInwardPointing_iff_extChartAt_mem_interior_posTangentConeAt (n := n),
-      chartAt_self_eq, InwardPointingVec, -mvfderivModelWithCorners_symm_apply,
-      coe_mvfderiv_modelWithCorners]
-  rw [I.convex_range.interior_posTangentCone_eq_feasibleInteriorCone I.nonempty_interior
-    (mem_range_self x)]
+  rw [isInwardPointing_iff_inwardPointing_extChartAt (n := n),
+    inwardPointing_iff_exist I.convex_range I.nonempty_interior (by exact mem_range_self _)]
   use 1, one_pos
-  simpa using hy
+  simpa [chartAt_self_eq, InwardPointingVec, -mvfderivModelWithCorners_symm_apply,
+      coe_mvfderiv_modelWithCorners]
 
 lemma Bundle.TotalSpace.coe_chart_tangentSpace {p : H} {v : TangentSpace I p}
     (x : H) (xv : TangentSpace I x) :
@@ -105,7 +94,7 @@ lemma contMDiff_inwardPointVec : CMDiff ∞ (T% (InwardPointingVec (I := I) E)) 
     exact (I.contMDiff.prodMk_space (contMDiff_const.sub I.contMDiff)).contMDiffOn
 
 variable (M I) in
-noncomputable def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
+def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
     VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec E I) (chartAt H p).source
 
 include n in
@@ -119,8 +108,6 @@ lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (ch
     convert this
     exact (chartAtMFderiv n p hq).apply_symm_apply (c := InwardPointingVec E I ((chartAt H p) q))
   exact IsInwardPointing_inwardPointingVec (n := n) _
-
--- **Question**: is this assumption okay?
 
 lemma contMDiffOn_inwardPointingWithinVecAt [CompleteSpace E] [IsManifold I (n + 1) M] (p : M) :
     letI := IsManifold_one_of_neZero M I (n := n)
@@ -150,10 +137,9 @@ lemma contMDiffOn_inwardPointingWithinVecAt_infty [CompleteSpace E] [IsManifold 
     exact ENat.top_ne_zero
   exact contMDiffOn_inwardPointingWithinVecAt _
 
--- **Question** : are these assumptions okay?
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
 
--- generalize to other manifolds that admit a partition of unity e.g. Hilbert Manifolds
+-- **TODO:** generalize to other manifolds that admit a partition of unity e.g. Hilbert Manifolds
 
 -- I need to take a partition of unity that is positive on the sets
 variable (M I) in

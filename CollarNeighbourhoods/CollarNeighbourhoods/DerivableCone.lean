@@ -672,325 +672,6 @@ lemma norm_pos_of_mem_frontier_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
   simp only [gt_iff_lt, norm_pos_iff, ne_eq, not_not] at hv
   simp [hv, inwardPointing_iff_exist hs hs' (mem_of_mem_inter_left hp) 0, hp.2]
 
-lemma exists_closedBall_subset_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    ∃ r > (0 : ℝ), ∃ ε > (0 : ℝ), closedBall (p + r • v) ε ⊆ interior s := by
-  obtain ⟨r, hr, hrs⟩ := (inwardPointing_iff_exist hs hs' hp v).1 hv
-  obtain ⟨ε, hε, hεs⟩ := (isOpen_iff.1 isOpen_interior) _ hrs
-  use r, hr, ε / 2, half_pos hε
-  exact (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεs
-
-def coneLength {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
-
-lemma coneLength_pos {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    coneLength hs hs' hp hv > 0 :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.1
-
-def coneWidth {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
-
-lemma coneWidth_pos {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    coneWidth hs hs' hp hv > 0 :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
-
-lemma closedBall_coneLength_conePos_subset {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    closedBall (p + (coneLength hs hs' hp hv) • v) (coneWidth hs hs' hp hv) ⊆ interior s :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
-
-def coneNhd (p v : E) (r ε : ℝ) := convexHull ℝ (closedBall (p + r • v) ε ∪ {p})
-
-def coneNhdClose (f : E → E) (q : E) (r ε : ℝ) :=
-  convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q})
-
-lemma isClosed_coneNhdClose (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    IsClosed (coneNhdClose f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) := by
-  rw [coneNhdClose, union_comm]
-  exact isCompact_singleton.isClosed_convexHull_union (convex_singleton q) (isClosed_closedBall)
-    (convex_closedBall _ _) (NormedSpace.isVonNBounded_closedBall' ℝ E _ _)
-
-lemma coneNhdClose_subset (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
-    (hq : q ∈ s) (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 6)
-    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6)) :
-    coneNhdClose f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) ⊆ s := by
-  let r := coneLength hs hs' hp hv
-  let ε := coneWidth hs hs' hp hv
-  rw [coneNhdClose, hs.convexHull_subset_iff]
-  refine union_subset ?_ (singleton_subset_iff.mpr hq)
-  apply subset_trans (b := closedBall (p + r • (f p)) ε)
-  · intro x hx
-    simp only [mem_closedBall] at hx ⊢
-    calc  dist x (p + r • f p)
-      _ ≤ dist x (q + r • f q) +
-          dist (q + r • f q) (p + r • f p) :=
-        dist_triangle _ _ _
-      _ ≤ (2 * ε / 3) + dist q p + r * dist (f q) (f p) := by
-        grw [hx, dist_add_add_le]
-        rw [dist_smul₀, Real.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_assoc]
-      _ ≤ ε := by
-        rw [dist_comm q p, dist_comm (f q) (f p)]
-        grw [hpq, hfpq]
-        · rw [mul_div, mul_div_mul_left _ _ (coneLength_pos hs hs' hp hv).ne.symm, add_assoc,
-            ← two_mul, ← mul_comm_div, mul_div_right_comm, ← add_mul]
-          norm_num
-        exact (coneLength_pos hs hs' hp hv).le
-  · have hεs :=
-      (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
-    exact (hεs.trans interior_subset)
-
-lemma convex_coneNhdClose (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    Convex ℝ (coneNhdClose f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) :=
-  convex_convexHull ℝ _
-
-lemma mem_coneNhdClose (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    q ∈ coneNhdClose f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) :=
-  subset_convexHull _ _ (mem_union_right _ rfl)
-
-lemma subset_coneNhdClose (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    letI r := (coneLength hs hs' hp hv)
-    letI ε := (coneWidth hs hs' hp hv)
-    ball (q + r • (f q)) (2 * ε / 3) ⊆ interior (coneNhdClose f q r ε) := by
-  let ε := (coneWidth hs hs' hp hv)
-  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
-  rw [← interior_closedBall _ hε'.ne']
-  exact interior_mono (subset_trans subset_union_left (subset_convexHull _ _))
-
-lemma nonempty_interior_coneNhdClose (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    (interior (coneNhdClose f q (coneLength hs hs' hp hv)
-      (coneWidth hs hs' hp hv) : Set E)).Nonempty := by
-  let ε := (coneWidth hs hs' hp hv)
-  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
-  exact (nonempty_ball.mpr hε').mono (subset_coneNhdClose f hs hs' hp hv)
-
-lemma inwardPointing_of_dist (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q v : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
-    (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 12)
-    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6))
-    (hpv : dist v (f p) < (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 3)) :
-    inwardPointing (coneNhdClose f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) q v := by
-  rw [inwardPointing_iff_exist (convex_coneNhdClose f hs hs' hp hv)
-    (nonempty_interior_coneNhdClose f hs hs' hp hv) (mem_coneNhdClose f hs hs' hp hv)]
-  let r := (coneLength hs hs' hp hv)
-  let ε := (coneWidth hs hs' hp hv)
-  use r, coneLength_pos hs hs' hp hv
-  apply subset_coneNhdClose
-  rw [mem_ball]
-  calc dist (q + r • v) (q + r • f q)
-    _ ≤ 2 * dist p q + r * dist v (f p) + r * dist (f p) (f q) := by
-      grw [dist_triangle (y := (p + r • f p)), dist_add_add_le, dist_add_add_le, dist_smul₀,
-        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, dist_smul₀,
-        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_add_add_comm, dist_comm q p,
-        ← two_mul, add_assoc]
-    _ < 2 * coneWidth hs hs' hp hv / 3 := by
-      grw [hpq, hfpq, hpv]
-      · change 2 * (ε / 12) + r * (ε / (r * 3)) + r * (ε / (r * 6)) ≤ 2 * ε / 3
-        rw [← mul_comm_div, ← mul_comm_div, ← mul_comm_div,
-          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne',
-          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne', ← add_mul, ← add_mul,
-          mul_div_right_comm ]
-        norm_num
-      · exact coneLength_pos hs hs' hp hv
-      · exact (coneLength_pos hs hs' hp hv).le
-
--- I think this might not be needed anymore?
-def coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    Set E :=
-  letI r := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
-  letI ε := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
-  convexHull ℝ (closedBall (p + r • v) ε ∪ {p})
-
-lemma isClosed_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    IsClosed (coneNhdWithin hs hs' hp hv) := by
-  rw [coneNhdWithin, union_comm]
-  exact isCompact_singleton.isClosed_convexHull_union (convex_singleton p) (isClosed_closedBall)
-    (convex_closedBall _ _) (NormedSpace.isVonNBounded_closedBall' ℝ E _ _)
-
-lemma coneNhdWithin_subset {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    coneNhdWithin hs hs' hp hv ⊆ s := by
-  have hεs :=
-    (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
-  rw [coneNhdWithin, hs.convexHull_subset_iff]
-  apply union_subset (hεs.trans interior_subset) (singleton_subset_iff.mpr hp)
-
-lemma convex_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    Convex ℝ (coneNhdWithin hs hs' hp hv) :=
-  convex_convexHull ℝ _
-
-lemma subset_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    letI r := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
-    letI ε := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
-    ball (p + r • v) ε ⊆ interior (coneNhdWithin hs hs' hp hv) := by
-  let hε := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
-  rw [← interior_closedBall _ hε.ne.symm]
-  exact interior_mono (subset_trans subset_union_left (subset_convexHull _ _))
-
-lemma nonempty_interior_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    (interior (coneNhdWithin hs hs' hp hv)).Nonempty := by
-  let hε := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
-  exact (nonempty_ball.mpr hε).mono (subset_coneNhdWithin hs hs' hp hv)
-
-lemma mem_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    p ∈ coneNhdWithin hs hs' hp hv :=
-  subset_convexHull _ _ (mem_union_right _ rfl)
-
-lemma isInwardPointing_coneNhdWithin {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    inwardPointing (coneNhdWithin hs hs' hp hv) p v := by
-  let r := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
-  have hr : r > 0 := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.1
-  have hε := (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
-  rw [inwardPointing_iff_exist (convex_coneNhdWithin hs hs' hp hv)
-    (nonempty_interior_coneNhdWithin hs hs' hp hv) (mem_coneNhdWithin hs hs' hp hv) v]
-  use r, hr
-  exact subset_coneNhdWithin hs hs' hp hv (mem_ball_self hε)
-
-lemma coneNhdCloseConst_pos (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    letI r := coneLength hs hs' hp hv
-    letI ε := coneWidth hs hs' hp hv
-    ε / (3 * r) > 0 :=
-  _root_.div_pos (coneWidth_pos hs hs' hp hv) (mul_pos three_pos (coneLength_pos hs hs' hp hv))
-
-lemma mem_coneNhdClose_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s)
-    (hv : inwardPointing s p (f p)) :
-    letI r := coneLength hs hs' hp.1 hv
-    letI ε := coneWidth hs hs' hp.1 hv
-    ∃ a > 0, ∀ q, dist (f p) (f q) ≤ ε / (r * 3) → ∀ (v : E),
-      derivableWithinAt (coneNhdClose f q r ε) q v →
-      ‖v‖ < a →
-      q + v ∈ coneNhdClose f q r ε := by
-  let r := coneLength hs hs' hp.1 hv
-  have hr : r > 0 := coneLength_pos hs hs' hp.left hv
-  let ε := coneWidth hs hs' hp.1 hv
-  have hε : ε > 0 := coneWidth_pos hs hs' hp.left hv
-  have hεr : closedBall (p + r • (f p)) ε ⊆ interior s :=
-    closedBall_coneLength_conePos_subset hs hs' hp.left hv
-  have ha : 0 < r * ‖f p‖ - ε := by
-    rw [sub_pos]
-    by_contra! h
-    apply hp.2
-    apply hεr
-    simpa [norm_smul_of_nonneg hr.le _]
-  use r * ‖f p‖ - ε, ha
-  intro q (hfpq : dist (f p) (f q) ≤ ε / (r * 3))
-  simp_rw [(convex_coneNhdClose f hs hs' hp.1 hv).derivableWithinAt_iff_mem_posTangentConeAt
-    (mem_coneNhdClose f hs hs' hp.1 hv),
-    (convex_coneNhdClose f hs hs' hp.1 hv).posTangentConeAt_eq_closure
-    (mem_coneNhdClose f hs hs' hp.1 hv), ← subset_ofPred]
-  apply closure_minimal
-  · intro x ⟨t, ht, hpr⟩ hxv
-    change _ ∈ convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q}) at ⊢ hpr
-    have hε3 : 2 * ε / 3 > 0 := by grind
-    simp_rw [Convex.convexHull_union (convex_closedBall _ _) (convex_singleton _)
-      (Metric.nonempty_closedBall.2 hε3.le) (singleton_nonempty q), mem_convexJoin,
-      mem_singleton_iff, exists_eq_left, segment_symm _ _ q,
-      add_mem_segment_iff_exists_icc] at hpr ⊢
-    obtain ⟨y, hy, i, hi, hiy⟩ := hpr
-    suffices t⁻¹ * i ≤ 1 by
-      use y, hy, t⁻¹ * i
-      refine ⟨⟨mul_nonneg (inv_pos.2 ht).le hi.1, this⟩, ?_⟩
-      rw [mul_smul, eq_inv_smul_iff₀ ht.ne', hiy]
-    rw [mem_closedBall, dist_eq_norm, sub_add_eq_sub_sub, norm_sub_rev] at hy
-    rw [← eq_inv_smul_iff₀ ht.ne'] at hiy
-    contrapose! hxv
-    rw [sub_le_comm]
-    calc
-      r * ‖f p‖ - ‖x‖ ≤ r * ‖f p - f q‖ + ‖r • f q‖ - ‖x‖ := by
-        grw [← norm_smul_of_nonneg hr.le, ← norm_smul_of_nonneg hr.le,
-          smul_sub, norm_le_norm_sub_add]
-      _ ≤ ε / 3 + ‖r • f q - (y - q)‖ := by
-        rw [dist_eq_norm] at hfpq
-        grw [hfpq, hiy, mul_div_left_comm, div_mul_cancel_left₀ hr.ne', ← division_def,
-          norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc,
-          sub_le_sub_left (le_mul_of_one_le_left (norm_nonneg (y - q)) hxv.le),
-          add_sub_assoc, norm_sub_norm_le]
-      _ ≤ ε := by
-        grw [hy, ← add_div, ← one_add_mul]
-        norm_num
-  · rw [← isSeqClosed_iff_isClosed]
-    intro x y hx hxy hxv
-    apply (isClosed_coneNhdClose f hs hs' hp.1 hv).mem_of_tendsto (hf := hxy.const_add _)
-    exact (hxy.norm.eventually_lt_const hxv ).mp (Filter.Eventually.of_forall hx)
-
-lemma exists_mem_coneNhdsWithin_of_lt_of_not_mem_interior {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s) {v : E}
-    (hv : inwardPointing s p v) :
-    ∃ ε > 0, ∀ (v : E), derivableWithinAt (coneNhdWithin hs hs' hp.1 hv) p v → ‖v‖ < ε →
-      p + v ∈ coneNhdWithin hs hs' hp.1 hv := by
-  let r := (exists_closedBall_subset_of_inwardPointing hs hs' hp.1 hv).choose
-  have hr : r > 0 := (exists_closedBall_subset_of_inwardPointing hs hs' hp.1 hv).choose_spec.1
-  let ε := (exists_closedBall_subset_of_inwardPointing hs hs' hp.1 hv).choose_spec.2.choose
-  have hε : ε > 0 :=
-    (exists_closedBall_subset_of_inwardPointing hs hs' hp.1 hv).choose_spec.2.choose_spec.1
-  have hεr : closedBall (p + r • v) ε ⊆ interior s :=
-    (exists_closedBall_subset_of_inwardPointing hs hs' hp.1 hv).choose_spec.2.choose_spec.2
-  have hrε : 0 < r * ‖v‖ - ε := by
-    rw [sub_pos]
-    by_contra! h
-    apply hp.2
-    apply hεr
-    simpa [norm_smul_of_nonneg hr.le v]
-  use r * ‖v‖ - ε, hrε
-  simp_rw [(convex_coneNhdWithin hs hs' hp.1 hv).derivableWithinAt_iff_mem_posTangentConeAt
-    (mem_coneNhdWithin hs hs' hp.1 hv),
-    (convex_coneNhdWithin hs hs' hp.1 hv).posTangentConeAt_eq_closure
-    (mem_coneNhdWithin hs hs' hp.1 hv), ← subset_ofPred]
-  apply closure_minimal
-  · intro x ⟨t, ht, hpr⟩ hxv
-    change _ ∈ convexHull ℝ (closedBall (p + r • v) ε ∪ {p}) at hpr ⊢
-    simp_rw [Convex.convexHull_union (convex_closedBall _ _) (convex_singleton p)
-      (Metric.nonempty_closedBall.2 hε.le) (singleton_nonempty p), mem_convexJoin,
-      mem_singleton_iff, exists_eq_left, segment_symm _ _ p,
-      add_mem_segment_iff_exists_icc] at hpr ⊢
-    obtain ⟨y, hy, i, hi, hiy⟩ := hpr
-    suffices t⁻¹ * i ≤ 1 by
-      use y, hy, t⁻¹ * i
-      refine ⟨⟨mul_nonneg (inv_pos.2 ht).le hi.1, this⟩, ?_⟩
-      rw [mul_smul, eq_inv_smul_iff₀ ht.ne', hiy]
-    rw [mem_closedBall, dist_eq_norm, sub_add_eq_sub_sub, norm_sub_rev] at hy
-    rw [← eq_inv_smul_iff₀ ht.ne'] at hiy
-    contrapose! hxv
-    calc
-      r * ‖v‖ - ε ≤ ‖y - p‖ := by
-        rw [sub_le_comm, ← norm_smul_of_nonneg hr.le v]
-        apply le_trans (norm_sub_norm_le _ _) hy
-      _ ≤ ‖x‖ := by
-        rw [hiy, norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc]
-        exact le_mul_of_one_le_left (norm_nonneg _) hxv.le
-  · rw [← isSeqClosed_iff_isClosed]
-    intro x y hx hxy hxv
-    apply (isClosed_coneNhdWithin hs hs' hp.left hv).mem_of_tendsto (hf := hxy.const_add p)
-    exact (hxy.norm.eventually_lt_const hxv ).mp (Filter.Eventually.of_forall hx)
-
-lemma exists_mem_coneNhdsWithin_of_le_of_not_mem_interior {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s) {v : E}
-    (hv : inwardPointing s p v) :
-    ∃ ε > 0, ∀ (v : E), derivableWithinAt (coneNhdWithin hs hs' hp.1 hv) p v → ‖v‖ ≤ ε →
-      p + v ∈ coneNhdWithin hs hs' hp.1 hv := by
-  obtain ⟨ε, hε, hεv⟩ := exists_mem_coneNhdsWithin_of_lt_of_not_mem_interior hs hs' hp hv
-  use ε / 2, half_pos hε
-  intro w hw hwε
-  exact hεv w hw (lt_of_le_of_lt hwε (half_lt_self hε))
-
 lemma posTangentConeAt_euclideanHalfSpace {n : ℕ} [NeZero n] {p : EuclideanSpace ℝ (Fin n)}
     (hp : p.ofLp 0 = 0) : posTangentConeAt {x | 0 ≤ x.ofLp 0} p = {v | 0 ≤ v.ofLp 0} := by
   rw [EuclideanHalfSpace.convex.posTangentConeAt_eq_closure (by exact hp.ge)]
@@ -1034,3 +715,201 @@ lemma interior_posTangentConeAt_euclideanQuadrant {n : ℕ} [NeZero n] {p : Eucl
     interior (posTangentConeAt {x | ∀ i, 0 ≤ x.ofLp i} p) = {v | ∀ i, 0 < v.ofLp i} := by
   rw [posTangentConeAt_euclideanQuadrant hp]
   exact interior_euclideanQuadrant n 2 0
+
+lemma exists_closedBall_subset_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
+    ∃ r > (0 : ℝ), ∃ ε > (0 : ℝ), closedBall (p + r • v) ε ⊆ interior s := by
+  obtain ⟨r, hr, hrs⟩ := (inwardPointing_iff_exist hs hs' hp v).1 hv
+  obtain ⟨ε, hε, hεs⟩ := (isOpen_iff.1 isOpen_interior) _ hrs
+  use r, hr, ε / 2, half_pos hε
+  exact (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεs
+
+def coneLength {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
+
+lemma coneLength_pos {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
+    coneLength hs hs' hp hv > 0 :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.1
+
+def coneWidth {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
+
+lemma coneWidth_pos {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
+    coneWidth hs hs' hp hv > 0 :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
+
+lemma closedBall_coneLength_conePos_subset {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
+    closedBall (p + (coneLength hs hs' hp hv) • v) (coneWidth hs hs' hp hv) ⊆ interior s :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
+
+def coneNhd (f : E → E) (q : E) (r ε : ℝ) :=
+  convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q})
+
+lemma isClosed_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    IsClosed (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) := by
+  rw [coneNhd, union_comm]
+  exact isCompact_singleton.isClosed_convexHull_union (convex_singleton q) (isClosed_closedBall)
+    (convex_closedBall _ _) (NormedSpace.isVonNBounded_closedBall' ℝ E _ _)
+
+lemma coneNhd_subset (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
+    (hq : q ∈ s) (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 6)
+    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6)) :
+    coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) ⊆ s := by
+  let r := coneLength hs hs' hp hv
+  let ε := coneWidth hs hs' hp hv
+  rw [coneNhd, hs.convexHull_subset_iff]
+  refine union_subset ?_ (singleton_subset_iff.mpr hq)
+  apply subset_trans (b := closedBall (p + r • (f p)) ε)
+  · intro x hx
+    simp only [mem_closedBall] at hx ⊢
+    calc  dist x (p + r • f p)
+      _ ≤ dist x (q + r • f q) +
+          dist (q + r • f q) (p + r • f p) :=
+        dist_triangle _ _ _
+      _ ≤ (2 * ε / 3) + dist q p + r * dist (f q) (f p) := by
+        grw [hx, dist_add_add_le]
+        rw [dist_smul₀, Real.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_assoc]
+      _ ≤ ε := by
+        rw [dist_comm q p, dist_comm (f q) (f p)]
+        grw [hpq, hfpq]
+        · rw [mul_div, mul_div_mul_left _ _ (coneLength_pos hs hs' hp hv).ne.symm, add_assoc,
+            ← two_mul, ← mul_comm_div, mul_div_right_comm, ← add_mul]
+          norm_num
+        exact (coneLength_pos hs hs' hp hv).le
+  · have hεs :=
+      (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
+    exact (hεs.trans interior_subset)
+
+lemma convex_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    Convex ℝ (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) :=
+  convex_convexHull ℝ _
+
+lemma mem_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    q ∈ coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) :=
+  subset_convexHull _ _ (mem_union_right _ rfl)
+
+lemma subset_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    letI r := (coneLength hs hs' hp hv)
+    letI ε := (coneWidth hs hs' hp hv)
+    ball (q + r • (f q)) (2 * ε / 3) ⊆ interior (coneNhd f q r ε) := by
+  let ε := (coneWidth hs hs' hp hv)
+  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
+  rw [← interior_closedBall _ hε'.ne']
+  exact interior_mono (subset_trans subset_union_left (subset_convexHull _ _))
+
+lemma nonempty_interior_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    (interior (coneNhd f q (coneLength hs hs' hp hv)
+      (coneWidth hs hs' hp hv) : Set E)).Nonempty := by
+  let ε := (coneWidth hs hs' hp hv)
+  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
+  exact (nonempty_ball.mpr hε').mono (subset_coneNhd f hs hs' hp hv)
+
+lemma inwardPointing_of_dist (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p q v : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
+    (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 12)
+    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6))
+    (hpv : dist v (f p) < (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 3)) :
+    inwardPointing (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) q v := by
+  rw [inwardPointing_iff_exist (convex_coneNhd f hs hs' hp hv)
+    (nonempty_interior_coneNhd f hs hs' hp hv) (mem_coneNhd f hs hs' hp hv)]
+  let r := (coneLength hs hs' hp hv)
+  let ε := (coneWidth hs hs' hp hv)
+  use r, coneLength_pos hs hs' hp hv
+  apply subset_coneNhd
+  rw [mem_ball]
+  calc dist (q + r • v) (q + r • f q)
+    _ ≤ 2 * dist p q + r * dist v (f p) + r * dist (f p) (f q) := by
+      grw [dist_triangle (y := (p + r • f p)), dist_add_add_le, dist_add_add_le, dist_smul₀,
+        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, dist_smul₀,
+        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_add_add_comm, dist_comm q p,
+        ← two_mul, add_assoc]
+    _ < 2 * coneWidth hs hs' hp hv / 3 := by
+      grw [hpq, hfpq, hpv]
+      · change 2 * (ε / 12) + r * (ε / (r * 3)) + r * (ε / (r * 6)) ≤ 2 * ε / 3
+        rw [← mul_comm_div, ← mul_comm_div, ← mul_comm_div,
+          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne',
+          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne', ← add_mul, ← add_mul,
+          mul_div_right_comm ]
+        norm_num
+      · exact coneLength_pos hs hs' hp hv
+      · exact (coneLength_pos hs hs' hp hv).le
+
+lemma coneNhdConst_pos (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
+    letI r := coneLength hs hs' hp hv
+    letI ε := coneWidth hs hs' hp hv
+    ε / (3 * r) > 0 :=
+  _root_.div_pos (coneWidth_pos hs hs' hp hv) (mul_pos three_pos (coneLength_pos hs hs' hp hv))
+
+lemma mem_coneNhd_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs : Convex ℝ s)
+    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s)
+    (hv : inwardPointing s p (f p)) :
+    letI r := coneLength hs hs' hp.1 hv
+    letI ε := coneWidth hs hs' hp.1 hv
+    ∃ a > 0, ∀ q, dist (f p) (f q) ≤ ε / (r * 3) → ∀ (v : E),
+      derivableWithinAt (coneNhd f q r ε) q v →
+      ‖v‖ < a →
+      q + v ∈ coneNhd f q r ε := by
+  let r := coneLength hs hs' hp.1 hv
+  have hr : r > 0 := coneLength_pos hs hs' hp.left hv
+  let ε := coneWidth hs hs' hp.1 hv
+  have hε : ε > 0 := coneWidth_pos hs hs' hp.left hv
+  have hεr : closedBall (p + r • (f p)) ε ⊆ interior s :=
+    closedBall_coneLength_conePos_subset hs hs' hp.left hv
+  have ha : 0 < r * ‖f p‖ - ε := by
+    rw [sub_pos]
+    by_contra! h
+    apply hp.2
+    apply hεr
+    simpa [norm_smul_of_nonneg hr.le _]
+  use r * ‖f p‖ - ε, ha
+  intro q (hfpq : dist (f p) (f q) ≤ ε / (r * 3))
+  simp_rw [(convex_coneNhd f hs hs' hp.1 hv).derivableWithinAt_iff_mem_posTangentConeAt
+    (mem_coneNhd f hs hs' hp.1 hv),
+    (convex_coneNhd f hs hs' hp.1 hv).posTangentConeAt_eq_closure
+    (mem_coneNhd f hs hs' hp.1 hv), ← subset_ofPred]
+  apply closure_minimal
+  · intro x ⟨t, ht, hpr⟩ hxv
+    change _ ∈ convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q}) at ⊢ hpr
+    have hε3 : 2 * ε / 3 > 0 := by grind
+    simp_rw [Convex.convexHull_union (convex_closedBall _ _) (convex_singleton _)
+      (Metric.nonempty_closedBall.2 hε3.le) (singleton_nonempty q), mem_convexJoin,
+      mem_singleton_iff, exists_eq_left, segment_symm _ _ q,
+      add_mem_segment_iff_exists_icc] at hpr ⊢
+    obtain ⟨y, hy, i, hi, hiy⟩ := hpr
+    suffices t⁻¹ * i ≤ 1 by
+      use y, hy, t⁻¹ * i
+      refine ⟨⟨mul_nonneg (inv_pos.2 ht).le hi.1, this⟩, ?_⟩
+      rw [mul_smul, eq_inv_smul_iff₀ ht.ne', hiy]
+    rw [mem_closedBall, dist_eq_norm, sub_add_eq_sub_sub, norm_sub_rev] at hy
+    rw [← eq_inv_smul_iff₀ ht.ne'] at hiy
+    contrapose! hxv
+    rw [sub_le_comm]
+    calc
+      r * ‖f p‖ - ‖x‖ ≤ r * ‖f p - f q‖ + ‖r • f q‖ - ‖x‖ := by
+        grw [← norm_smul_of_nonneg hr.le, ← norm_smul_of_nonneg hr.le,
+          smul_sub, norm_le_norm_sub_add]
+      _ ≤ ε / 3 + ‖r • f q - (y - q)‖ := by
+        rw [dist_eq_norm] at hfpq
+        grw [hfpq, hiy, mul_div_left_comm, div_mul_cancel_left₀ hr.ne', ← division_def,
+          norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc,
+          sub_le_sub_left (le_mul_of_one_le_left (norm_nonneg (y - q)) hxv.le),
+          add_sub_assoc, norm_sub_norm_le]
+      _ ≤ ε := by
+        grw [hy, ← add_div, ← one_add_mul]
+        norm_num
+  · rw [← isSeqClosed_iff_isClosed]
+    intro x y hx hxy hxv
+    apply (isClosed_coneNhd f hs hs' hp.1 hv).mem_of_tendsto (hf := hxy.const_add _)
+    exact (hxy.norm.eventually_lt_const hxv ).mp (Filter.Eventually.of_forall hx)

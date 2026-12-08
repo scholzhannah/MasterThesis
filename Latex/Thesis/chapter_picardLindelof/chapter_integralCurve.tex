@@ -1,4 +1,4 @@
-\chapter{Picard-Lindelöf in closed sets}
+\chapter{Picard-Lindelöf in Closed Sets}
 
 To prove the existence of integral curve, one needs to solve an ODE in the model space.\todo{expand on this}
 The typical way to do this is via the \emph{Picard-Lindelöf} theorem (also called the \emph{Cauchy-Lipschitz} theorem). 
@@ -7,21 +7,21 @@ One version of this theorem in \mathlib formalised by Winston Yin is the followi
 \begin{lem}[Picard-Lindelöf for the existence of local flows]
 Let $E$ be a normed commutative group with respect to addition and additionally a complete normed space over $\bR$.
 Let $x_0 \in E$ and $f \colon E \to E$ be a vector field that is continuously differentiable at $x_0$. 
-Then for every $t_0 \in \bR$ there is are $\varepsilon > 0$, $r > 0$ and $\alpha \colon \closedBall{r}{x_0} \times (t_0 - \varepsilon, t_0 + \varepsilon) \to E$ such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0 + \varepsilon)$ we have $\alpha(x, t_0) = x$ and that $\alpha$ is differentiable in the second variable at $(x, t)$ with $\partial_2 \alpha(x, t) = f (\alpha(x, t))$. 
+Then for every $t_0 \in \bR$ there are $\varepsilon > 0$, $r > 0$ and $\alpha \colon \closedBall{r}{x_0} \times (t_0 - \varepsilon, t_0 + \varepsilon) \to E$ such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0 + \varepsilon)$ we have $\alpha(x, t_0) = x$ and that $\alpha$ is differentiable in the second variable at $(x, t)$ with $\partial_2 \alpha(x, t) = f (\alpha(x, t))$. 
 \end{lem}
 
 In particular, this theorem also holds for open sets because for open sets continuous differentiability is equivalent to continuous differentiability within the set. 
 Other relevant theorems about solutions to ODEs are typically also only formulated for open sets. 
 
 Since we work with vector fields defined on sets that need not be open, we need to adapt. 
-As discussed in Section \ref{sec:differentialCalculus}, a lot of differential geometry textbooks define continuous differentiability and similar notions on not-open sets to mean that there exist local extensions to open neighbourhoods that have this property.
-This enables the use of the ODE theorems for open sets also for not-open ones. 
+As discussed in Section \ref{sec:differentialCalculus}, a lot of differential geometry textbooks define continuous differentiability and similar notions on non-open sets to mean that there exist local extensions to open neighbourhoods that have this property.
+This enables the use of the ODE theorems for open sets also for non-open ones. 
 However, \mathlib has chosen to not do this as discussed in the referenced section. 
 
 So, if we wanted to extend our functions, we would need to have a theorem that permits this. That theorem is the \emph{Whitney extension theorem}. 
 Here is a shortened version with just the part that we would need: 
 
-\begin{thm}[Whitney Extension Theorem, \cite{Whitney1934} Theorem I]
+\begin{thm}[Whitney Extension Theorem, \cite{Whitney1934} Theorem I]\label{thm:whitneyExtension}
 Let $A \subseteq \bR^n$ be a closed subset, let $m \in \bN \cup \{\infty\}$ and let $f \colon A \to \bR$ \todo{I assume this goes to R???} be an $m$-times continuously differentiable function in the sense of Definition \ref{defi:contDiff}.\todo{Is that acutally the correct sense???}
 Then there is an $m$-times continuously differentiable function $F \colon \bR^n \to \bR$ which agrees with $f$ on $A$. 
 \end{thm}
@@ -48,9 +48,9 @@ Then we say that $f$ is \emph{Picard-Lindelöf} with respect to these variables 
 \begin{enumerate}
     \item \label{PicLindLipschitz} \emph{Lipschitz condition}: for all $t \in [\minsub{t}, \maxsub{t}]$, the function $f_t \colon s \to E, x \mapsto f (t, x)$ is Lipschitz on $s \cap \closedBall{a}{x_0}$ with Lipschitz constant $K$. 
     \item \label{PicLindCont} \emph{Continuity}: for all $x \in s \cap \closedBall{a}{x_0}$, the function $f^x \colon [\minsub{t}, \maxsub{t}] \to E, t \mapsto f (t, x)$ is continuous. 
-    \item \label{PicLindNorm} \emph{Norm condition}: for all $t \in [\minsub{t}, \maxsub{t}]$ and $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (t, x)} \le L$.
+    \item \label{PicLindNorm} \emph{Norm boundedness}: for all $t \in [\minsub{t}, \maxsub{t}]$ and $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (t, x)} \le L$.
     \item \label{PicLindTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
-    \item \label{PicLindSet} \emph{Set condition}: The set $s$ is closed.
+    \item \label{PicLindSet} \emph{Set closedness}: The set $s$ is closed.
     \item \label{PicLindFamily} \emph{Set family conditions}: For all $x \in s \cap \closedBall{a}{x_0}$ the set $s'_x$ is convex and $x \in s'_x$. 
     \item \label{PicLindVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ if there is a $t \in [\minsub{t}, \maxsub{t}]$ such that $\norm{v - f (t, x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
     \item \label{PicLindShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{r}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
@@ -78,7 +78,11 @@ structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E]
 \end{lstlisting}
 
 The conditions in this definition are in the same order as above. 
-In Lean, \lstinline|Icc a b| refers to the closed interval $[a, b]$. 
+In this definition we write \lstinline|f : ℝ → E → E| instead of $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$. 
+As explained previously, Lean prefers total functions which explains one of the differences. 
+Additionally, it is usually more convenient to consider curried functions \lstinline|f : ℝ → E → E| as opposed to functions from product spaces \lstinline|f : ℝ × E → E|. 
+Curried functions can more easily be applied to only the first argument as you can see in the condition \lstinline|lipschitzOnWith|. 
+\lstinline|Icc a b| refers to the closed interval $[a, b]$. 
 \todo[inline]{is the rest of this readable enough?}
 
 For the rest of the section let us fix a normed commutative additive group $E$ which is also a normed space over $\bR$ and a complete space. Additionally fix $\minsub{t} \le \maxsub{t}$ in $\bR$, $s \subseteq E$, a vector field $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$, constants $x_0 \in s$ and $a, r, L, K \in \bR_{\ge}$ and a family of sets $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$. 
@@ -154,7 +158,7 @@ Let $x$ be in $s \cap \closedBall{r}{x_0}$.
 Then we define the function $C_x \colon \fM \to ([\minsub{t}, \maxsub{t}] \to E)$ as 
 \begin{equation*}
     \begin{split}
-        C(g) \colon [\minsub{t}, \maxsub{t}] &\to E \\
+        C_x(g) \colon [\minsub{t}, \maxsub{t}] &\to E \\
         t &\mapsto x + \int_{\minsub{t}}^t f(y, g(y)) \diff y
     \end{split}
 \end{equation*}
@@ -175,8 +179,8 @@ Take any $t \in [\minsub{t}, \maxsub{t}]$. Then
 \begin{equation*}
     \begin{split}
         \norm{g(t) - x} &\le \norm{g(t) - g(\minsub{t})} + \norm{g(\minsub{t}) - x} \\
-        &\stackrel{(1)}{\le} \norm{t - \minsub{t}} + r \\ 
-        &\le \norm{\maxsub{t} - \minsub{t}} + r \\
+        &\stackrel{(1)}{\le} L \norm{t - \minsub{t}} + r \\ 
+        &\le L \norm{\maxsub{t} - \minsub{t}} + r \\
         &\le a - r + r = a
     \end{split}
 \end{equation*}
@@ -251,7 +255,7 @@ Let $t \in [\minsub{t}, \maxsub{t}]$.
 For $t = \minsub{t}$ it is clear that $C_x(g)(\minsub{t}) = x \in s$. 
 So let us assume $t > \minsub{t}$.
 We need to show that $C_x(g)(t) \in s$.
-To do that we want to apply condition \ref{PicLindShape} of $f$ being Picard-Lindelöf. 
+To do that we want to apply the shape condition \ref{PicLindShape} of $f$ being Picard-Lindelöf. 
 We need to show that $C_x(f)(t) - x$ is derivable within $s'_x$ at $x$ and $\norm{C_x(f)(t) - x} \le a$. 
 The second condition holds by Lemma \ref{lem:funInBall} since 
 $C_x(f)(\minsub{t}) = x \in \closedBall{r}{x}$ and $C_x(f)$ is Lipschitz with constant $L$ by Lemma \ref{lem:lipschitzFun}. 
@@ -268,7 +272,7 @@ Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$ and let $g \in \
 Then we know $C_x(g) \in \fM$.
 \end{cor}
 \begin{proof}
-This is a combination of the Lemmas \ref{lem:lipschitzFun}, \ref{lem:funRangeSubset} and the fact that $C_x(g)(t_min) = x \in \closedBall{r}{x_0}$.
+This is a combination of the Lemmas \ref{lem:lipschitzFun}, \ref{lem:funRangeSubset} and the fact that $C_x(g)(\minsub{t}) = x \in \closedBall{r}{x_0}$.
 \end{proof}
 
 The above corollary means that we can regard our function $C$ defined in Definition \ref{defi:contraction} as a function $C_x \colon \fM \to \fM$. 
@@ -347,7 +351,7 @@ Thus $g$ is also a fixed point of $C$.
 
 Now we can proof the Picard-Lindelöf theorem from above: 
 
-\begin{proof}{Proof of Theorem \ref{thm:PicardLindelofAbstract}}
+\begin{proof}[Proof of Theorem \ref{thm:PicardLindelofAbstract}]
 Let $x \in s \cap \closedBall{r}{x_0}$. 
 By the above corollary, there is a fixed point of $C_x$ in $\fM$. 
 Let $g_x$ be that fixed point. 
@@ -383,8 +387,24 @@ such that for all $x \in s \cap \closedBall{r}{x_0}$ and $t \in [t_0, t_0 + \var
 \end{enumerate}
 \end{cor}
 
-We want to prove this theorem by using Theorem \ref{thm:PicardLindelofAbstract}. 
-So we need to verify that this setting is present in this case. 
+In Lean, this statement reads as follows: 
+
+\begin{lstlisting}
+theorem ContDiffWithinAt.exists_forall_mem_closedBall_eq_hasDerivWithinAt 
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
+    {f : E → E} {x₀ : E} {s : Set E} (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) 
+    (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s) 
+    (hfx₀ : inwardPointing s x₀ (f x₀)) (hf : ContDiffWithinAt ℝ 1 f s x₀) 
+    (t₀ : ℝ) :
+    ∃ r > 0, ∃ ε > 0, ∃ α : E → ℝ → E, 
+      (∀ x ∈ closedBall x₀ r ∩ s, α x t₀ = x ∧ ∀ t ∈ Icc t₀ (t₀ + ε), 
+        (HasDerivWithinAt (α x) (f (α x t)) (Icc t₀ (t₀ + ε)) t) ∧ 
+        α x t ∈ s) := by
+  /- Proof omitted. -/
+\end{lstlisting}
+
+We want to prove this corollary by using Theorem \ref{thm:PicardLindelofAbstract}. 
+So we need to verify that there are constants such that $f$ is Picard-Lindelöf with respect to them. 
 
 For the rest of the section, let $E$ be a normed commutative additive group which is also a normed space over $\bR$ and a complete space. 
 Let $s \subseteq E$ be a closed convex set with non-empty interior and $x_0 \in s$. 
@@ -399,9 +419,9 @@ Assume that these constants fulfil the following conditions:
 
 \begin{enumerate}
     \item \label{PicLindIndLipschitz} \emph{Lipschitz condition}: the function $f$ is Lipschitz on $s \cap \closedBall{a}{x_0}$ with Lipschitz constant $K$. 
-    \item \label{PicLindIndNorm} \emph{Norm condition}: for all $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (x)} \le L$.
+    \item \label{PicLindIndNorm} \emph{Norm boundedness}: for all $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (x)} \le L$.
     \item \label{PicLindIndTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
-    \item \label{PicLindIndSet} \emph{Set condition}: The set $s$ is closed.
+    \item \label{PicLindIndSet} \emph{Set closedness}: The set $s$ is closed.
     \item \label{PicLindIndFamily} \emph{Set family conditions}: For all $x \in s \cap \closedBall{a}{x_0}$ the set $s'_x$ is convex and $x \in s'_x$. 
     \item \label{PicLindIndVect}\emph{Direction of vector field}: for all $v \in E$ and $x \in s \cap \closedBall{r}{x_0}$ if $\norm{v - f (x_0)} \le Ka$, then $v$ is inward pointing with respect to $s'_x$ at $x$.
     \item \label{PicLindIndShape}\emph{Shape condition:} for all $x \in s \cap \closedBall{r}{x_0}$ and vectors $v \in E$ that are derivable within $s'_x$ at $x$ and fulfil $\norm{v} \le a$, we get $x + v \in s$. 
@@ -420,7 +440,7 @@ The difficult part is the second case, so we will treat this first.
 First, we want to define the family of sets $s' \colon s \to \powset (E)$. 
 We start with the following lemma:
 
-\begin{lem}
+\begin{lem}\label{lem:chooseRandE}
 There are $r > 0$ and $\varepsilon > 0$ such that $\closedBall{\varepsilon}{x_0 + r \cdot f(x_0)} \subseteq \interior{s}$. 
 \end{lem}
 \begin{proof}
@@ -430,9 +450,26 @@ Using the openness of the interior, we can then simply pick $\varepsilon > 0$ su
 
 For the rest of the section we choose $\sr > 0$ and $\sepsilon > 0$ such that $\closedBall{\sepsilon}{x_0 + \sr \cdot f(x_0)} \subseteq \interior{s}$.
 
-In Lean we call 
+In Lean, we define $\sr$ and $\sepsilon$ as follows: 
 
-Now we can define the family: 
+\begin{lstlisting}
+def coneLength {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} 
+    (hs : Convex ℝ s) (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} 
+    (hv : inwardPointing s p v) : ℝ :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
+
+def coneWidth {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} 
+    (hs : Convex ℝ s) (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} 
+    (hv : inwardPointing s p v) : ℝ :=
+  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
+\end{lstlisting}
+
+Here, \lstinline|exists_closedBall_subset_of_inwardPointing| is the Lean version of Lemma \ref{lem:chooseRandE} above. 
+The \lstinline|.choose| is the function choosing an element from an existential quantifier. 
+In the second definition this looks slightly more complicated because we are not choosing for the first quantifier in the formula. 
+You can ignore the details here. 
+
+Now we can define the family of sets: 
 
 \begin{defi}
 For any $q \in s$, we define its \emph{conical neighbourhood} as the convex hull of 
@@ -441,6 +478,17 @@ For any $q \in s$, we define its \emph{conical neighbourhood} as the convex hull
 \end{equation*}
 which we denote by $c_q$. 
 \end{defi}
+
+In Lean, this definition takes the following form: 
+
+\begin{lstlisting}
+def coneNhd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (f : E → E) 
+    (q : E) (r ε : ℝ) :=
+  convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q})
+\end{lstlisting}
+
+It is shorter to write this with arbitrary constants $r$ and $\varepsilon$ rather than with $\sr$ and $\sepsilon$, as these come with some conditions. 
+However, we almost exclusively use this for these constants. 
 
 Let us collect some facts about these conical neighbourhoods: 
 
@@ -479,9 +527,9 @@ We get
 \begin{split}
 \norm{x - (\sr \cdot f(x_0) + x_0)} &\le \norm{x - (\sr \cdot f(q) + q)} + \norm{\sr \cdot f(q) + q - (\sr \cdot f(x_0) + x_0)} \\
 &\stackrel{(1)}{\le} \frac{2}{3}\sepsilon + \norm{\sr \cdot f(q) + q - (\sr \cdot f(x_0) + x_0)} \\
-&\le \frac{2}{3}\sepsilon + \norm{q - x_0} + \sr \cdot \norm{f(q) - f(x_0)} \\
-&\stackrel{(2)}{\le} \frac{2}{3}\sepsilon + \frac{\sepsilon}{6} + \sr \cdot \frac{\sepsilon}{6 \cdot \sr} \\
-&= \varepsilon.
+&\le \frac{2}{3}\sepsilon + \norm{q - x_0} + \sr \norm{f(q) - f(x_0)} \\
+&\stackrel{(2)}{\le} \frac{2}{3}\sepsilon + \frac{\sepsilon}{6} + \sr \frac{\sepsilon}{6 \sr} \\
+&= \sr.
 \end{split}
 \end{equation*}
 where in (1) we used the condition on $x$ from above and in (2) we used both conditions on $q$ from the lemma statement. 
@@ -495,11 +543,11 @@ Let $q \in E$ such that
 \end{equation*}
 and 
 \begin{equation*}
-\norm{f(q) - f(x_0)} \le \frac{\sepsilon}{6 \cdot \sr}.
+\norm{f(q) - f(x_0)} \le \frac{\sepsilon}{6 \sr}.
 \end{equation*}
 Additionally, let $v \in E$ with 
 \begin{equation*}
-\norm{v - f(x_0)} < \frac{\sepsilon}{3 \cdot \sr}.
+\norm{v - f(x_0)} < \frac{\sepsilon}{3 \sr}.
 \end{equation*}
 Then $v$ is inward pointing within $c_q$ at $q$. 
 \end{lem}
@@ -508,7 +556,7 @@ Then $v$ is inward pointing within $c_q$ at $q$.
 %bye
 
 \begin{proof}
-Let $q, v \in E$ with the describes property. 
+Let $q, v \in E$ with the described property. 
 By Corollary \ref{cor:inwardPointingIfExists} it is enough to show that there in $r > 0$ such that $r \cdot v + q \in \interior{c_q}$. 
 We want to show that $\sr \cdot v + q \in \oball{\frac{2}{3}\sepsilon}{\sr \cdot f(q) + q} \subseteq c_q$.
 We get: 
@@ -516,8 +564,8 @@ We get:
 \begin{split}
 &\norm{\sr \cdot v + q - (\sr \cdot f(q) + q)} \\
 &\le \norm{\sr \cdot v + q - (\sr \cdot f(x_0) + x_0)} + \norm{\sr \cdot f (x_0) + x_0 - (\sr \cdot f(q) + q)} \\
-&\le \sr \cdot \norm{v - f(x_0)} + \norm{q - x_0} + \sr \cdot \norm{f(x_0) - f(q)} + \norm{q - x_0} \\
-&\stackrel{(1)}{<} \sr \cdot \frac{\sepsilon}{3 \cdot \sr} + \frac{\sepsilon}{12} + \sr \cdot \frac{\sepsilon}{6 \cdot \sr} + \frac{\sepsilon}{12} \\
+&\le \sr \norm{v - f(x_0)} + \norm{q - x_0} + \norm{f(x_0) - f(q)} + \norm{q - x_0} \\
+&\stackrel{(1)}{<} \sr \frac{\sepsilon}{3 \sr} + \frac{\sepsilon}{12} + \sr \frac{\sepsilon}{6 \sr} + \frac{\sepsilon}{12} \\
 &< \sepsilon
 \end{split}
 \end{equation*} 
@@ -531,14 +579,14 @@ Then there is an $a > 0$ such that for all $q \in s$ with $\norm{f(x_0) - f(q)} 
 \end{lem}
 
 \begin{proof}
-We want to show that $\sr \cdot \norm{f(x_0)} - \sepsilon$ is the desired $a$. 
-We first need to show that $\sr \cdot \norm{f(x_0)} - \sepsilon > 0$. 
+We want to show that $\sr \norm{f(x_0)} - \sepsilon$ is the desired $a$. 
+We first need to show that $\sr \norm{f(x_0)} - \sepsilon > 0$. 
 
-Towards a contradiction suppose that $\sr \cdot \norm{f(x_0)} \le \sepsilon$. 
-Then $x_0 \in \closedBall{\sepsilon}{\sr \cdot f(x_0) + x_0} \subseteq \interior{s}$ by the definition of $\sr$ and $\sepsilon$. 
+Towards a contradiction suppose that $\sr \norm{f(x_0)} \le \sepsilon$. 
+Then $x_0 \in \closedBall{\sepsilon}{\sr f(x_0) + x_0} \subseteq \interior{s}$ by the definition of $\sr$ and $\sepsilon$. 
 This is a contradiction to $x_0 \in \boundary s$. 
 
-Now take $q \in s$ with $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{3 \cdot \sr}$. We need to show that for all $v \in E$ which are derivable within $c_q$ at $q$ and fulfil $\norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon$, we get $q + v \in c_p$.
+Now take $q \in s$ with $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{3 \sr}$. We need to show that for all $v \in E$ which are derivable within $c_q$ at $q$ and fulfil $\norm{v} < \sr \cdot \norm{f(x_0)} - \sepsilon$, we get $q + v \in c_p$.
 
 By Definition \ref{lem:derivableConeFeasibleCone} this is equivalent to 
 
@@ -592,7 +640,7 @@ We need some more technical lemmas about the existence of the required constants
 There is an $r > 0$ such that $r < \frac{\sepsilon}{12}$ and for all $x \in \closedBall{r}{x_0}$, we get 
 
 \begin{equation*}
-    \norm{f(x_0) - f(x)} \le \frac{\sepsilon}{6 \cdot \sr}.
+    \norm{f(x_0) - f(x)} \le \frac{\sepsilon}{6 \sr}.
 \end{equation*}
 \end{lem}
 
@@ -665,7 +713,7 @@ By the definition of $r$, we get $\norm{f(x_0) - f(q)} \le \frac{\sepsilon}{6 \s
 This finishes the proof. 
 \end{proof}
 
-Now we can prove the desired result: 
+Now we can prove that $f$ is Picard-Lindelöf for boundary points: 
 
 \begin{lem}\label{lem:PicardLindelofOfBoundary}
 Assume that $x_0 \in \boundary s$. 
@@ -724,6 +772,26 @@ Lastly, Conditions \ref{PicLindIndVect} and \ref{PicLindIndShape} hold because $
 
 \end{proof}
 
+The statement of this lemma in Lean is 
+
+\begin{lstlisting}
+lemma IsPicardLindelofWithin.of_contDiffWithinAt_one_not_mem_interior {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {s : Set E} (hs₁ : Convex ℝ s) 
+    (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) {f : E → E} {x₀ : E} 
+    (hx₀ : x₀ ∈ s \ interior s) (hfx₀ : inwardPointing s x₀ (f x₀)) 
+    (hf : ContDiffWithinAt ℝ 1 f s x₀) :
+    letI r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
+    letI ε' := coneWidth hs₁ hs₃ hx₀.1 hfx₀
+    ∃ (ε : ℝ) (_ : 0 < ε) (a r L K : ℝ≥0) (_ : 0 < r), ∀ (t₀ : ℝ), IsPicardLindelofWithin
+      (fun _ ↦ f) s (fun x ↦ (coneNhd f x r' ε')) t₀ (t₀ + ε) x₀ a r L K := by
+  /- Proof omitted.-/
+\end{lstlisting}
+
+Instead of writing $x_0 \in \boundary s$, we write $x_0 \in s \setminus \interior{s}$. 
+This is just to make the proof a tiny bit shorter because we really only need the fact that $x_0$ is not in the interior as you can see in the proof of Lemma \ref{lem:existsDerivableNorm}. 
+The \lstinline|letI|'s allow us to use the shorter notation \lstinline|r'| and \lstinline|ε'| for $\sr$ and $\sepsilon$ to make the following statement a little shorter. 
+\todo[inline]{More explanation?}
+
 Next, we prove the same for $x_0 \in \interior{s}$.
 
 \begin{lem}\label{lem:PicarcLindelofOfInterior}
@@ -781,9 +849,32 @@ Now we prove the desired result from the beginning of the section.
 
 \begin{proof}[Proof of Corollary \ref{cor:existenceLocalFlows} (Picard-Lindelöf for the existence of local flows)]
 
-We want to apply Lemma \ref{lem:PicardLindelofAbstract}. 
+We want to apply Theorem \ref{thm:PicardLindelofAbstract}. 
 To do that we need to show that there exists constants such that $f$ is Picard-Lindelöf with respect to these constants. 
 For $x_0 \in \interior{s}$, this is proven in Lemma \ref{lem:PicarcLindelofOfInterior} and for $x_0 \in \boundary s$, we have shown this in Lemma \ref{lem:PicardLindelofOfBoundary}. 
 \end{proof}
 
 \section{Smoothness}
+
+Of course, we do not only want to know that local flows exist, we would also like them to be smooth. 
+For open sets one can prove this using the following theorem: 
+
+\begin{lem}[Smoothness of Local Flows, \cite{Lee2006} Theorem D.5]
+Let $s \subseteq \bR^n$ be an open subset, let $k \ge 0$ and $f \colon s \to \bR^n$ be a $\Cn{k}$-vector field and locally Lipschitz continuous. 
+Assume that there is an open subset $s' \subseteq s$ and an open interval $J$ containing an element $t_0$ and $g \colon s \times J \to \bR^n$ such that 
+\begin{enumerate}
+    \item $g(x, t_0) = x$ for all $x \in s$, 
+    \item $g(x, t) \in s$ for all $x \in s'$ and $t \in J$ and
+    \item for all $x \in s'$ and $t \in J$, $g$ is differentiable in its second variable and $\partial_2 g(x, t) = f(g(x, t))$. 
+\end{enumerate}
+Then $g$ is also $\Cn{k}$.  
+\end{lem}
+
+Certainly, a similar theorem also applies to our local flows from Corollary \ref{cor:existenceLocalFlows}. 
+Indeed, using Whitney Extension Theorem (\ref{thm:whitneyExtension}) we can extend our vector field and local flow to a functions on open sets and then apply the above lemma. 
+
+However, as argued above, we chose to to pursue formalising the Whintey Extension Theorem and it probably be preferable to generalise the proof of the smoothness of local flows to closed sets (possibly with more conditions such as convexity). 
+Unfortunately, the proof of this fact for open sets is already quite long. 
+So a generalisation and subsequent formalisation of this were out of scope for this thesis. 
+
+\todo[inline]{smoothness of integral curves}

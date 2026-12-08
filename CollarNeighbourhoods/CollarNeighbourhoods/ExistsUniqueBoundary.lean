@@ -186,7 +186,7 @@ theorem exists_mem_closedBall_eq_forall_mem_Ico_hasDerivAt (hs₁ : Convex ℝ s
 
 /-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
 integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x₀`. -/
-theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivAt₀ (hs₁ : Convex ℝ s)
+theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivWithinAt₀ (hs₁ : Convex ℝ s)
     (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) (t₀ : ℝ) :
@@ -210,6 +210,22 @@ theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn
     IsPicardLindelofWithin.of_contDiffWithinAt_one hs₁ hs₂ hs₃ hx₀ hfx₀ hf
   have : t₀ ≤ t₀ + ε := (le_add_iff_nonneg_right t₀).2 hε.le
   obtain ⟨α, hα⟩ := (hpl t₀).exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn hx₀
+    this
+  use r, hr, ε, hε, α
+
+/-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
+integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x₀`. -/
+theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt
+    (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
+    (hfx₀ : inwardPointing s x₀ (f x₀))
+    (hf : ContDiffWithinAt ℝ 1 f s x₀) (t₀ : ℝ) :
+    ∃ r > 0, ∃ ε > 0, ∃ α : E → ℝ → E, (∀ x ∈ closedBall x₀ r ∩ s, α x t₀ = x ∧
+      ∀ t ∈ Icc t₀ (t₀ + ε), (HasDerivWithinAt (α x) (f (α x t)) (Icc t₀ (t₀ + ε)) t)
+      ∧ α x t ∈ s) := by
+  have ⟨s', ε, hε, a, r, _, _, hr, hpl⟩ :=
+    IsPicardLindelofWithin.of_contDiffWithinAt_one hs₁ hs₂ hs₃ hx₀ hfx₀ hf
+  have : t₀ ≤ t₀ + ε := (le_add_iff_nonneg_right t₀).2 hε.le
+  obtain ⟨α, hα⟩ := (hpl t₀).exists_forall_mem_closedBall_eq_forall_mem_Icc_hasDerivWithinAt hx₀
     this
   use r, hr, ε, hε, α
 

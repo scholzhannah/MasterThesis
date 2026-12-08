@@ -1,0 +1,25 @@
+
+\chapter{The Collar Neighbourhood Theorem}
+
+Now we can finally move on to one of the main goals of this thesis: the Collar Neighbourhood Theorem. 
+The theorem we want to prove is: 
+
+\todo[inline]{What is the precise statement here? Do I actually get this for arbitrary manifolds with corners?}
+
+\todo[inline]{outline the proof here}
+
+\section{Inward Pointing Vector Fields}
+
+For this section, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
+Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
+Let $M$ be an $n$-manifold with corners over the model with corners $I$. 
+We assume that $n > 0$. 
+
+In Lean, we state this variables as follows and will require them for the rest of the code in this section. 
+
+\begin{lstlisting}
+variable {M H E : Type*} [TopologicalSpace H] [TopologicalSpace M]
+  [ChartedSpace H M] [NormedAddCommGroup E] [NormedSpace ℝ E] 
+  {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M]
+\end{lstlisting}
+
