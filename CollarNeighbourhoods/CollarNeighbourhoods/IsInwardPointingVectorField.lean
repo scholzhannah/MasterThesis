@@ -41,29 +41,26 @@ instance : NeZero (n : ℕ∞ω) where
     norm_cast
     exact NeZero.out
 
-variable (I E) in
+variable (I) in
 def InwardPointingVec (x : H) : TangentSpace I x :=
-  letI y := (I.nonempty_interior.preimage' interior_subset).choose
-  (mvfderivModelWithCorners I x).symm (I y - I x)
+  letI y := I.nonempty_interior.choose
+  (mvfderivModelWithCorners I x).symm (y - I x)
 
 lemma mvfderiv_modelWithCorners_inwardPointingVec (x : H) :
-    letI y := (I.nonempty_interior.preimage' interior_subset).choose
-    d% I x (InwardPointingVec E I x) = I y - I x := by
+    letI y := I.nonempty_interior.choose
+    d% I x (InwardPointingVec I x) = y - I x := by
   unfold InwardPointingVec
   rw [← comp_apply (f := mvfderiv I I x) (g := (mvfderivModelWithCorners I x).symm),
     coe_mvfderiv_modelWithCorners, Homeomorph.self_comp_symm, id_eq]
 
 include n in
 lemma IsInwardPointing_inwardPointingVec (x : H) :
-    IsInwardPointing (I := I) (InwardPointingVec E I x) := by
-  let y := (I.nonempty_interior.preimage' interior_subset).choose
-  let hy : y ∈ I ⁻¹' interior (range I) :=
-    (I.nonempty_interior.preimage' interior_subset).choose_spec
-  rw [isInwardPointing_iff_inwardPointing_extChartAt (n := n),
+    IsInwardPointing (I := I) (InwardPointingVec I x) := by
+  rw [isInwardPointing_iff_inwardPointing_extChartAt (n := n), extChartAt_self_eq,
     inwardPointing_iff_exist I.convex_range I.nonempty_interior (by exact mem_range_self _)]
   use 1, one_pos
-  simpa [chartAt_self_eq, InwardPointingVec, -mvfderivModelWithCorners_symm_apply,
-      coe_mvfderiv_modelWithCorners]
+  simpa [InwardPointingVec, -mvfderivModelWithCorners_symm_apply,
+    coe_mvfderiv_modelWithCorners] using I.nonempty_interior.choose_spec
 
 lemma Bundle.TotalSpace.coe_chart_tangentSpace {p : H} {v : TangentSpace I p}
     (x : H) (xv : TangentSpace I x) :
@@ -73,29 +70,34 @@ lemma Bundle.TotalSpace.coe_chart_tangentSpace {p : H} {v : TangentSpace I p}
   rfl
 
 lemma extChartAt_tangent_inwardPointingVec (x : H) {p : H} {v : TangentSpace I p} :
-    letI y := (I.nonempty_interior.preimage' interior_subset).choose
+    letI y := I.nonempty_interior.choose
     (extChartAt I.tangent (⟨p, v⟩ : Bundle.TotalSpace E (TangentSpace I)))
-      (T% (InwardPointingVec (I := I) E x)) = ⟨I x, I y - I x⟩ := by
+      (T% (InwardPointingVec (I := I) x)) = ⟨I x, y - I x⟩ := by
   rw [extChartAt_coe, comp_apply]
   simp [Bundle.TotalSpace.coe_chart_tangentSpace, mvfderiv_modelWithCorners_inwardPointingVec x]
 
-lemma contMDiff_inwardPointVec : CMDiff ∞ (T% (InwardPointingVec (I := I) E)) := by
-  let y := (I.nonempty_interior.preimage' interior_subset).choose
+lemma contMDiff_inwardPointVec : CMDiff ∞ (T% (InwardPointingVec (I := I))) := by
+  let y := I.nonempty_interior.choose
   rw [contMDiff_iff_target]
   constructor
-  · rw [← (tangentBundleModelSpaceHomeomorph (I := I)).comp_continuous_iff, comp_def,
-      tangentBundleModelSpaceHomeomorph_coe, Bundle.TotalSpace.toProd]
+  · -- this proof is evry def-eq abusy and should ideally be changed
+    rw [← (tangentBundleModelSpaceHomeomorph (I := I)).comp_continuous_iff, comp_def,
+      tangentBundleModelSpaceHomeomorph_coe]
     apply continuous_id'.prodMk
-    refine Continuous.clm_apply ?_ ((continuous_sub_left (I y)).comp' I.continuous)
-    rw [I.mfderivWithin_symm']
-    exact continuous_of_const fun x y ↦ rfl
+    -- This is the goal state that we should be in:
+    suffices Continuous fun x ↦ mvfderiv I I x (InwardPointingVec I x) by
+      convert this with x
+      simp [ModelWithCorners.mvfderiv_I I]
+      rfl
+    simp_rw [InwardPointingVec, ← mvfderivModelWithCorners_apply, Homeomorph.apply_symm_apply]
+    exact (continuous_sub_left y).comp' I.continuous
   · intro ⟨p, v⟩
     simp_rw [comp_def, extChartAt_tangent_inwardPointingVec]
     exact (I.contMDiff.prodMk_space (contMDiff_const.sub I.contMDiff)).contMDiffOn
 
 variable (M I) in
 def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
-    VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec E I) (chartAt H p).source
+    VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec I) (chartAt H p).source
 
 include n in
 lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (chartAt H p).source) :
@@ -104,9 +106,9 @@ lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (ch
   rw [mfderiv_chart_inverse_eq (n := n) p q hq]
   rw [isInwardPointing_iff_chartAt' hq (n := n)]
   rw [← coe_chartAtMFderiv (n := n) p hq]
-  suffices IsInwardPointing (InwardPointingVec E I ((chartAt H p) q)) by
+  suffices IsInwardPointing (InwardPointingVec I ((chartAt H p) q)) by
     convert this
-    exact (chartAtMFderiv n p hq).apply_symm_apply (c := InwardPointingVec E I ((chartAt H p) q))
+    exact (chartAtMFderiv n p hq).apply_symm_apply (c := InwardPointingVec I ((chartAt H p) q))
   exact IsInwardPointing_inwardPointingVec (n := n) _
 
 lemma contMDiffOn_inwardPointingWithinVecAt [CompleteSpace E] [IsManifold I (n + 1) M] (p : M) :

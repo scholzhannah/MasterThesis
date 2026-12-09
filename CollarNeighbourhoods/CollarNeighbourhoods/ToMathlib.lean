@@ -383,12 +383,13 @@ lemma PartialDiffeomorph.bijective_mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [Is
     (hp : p ∈ f.source) : Bijective (mfderiv% f p) :=
   (mfderiv p f hp).toEquiv.bijective
 
+-- could this even be a continuous linear equiv?
 variable (I) in
 @[simps]
 noncomputable def mvfderivModelWithCorners (p : H) :
     Homeomorph (TangentSpace I p) E where
   toFun := d% I p
-  invFun :=   tangentSpaceCast I (I.symm (I p)) p ∘ mfderiv[range I] I.symm (I p) ∘
+  invFun :=  tangentSpaceCast I (I.symm (I p)) p ∘ mfderiv[range I] I.symm (I p) ∘
     (NormedSpace.fromTangentSpace (𝕜 := ℝ) <| I p)
   left_inv v := by
     rw [I.mfderivWithin_symm (mem_range_self p), I.mvfderiv_I]

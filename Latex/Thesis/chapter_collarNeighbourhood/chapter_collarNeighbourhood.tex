@@ -23,3 +23,77 @@ variable {M H E : Type*} [TopologicalSpace H] [TopologicalSpace M]
   {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M]
 \end{lstlisting}
 
+Let us first define an inward pointing vector field on the model space $H$:
+
+\begin{defi}
+Pick $y \in \interior{I(H)}$. Then we define 
+\begin{equation*}
+V' \colon H \to \tanbun{H}, x \mapsto \inv{\left(\derivat{I}{x}\right)} (y - I(x)). 
+\end{equation*}
+\end{defi}
+
+Note that this $y$ exists, because $\interior{I(H)}$ is non-empty by definition of a model with corners. 
+We need to use $I$ to pass to $E$ because $H$ isn't a group and so we cannot subtract there.
+
+In Lean, we realise this as follows:
+
+\begin{lstlisting}
+variable (I) in
+def InwardPointingVec (x : H) : TangentSpace I x :=
+  letI y := I.nonempty_interior.choose
+  (mvfderivModelWithCorners I x).symm (y - I x)
+\end{lstlisting}
+
+The line \lstinline|variable (I) in| tells Lean to consider \lstinline|I| as an explicit variable. 
+This is needed because there is no way to determine \lstinline|I| just from \lstinline|x : H|. 
+On the third line, we use \lstinline|letI| to give the shorter name \lstinline|y| to the element we choose in \lstinline|(interior (range I))| using the argument from above. 
+Then \lstinline|mvfderivModelWithCorners I x| is a version of the map \lstinline|d% I x : TangentSpace I x →L[ℝ] E| as a homeomorphism which allows us to take its inverse with \lstinline|.symm|. 
+
+Let us first collect some facts about this vector field.
+
+\begin{lem}
+Let $x \in H$. Then $V'(x)$ is inward pointing. 
+\end{lem}
+
+\begin{proof}
+Since $(H,\id)$ is a chart at $x$, it suffices to show that $\derivat{(I \circ \id)}{x}(V'(x)) = \derivat{I}{x}(V'(x))$ is inward pointing within $I(H)$ at $I(\id(x)) = I(x)$ by Lemma \ref{lem:inwardPointingIffNormedSpace}. 
+
+Now, by Corollary \ref{cor:inwardPointingIfExists}, we just need to show that there is $r > 0$ such that $r \cdot \derivat{I}{x}(V'(x)) + I(x) \in \interior{I(H)}$. 
+We get
+\begin{equation*}
+\begin{split}
+\derivat{I}{x}(V'(x)) + I(x) &= \derivat{I}{x}(\inv{\left(\derivat{I}{x}\right)} (y - I(x))) + I(x) \\
+&= y - I(x) + I(x) \\
+&= y \in \interior{I(H)}
+\end{split}
+\end{equation*}
+which allows us to finish the proof by picking $r = 1$. 
+\end{proof}
+
+Next we can show that $V'$ is a smooth vector field. 
+
+\begin{lem}
+$V' \colon H \to \tanbun{H}$ is $\Cn{\infty}$. 
+\end{lem}
+
+\begin{proof}
+It suffices to show that $V'$ is continuous and that for all $x \in H$ and $v \in \tanspace{x}{H}$ and any chart $(U, \varphi)$ at $v \in \tanbun{H}$, $\restrict{J \circ \varphi \circ V'}{\inv{V'}(U)}$ is $\Cn{\infty}$. 
+Here, $J \colon H \times E \to E \times E$ is the model with corners for $\tanbun{H}$ which is defined by $J(z, w) = (I(z), w)$. 
+
+Let us first show that $V'$ is continuous. 
+Since $\tanspace{x}{H}$ is homeomorphic to $E$ via $\derivat{I}{x}$, we get that $\tanbun{H}$ is homeomorphic to $H \times E$ and thus it suffices to show that the map $x \mapsto \derivat{I}{x} (V' (x))$ is continuous. 
+Since $\derivat{I}{x} (V' (x)) = \derivat{I}{x} (\inv{\left(\derivat{I}{x}\right)} (y - I(x))) = y - I(x)$, this map is clearly continuous. 
+
+Now we move on to the second part of the proof. 
+Take $x \in H$ and $v \in \tanspace{x}{H}$. 
+The homeomorphism
+\begin{equation*}
+\varphi \colon \tanbun{H} \to H \times E, w \in \tanspace{z}{H} \mapsto (z, \derivat{I}{z}(w))
+\end{equation*}
+forms a chart $(\tanbun{H}, \varphi)$. 
+For all $z$ in $H$, we have
+\begin{equation*}
+(J \circ \varphi \circ V') (z) = (I(z), \derivat{I}{z}\left(\inv{(\derivat{I}{z})}(y - I(z))\right)) = (I(z), y - I(z)). 
+\end{equation*}
+This map is clearly smooth and so in particular its restriction is also smooth. 
+\end{proof}
