@@ -385,7 +385,7 @@ lemma PartialDiffeomorph.bijective_mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [Is
 
 -- could this even be a continuous linear equiv?
 variable (I) in
-@[simps]
+@[simps?]
 noncomputable def mvfderivModelWithCorners (p : H) :
     Homeomorph (TangentSpace I p) E where
   toFun := d% I p
@@ -519,7 +519,7 @@ instance {p : M} : NormedAddCommGroup (TangentSpace I p) := by
   unfold TangentSpace
   infer_instance
 
-instance (p : M) :  NormedSpace ℝ (TangentSpace I p) := by
+instance (p : M) : NormedSpace ℝ (TangentSpace I p) := by
   unfold TangentSpace
   infer_instance
 

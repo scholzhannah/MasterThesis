@@ -51,7 +51,7 @@ Then \lstinline|mvfderivModelWithCorners I x| is a version of the map \lstinline
 
 Let us first collect some facts about this vector field.
 
-\begin{lem}
+\begin{lem}\label{lem:preVecInwardPointing}
 Let $x \in H$. Then $V'(x)$ is inward pointing. 
 \end{lem}
 
@@ -72,7 +72,7 @@ which allows us to finish the proof by picking $r = 1$.
 
 Next we can show that $V'$ is a smooth vector field. 
 
-\begin{lem}
+\begin{lem}\label{lem:preVecSmooth}
 $V' \colon H \to \tanbun{H}$ is $\Cn{\infty}$. 
 \end{lem}
 
@@ -97,3 +97,156 @@ For all $z$ in $H$, we have
 \end{equation*}
 This map is clearly smooth and so in particular its restriction is also smooth. 
 \end{proof}
+
+Now we can pull these vector fields through charts: 
+
+\begin{defi}
+Let $p \in M$. 
+Pick a chart $(U_p, \varphi_p)$ at $p$. 
+Then we define $V_p \colon U_p \to \tanbun{M}$ by 
+\begin{equation*}
+  V_p(q) = \inv{\left(\derivatbrack{\varphi_p}{q}\right)} (V' (\varphi_p(q))).
+\end{equation*} 
+\end{defi}
+
+In Lean, this definition looks like this: 
+
+\begin{lstlisting}
+variable (I) in
+def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
+    VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec I) 
+      (chartAt H p).source
+\end{lstlisting}
+
+Like above, the model with corners \lstinline|I| cannot be determined from \lstinline|p| and so we specify it as an explicit variable. 
+\lstinline|VectorField.mpullbackWithin| is the pullback of a vector field under a function within a set. 
+\lstinline|chartAt H p| is the chosen chart around \lstinline|p| which corresponds to $\varphi_p$, while \lstinline|(chartAt H p).source| corresponds to $U_p$. 
+As usual, we prefer to define total functions instead of partial ones and so outside of $U_p$, this function takes on the junk values that are already present in \lstinline|VectorField.mpullbackWithin|. 
+
+Again, we want to show that the properties we showed above are preserved: 
+
+\begin{lem}\label{lem:partVecInwardPointing}
+Let $p \in M$ and $q \in U_p$. 
+Then $V_p(q)$ is inward pointing. 
+\end{lem}
+
+\begin{proof}
+By Corollary \ref{cor:inwardPointingIffChart}, it suffices to show that $\derivatbrack{\varphi_p}{q}(V_p(q))$ is inward pointing. 
+For each $q \in U_p$ we get 
+\begin{equation*}
+\begin{split}
+\derivatbrack{\varphi_p}{q}(V_p(q)) &= \derivatbrack{\varphi_p}{q}\left(\inv{\left(\derivatbrack{\varphi_p}{q}\right)} (V' (\varphi_p(q)))\right) \\
+&= V'(\varphi_p(q)). 
+\end{split}
+\end{equation*}
+We finish the proof by applying Lemma \ref{lem:preVecInwardPointing}. 
+\end{proof}
+
+\begin{lem}\label{lem:partVecSmooth}
+Assume that $E$ is a complete space and that $M$ is an $(n + 1)$-manifold. 
+Let $p \in M$. 
+Then $V_p \colon U_p \to \tanbun{M}$ is $\Cn{n}$. 
+\end{lem}
+
+\begin{proof}
+To show that the pullback of a $\Cn{m}$-vector field $W \colon t \to \tanbun{M'}$ under a $\Cn{l}$-map $f \colon s \to M'$, of which the derivative is invertible on $s \cap \inv{f}(t)$, is $\Cn{m}$ on $s \cap \inv{f}(t)$, it suffices to show that $s$ admits unique derivatives and $m + 1 \le l$. \todo{Cite mathlib for this}
+
+We want to apply this for $m = n$, $l = n + 1$, $W = V'$ and $f = \varphi_p$. 
+As shown in Lemma \ref{lem:preVecSmooth}, $V'$ is $\Cn{n}$. 
+$\varphi_p$ is $\Cn{n + 1}$ on $U_p$ by definition. 
+Next, the derivative of $\varphi_p$ is invertible and $U_p$ admits unique derivatives because it is open. 
+Lastly, $n + 1 \le n + 1$ and $U_p \subseteq U_p \cap \inv{\varphi_p}(H)$ which finishes the proof. 
+\end{proof}
+
+\begin{cor}
+Assume that $E$ is a complete space and $M$ is a $\Cn{\infty}$-manifold. 
+Then for all $p \in M$, $V_p \colon U_p \to \tanbun{M}$ is $\Cn{\infty}$. 
+\end{cor}
+
+Now we can finally define our desired vector field. 
+From now on let $E$ be finite dimensional over $\bR$, let $M$ be Hausdorff and sigma compact. 
+Additionally, let $M$ be an $(n + 1)$-manifold. 
+
+In Lean, we formulate these conditions as 
+
+\begin{lstlisting}
+variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] 
+  [SigmaCompactSpace M]
+\end{lstlisting}
+
+Notice that in Lean we require $M$ to be an $\infty$-manifold instead of an $n + 1$-manifold. 
+This is simply because \mathlib currently does not provide $\Cn{k}$ partitions of unity for arbitrary $k$.
+So sticking to $\Cn{\infty}$ is easiest for now but it should be easy to add $\Cn{k}$ partitions of unity to \mathlib and to then extend the formalised material from this section. 
+
+Moreover, most of the above conditions are only there to guarantee the existence of a smooth partition of unity. 
+So one could extend everything we will do to other types of manifolds that admit smooth partitions of unity. 
+
+\begin{defi}[Inward Pointing Vector Field]
+Let $(f_p)_{p \in M}$ be a $\Cn{n}$ partition of unity subordinate to $(U_p)_{p \in M}$. 
+We define 
+\begin{equation*}
+V \colon M \to \tanbun{M}, q \mapsto \sum_{p \in M} f_p(q) \cdot V_p(q). 
+\end{equation*}
+\end{defi}
+
+In Lean, we realise this as follows: 
+
+\begin{lstlisting}
+variable (M I) in
+noncomputable def SmoothInwardPointingVec (p : M) : TangentSpace I p :=
+  letI f :=
+    (SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M).choose
+  ∑ᶠ (i : M), (f i) p • InwardPointingVecWithinAt I i p
+\end{lstlisting}
+
+This time, we want both \lstinline|M| and \lstinline|I| to be explicit parameters because we will mostly be using \lstinline|SmoothInwardPointingVec| as a function, so neither variable will be clear from the context. 
+\lstinline|SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source| is a \mathlib lemma that asserts that there is a smooth partition of unity subordinate to the chosen charts. 
+This definition chooses one such partition of unity and calls it \lstinline|f|. 
+\lstinline|∑ᶠ| denotes a finite sum that uses a junk value should the support of the relevant function not be finite. 
+That is not the case here by the definition of a partition of unity. 
+
+Lastly, we need to show that vector field is indeed inward pointing and $\Cn{n}$. 
+
+\begin{lem}
+Let $q \in M$. 
+Then $V(q)$ is inward pointing. 
+\end{lem}
+
+\begin{proof}
+Since the set of inward pointing vectors is convex, it suffices to show that for all $p \in M$ if $f_p(q) \ne 0$ then $V_p(q)$ is inward pointing. 
+So let $p \in M$ with $f_p(q) \ne 0$. 
+Since $(f_r)_r$ is subordinate to $(U_r)_r$, we know that $q \in U_p$ and thus $V_p(q)$ is inward pointing by Lemma \ref{lem:partVecInwardPointing}. 
+\end{proof}
+
+\begin{lem}
+$V$ is a $\Cn{n}$ vector field. 
+\end{lem}
+
+\begin{proof}
+It suffices to show that for all $p \in M$, the map 
+\begin{equation*}
+V \colon M \to \tanbun{M}, q \mapsto f_p(q) \cdot V_p(q)
+\end{equation*}
+is $\Cn{n}$. 
+Let $p \in M$. 
+The above function is $\Cn{n}$ because both $f_p$ and $V_p$ are $\Cn{n}$ by Lemma \ref{lem:partVecSmooth}. 
+\end{proof}
+
+\begin{rem}
+You might notice that throughout this section, we talk about a vector field being inward pointing on the whole manifold as opposed to saying that it inward pointing at every point in the boundary like you might see in \cite{Lee2006}. 
+These phrasings are of course equivalent because a vector in the interior of the manifold is always inward pointing by Lemma \ref{lem:inwardPointingOfInterior}. 
+However, in Lean we want to avoid unnecessary side conditions to minimise all the claims that need to be proven, which is why the first option is more convenient.
+\end{rem}
+
+\section{Existence of Flows}
+
+In this section, we want to prove the existence of a smooth maximal flow on a manifold with corners with an inward pointing vector field. 
+Not all of the presented mathematics in this section has been formalised for time reasons and we will be careful to indicate when material has not been formalised. 
+Additionally, this means that the Lean definition presented in this section have not been as thoroughly tested for usability as those in other sections. 
+So one should not take the presented formal definitions as recommendations in any way. 
+
+\todo[inline]{Move this to prerequisites?}
+\mathlib does not currently have any API for flows, so let us start with that.
+
+We simply follow \cite{Lee2006} Chapter 9, while generalising to manifolds with boundary. 
+

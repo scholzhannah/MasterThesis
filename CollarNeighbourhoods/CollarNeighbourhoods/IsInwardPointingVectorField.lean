@@ -95,17 +95,15 @@ lemma contMDiff_inwardPointVec : CMDiff ∞ (T% (InwardPointingVec (I := I))) :=
     simp_rw [comp_def, extChartAt_tangent_inwardPointingVec]
     exact (I.contMDiff.prodMk_space (contMDiff_const.sub I.contMDiff)).contMDiffOn
 
-variable (M I) in
+variable (I) in
 def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
     VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec I) (chartAt H p).source
 
 include n in
 lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (chartAt H p).source) :
-    IsInwardPointing (InwardPointingVecWithinAt M I p q) := by
-  unfold InwardPointingVecWithinAt VectorField.mpullbackWithin
-  rw [mfderiv_chart_inverse_eq (n := n) p q hq]
-  rw [isInwardPointing_iff_chartAt' hq (n := n)]
-  rw [← coe_chartAtMFderiv (n := n) p hq]
+    IsInwardPointing (InwardPointingVecWithinAt I p q) := by
+  rw [InwardPointingVecWithinAt, VectorField.mpullbackWithin, mfderiv_chart_inverse_eq n p q hq,
+    isInwardPointing_iff_chartAt' hq (n := n), ← coe_chartAtMFderiv (n := n) p hq]
   suffices IsInwardPointing (InwardPointingVec I ((chartAt H p) q)) by
     convert this
     exact (chartAtMFderiv n p hq).apply_symm_apply (c := InwardPointingVec I ((chartAt H p) q))
@@ -113,7 +111,7 @@ lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (ch
 
 lemma contMDiffOn_inwardPointingWithinVecAt [CompleteSpace E] [IsManifold I (n + 1) M] (p : M) :
     letI := IsManifold_one_of_neZero M I (n := n)
-    CMDiff[(chartAt H p).source] n (T% (InwardPointingVecWithinAt M I p)) := by
+    CMDiff[(chartAt H p).source] n (T% (InwardPointingVecWithinAt I p)) := by
   let := IsManifold_one_of_neZero M I (n := n)
   have : (chartAt H p).source = (chartAt H p).source ∩ (chartAt H p) ⁻¹' (chartAt H p).target := by
     rw [left_eq_inter]
@@ -130,11 +128,11 @@ lemma contMDiffOn_inwardPointingWithinVecAt [CompleteSpace E] [IsManifold I (n +
   · norm_cast
 
 lemma contMDiffOn_inwardPointingWithinVecAt_infty [CompleteSpace E] [IsManifold I ∞ M] (p : M) :
-    CMDiff[(chartAt H p).source] ∞ (T% (InwardPointingVecWithinAt M I p)) := by
+    CMDiff[(chartAt H p).source] ∞ (T% (InwardPointingVecWithinAt I p)) := by
   have : IsManifold I (∞ + 1) M := by
     rw [ENat.coe_top_add_one]
     infer_instance
-  have : NeZero (⊤ :  ℕ∞) := by
+  have : NeZero (⊤ : ℕ∞) := by
     constructor
     exact ENat.top_ne_zero
   exact contMDiffOn_inwardPointingWithinVecAt _
@@ -147,7 +145,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [SigmaCompac
 variable (M I) in
 noncomputable def SmoothInwardPointingVec (p : M) : TangentSpace I p :=
   letI f := (SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M).choose
-  ∑ᶠ (i : M), (f i) p • (InwardPointingVecWithinAt M I) i p
+  ∑ᶠ (i : M), (f i) p • InwardPointingVecWithinAt I i p
 
 -- I should probably write a general lemma that one can combine vector field in this way
 

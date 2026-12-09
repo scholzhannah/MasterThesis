@@ -21,10 +21,11 @@ public section
 variable {M H : Type*} [TopologicalSpace H]
   [TopologicalSpace M] [ChartedSpace H M]
 
--- this is how we say that `M` is a smooth manifold
 variable {E : Type*} [NormedAddCommGroup E]
   [NormedSpace ℝ E] (t₀ : ℝ)
   {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M]
+
+-- **Comment:** All of this is mixing induced flows and flows in general
 
 def IsLocalFlowDomain (D : Set (M × ℝ)) :=
   ∀ p, {t | (p, t) ∈ D}.Nonempty → (IsConnected {t | (p, t) ∈ D} ∧ (p, t₀) ∈ D)
@@ -32,7 +33,7 @@ def IsLocalFlowDomain (D : Set (M × ℝ)) :=
 def IsFlowDomain (D : Set (M × ℝ)) :=
   ∀ p, IsConnected {t | (p, t) ∈ D} ∧ (p, t₀) ∈ D
 
-structure IsFlowOn (γ : M → ℝ → M) (D : Set (M × ℝ)) (v : (x : M) → TangentSpace I x) where
+structure IsInducedFlowOn (γ : M → ℝ → M) (D : Set (M × ℝ)) (v : (x : M) → TangentSpace I x) where
   isMIntegralCurveOn p : IsMIntegralCurveOn (fun x ↦ γ p x) v {t | (p, t) ∈ D}
   toFun_zero : ∀ p, {t | (p, t) ∈ D}.Nonempty → γ p t₀ = p
 
@@ -65,11 +66,11 @@ lemma isLocalFlowDomain_sprod_ioo {u : Set M} {ε : ℝ} (hε : ε > 0) :
   exact lt_trans (sub_lt_self t₀ hε) ((lt_add_iff_pos_right t₀).mpr hε)
 
 variable (E H I v) in
-structure LocalFlow (t₀ : ℝ) where
+structure LocalInducedFlow (t₀ : ℝ) where
   domain : Set (M × ℝ)
   isLocalFlowDomain : IsLocalFlowDomain t₀ domain
   map : M → ℝ → M
-  flowOn : IsFlowOn t₀ map domain v
+  flowOn : IsInducedFlowOn t₀ map domain v
 
 set_option backward.isDefEq.respectTransparency false in
 lemma hasDerivAt_extChartAt_comp_extChartAt_comp_of_hasDerivAt_tangentCoordChange
@@ -113,7 +114,8 @@ lemma hasMFDerivAt_extChartAt_comp_of_hasDerivAt {ε : ℝ} {v : (x : M) → Tan
 theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx2 : IsInwardPointing (v x₀)) :
-    ∃ u ∈ 𝓝 x₀, ∃ ε > (0 : ℝ), ∃ γ : M → ℝ → M, IsFlowOn t₀ γ (u ×ˢ (Ico t₀ (t₀ + ε))) v := by
+    ∃ u ∈ 𝓝 x₀,
+      ∃ ε > (0 : ℝ), ∃ γ : M → ℝ → M, IsInducedFlowOn t₀ γ (u ×ˢ (Ico t₀ (t₀ + ε))) v := by
   have hv := (contMDiffAt_iff.mp hv1).2
   let f := ((extChartAt I.tangent (⟨x₀, v x₀⟩ : Bundle.TotalSpace E (TangentSpace I))) ∘
     (fun x ↦ ⟨x, v x⟩) ∘ ↑(extChartAt I x₀).symm)
@@ -200,7 +202,7 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' [CompleteSpace E]
 @[expose]
 noncomputable def LocalRightFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
-    (hv2 : IsInwardPointing (v x₀)) : LocalFlow E H I v t₀ :=
+    (hv2 : IsInwardPointing (v x₀)) : LocalInducedFlow E H I v t₀ :=
   letI u := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose
   letI ε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose
   haveI hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose_spec.1
@@ -216,7 +218,7 @@ noncomputable def LocalRightFlowAt [CompleteSpace E]
 @[expose]
 noncomputable def LocalTwoSidedFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
-    (hx : I.IsInteriorPoint x₀) : LocalFlow E H I v t₀ :=
+    (hx : I.IsInteriorPoint x₀) : LocalInducedFlow E H I v t₀ :=
   letI u := (PR26394.exists_mem_nhds_isMIntegralCurveOn_Ioo_of_contMDiffAt t₀ hv1 hx).choose
   letI ε :=
     (PR26394.exists_mem_nhds_isMIntegralCurveOn_Ioo_of_contMDiffAt t₀ hv1 hx).choose_spec.2.choose
@@ -246,12 +248,12 @@ lemma mem_localFlowAt_domain [CompleteSpace E]
 
 variable (v) in
 def MaximalFlowDomain (t₀ : ℝ) :=
-  ⋃₀ {D : Set (M × ℝ) | ∃ (γ : LocalFlow E H I v t₀), γ.domain = D}
+  ⋃₀ {D : Set (M × ℝ) | ∃ (γ : LocalInducedFlow E H I v t₀), γ.domain = D}
 
 @[instance_reducible]
 noncomputable def inhabited_LocalFlow [CompleteSpace E] [Inhabited M]
   (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-  (hv2 : ∀ x, IsInwardPointing (v x)) : Inhabited (LocalFlow E H I v t₀) :=
+  (hv2 : ∀ x, IsInwardPointing (v x)) : Inhabited (LocalInducedFlow E H I v t₀) :=
   ⟨LocalRightFlowAt t₀ (hv1 default) (hv2 default)⟩
 
 lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
@@ -264,8 +266,8 @@ lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
     simp_rw [sUnion_eq_biUnion, mem_iUnion, ofPred_exists]
     simp only [ofPred_eq_eq_singleton', iUnion_singleton_eq_range, mem_range, iUnion_exists,
       iUnion_iUnion_eq']
-    suffices IsConnected (⋃ (y : LocalFlow E H I v t₀) (hy : {x | (p, x) ∈ y.domain}.Nonempty),
-        {x | (p, x) ∈ y.domain}) by
+    suffices IsConnected (⋃ (y : LocalInducedFlow E H I v t₀)
+        (hy : {x | (p, x) ∈ y.domain}.Nonempty), {x | (p, x) ∈ y.domain}) by
       simpa
     apply IsConnected.biUnion_of_reflTransGen
     · refine ⟨LocalRightFlowAt t₀ (hv1 p) (hv2 p), ?_⟩
@@ -284,10 +286,10 @@ lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
 open Classical in
 variable (v) in
 noncomputable def MaximalFlowMap [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
-  fun x t ↦ if h : ∃ (γ : LocalFlow E H I v t₀), (x, t) ∈ γ.domain then
+  fun x t ↦ if h : ∃ (γ : LocalInducedFlow E H I v t₀), (x, t) ∈ γ.domain then
       h.choose.map x t else default
 
-example (γ₁ γ₂ : LocalFlow E H I v t₀) : EqOn (uncurry γ₁.map) (uncurry γ₂.map)
+example (γ₁ γ₂ : LocalInducedFlow E H I v t₀) : EqOn (uncurry γ₁.map) (uncurry γ₂.map)
     (γ₁.domain ∩ γ₂.domain) := by
   intro ⟨x, t⟩ ⟨h1, h2⟩
 
@@ -324,7 +326,7 @@ lemma isFlowOn_maximalFlowMap_maximalFlowDomain [CompleteSpace E] [Inhabited M]
     (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
     (hv2 : ∀ x, IsInwardPointing (v x))
     (t₀ : ℝ) :
-    IsFlowOn t₀ (MaximalFlowMap v t₀) (MaximalFlowDomain v t₀) v where
+    IsInducedFlowOn t₀ (MaximalFlowMap v t₀) (MaximalFlowDomain v t₀) v where
   isMIntegralCurveOn := by
     intro p t ⟨_, ⟨⟨γ, rfl⟩, hpγ⟩⟩
     have := γ.flowOn.isMIntegralCurveOn p t hpγ
@@ -335,9 +337,9 @@ lemma isFlowOn_maximalFlowMap_maximalFlowDomain [CompleteSpace E] [Inhabited M]
     rintro p _
     rw [MaximalFlowMap, dite_eq_left ⟨LocalRightFlowAt t₀ (hv1 p) (hv2 p),
       mem_localFlowAt_domain t₀ (hv1 p) (hv2 p)⟩]
-    apply (LocalFlow.flowOn _).toFun_zero
+    apply (LocalInducedFlow.flowOn _).toFun_zero
     use t₀
-    exact Exists.choose_spec (_ : ∃ (γ : LocalFlow E H I v t₀), (p, t₀) ∈ γ.domain)
+    exact Exists.choose_spec (_ : ∃ (γ : LocalInducedFlow E H I v t₀), (p, t₀) ∈ γ.domain)
 
 /-
 -- wrong
