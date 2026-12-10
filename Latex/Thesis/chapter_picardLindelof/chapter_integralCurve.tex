@@ -34,13 +34,13 @@ Thus we also needed a version of the Picard-Lindelöf theorem for our use case.
 
 The proof consists of two parts: first, we prove the Picard-Lindelöf theorem for closed sets for an abstract setting. 
 Second, we verify that this setting is present in our use case. 
-The following proof is based on the implementation of Picard-Lindelöf for open sets in \mathlib by Winston Yin. 
+The following proof is based on the implementation of Picard-Lindelöf for open sets in \mathlib by \citeauthor{Winston2026}. 
 
 \section{Proof from abstract setting}
 
 We first collect the conditions in this setting. 
 
-\begin{defi}[Picard-Lindelöf conditions] \label{defi:PicardLindelofConditions}
+\begin{defi}[Picard-Lindelöf conditions, based on \cite{Winston2026}] \label{defi:PicardLindelofConditions}
 Let $E$ be a normed commutative group under addition and a normed space over $\bR$. 
 Let $s \subseteq E$ a set, $\minsub{t}, \maxsub{t} \in \bR$, $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$ a function, $x_0 \in E$ and $a, r, L, K \in \bR_{\ge 0}$. 
 Additionally, let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
@@ -90,13 +90,14 @@ When we say that $f$ is Picard-Lindelöf we are referring to these variables.
 
 The theorem that we want to prove is the following: 
 
-\begin{thm} \label{thm:PicardLindelofAbstract}
-Let $f$ be Picard-Lindelöf. 
+\begin{thm}[Based on \cite{Winston2026}] \label{thm:PicardLindelofAbstract}
+Assume that $f$ be Picard-Lindelöf. 
 There there is $g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E$ such that for every $x \in s \cap \closedBall{r}{x_0}$ and $t \in [\minsub{t}, \maxsub{t}]$,
 \begin{enumerate}
     \item $g (x, \minsub{t}) = x$, 
-    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f (t, g (x, t))$ and 
-    \item $g(x, t) \in s$. 
+    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f (t, g (x, t))$, 
+    \item $g(x, t) \in s$ and
+    \item $g$ is continuous. 
 \end{enumerate} 
 \end{thm}
 
@@ -118,7 +119,7 @@ Like in the proof of the usual Picard-Lindelöf theorem, we prove this by defini
 
 So let us first define the function space: 
 
-\begin{defi}
+\begin{defi}[Adapted from \cite{Winston2026}]
 We define $\fM$ to be the space of functions $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that
 \begin{enumerate}
     \item $g$ is Lipschitz continuous with constant $L$,
@@ -152,7 +153,7 @@ Thus, as the intersection of these three sets, $\fM$ is also closed.
 
 Let us now define the relevant contraction: 
 
-\begin{defi}\label{defi:contraction}
+\begin{defi}[\cite{Winston2026}]\label{defi:contraction}
 
 Let $x$ be in $s \cap \closedBall{r}{x_0}$.
 Then we define the function $C_x \colon \fM \to ([\minsub{t}, \maxsub{t}] \to E)$ as 
@@ -169,7 +170,7 @@ So let us prove this.
 
 We first need some preliminary lemmas: 
 
-\begin{lem}\label{lem:funInBall}
+\begin{lem}[\cite{Winston2026}]\label{lem:funInBall}
 Let $x \in E$ and $g \colon [\minsub{t}, \maxsub{t}] \to E$ such that $g$ is Lipschitz continuous with constant $L$ and $f (\minsub{t}) \in \closedBall{r}{x}$. 
 Assume additionally that $L (\maxsub{t} - \minsub{t}) \le a - r$. Then for all $t \in [\minsub{t}, \maxsub{t}]$, we get $g (t) \in \closedBall{a}{x}$. 
 In particular, this lemma holds for all $g \in \fM$ with $x = x_0$.
@@ -187,7 +188,7 @@ Take any $t \in [\minsub{t}, \maxsub{t}]$. Then
 where in (1) we used both of the conditions imposed on $g$. 
 \end{proof}
 
-\begin{lem}\label{lem:contFunInInt}
+\begin{lem}[\cite{Winston2026}]\label{lem:contFunInInt}
 Let $f$ be Picard-Lindelöf and let $g \in \fM$. 
 Then the function 
 \begin{equation*}
@@ -200,7 +201,7 @@ Using the above lemma and the fact that $g$ is continuous on $s$, it suffices to
 This then follows from conditions \ref{PicLindLipschitz} and \ref{PicLindCont} of $f$ being Picard-Lindelöf. 
 \end{proof}
 
-\begin{lem}\label{lem:lipschitzFun}
+\begin{lem}[\cite{Winston2026}]\label{lem:lipschitzFun}
 Let $x \in E$, $f$ be Picard-Lindelöf and $g \in \fM$. 
 Then $C_x(g)$ is Lipschitz continuous with constant $L$. 
 \end{lem}
@@ -282,7 +283,7 @@ This will allow us to obtain a fixed point of $C_x^n$ which is then also a fixed
 
 We first show the following lemma: 
 
-\begin{lem}\label{lem:contraction}
+\begin{lem}[\cite{Winston2026}]\label{lem:contraction}
 Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$ and $n \in \bN$.
 Then for all $g_1, g_2 \in \fM$, 
 \begin{equation*}
@@ -314,7 +315,7 @@ In step (1) we used that $f$ is Lipschitz continuous with constant $K$ in the se
 In step (2) we applied the induction hypothesis. 
 \end{proof}
 
-\begin{cor}
+\begin{cor}[\cite{Winston2026}]
 Let $f$ be Picard-Lindelöf and $x \in s \cap \closedBall{r}{x_0}$.
 Then there exists a function in $\fM$ that is a fixed point of $C_x$.
 \end{cor}
@@ -330,31 +331,137 @@ converges to $0$ as $n$ goes to infinity, there is an $n \in \bN$ such that
     \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!} < 1.
 \end{equation*}
 Take such an $n$. 
-Then $C^n$ is a contraction by Lemma \ref{lem:contraction}. 
-Since $\fM$ is a complete space by Lemma \ref{lem:completeSpace}, there is a fixed point $g \in \fM$ of $C^n$. This point is then also a fixed point of $C$: 
+Then $C_x^n$ is a contraction by Lemma \ref{lem:contraction}. 
+Since $\fM$ is a complete space by Lemma \ref{lem:completeSpace}, there is a fixed point $g \in \fM$ of $C_x^n$. This point is then also a fixed point of $C$: 
 
 \begin{equation*}
     \begin{split}
-        \norm{C(g) - g}_\infty &\stackrel{(1)}{=} \norm{C (C^n(g)) - C^n(g)}_\infty \\
-        &= \norm{C^n(C(g)) - C^n(g)}_\infty \\
-        &\stackrel{(2)}{\le} \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!}\norm{C(g) - g}_\infty
+        \norm{C_x(g) - g}_\infty &\stackrel{(1)}{=} \norm{C_x (C_x^n(g)) - C_x^n(g)}_\infty \\
+        &= \norm{C_x^n(C(g)) - C_x^n(g)}_\infty \\
+        &\stackrel{(2)}{\le} \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!}\norm{C_x(g) - g}_\infty
     \end{split}
 \end{equation*}
-In (1) we used that $g$ is a fixed point of $C^n$ and in (2) we used Lemma \ref{lem:contraction}. 
+In (1) we used that $g$ is a fixed point of $C_x^n$ and in (2) we used Lemma \ref{lem:contraction}. 
 Since we picked the constant 
 \begin{equation*}
     \frac{(K(\maxsub{t} - \minsub{t}))^n}{n!}
 \end{equation*}
-to be smaller than one, this inequality can only be true of $\norm{C(g) - g}_\infty = 0$. 
-Thus $g$ is also a fixed point of $C$.
+to be smaller than one, this inequality can only be true of $\norm{C_x(g) - g}_\infty = 0$. 
+Thus $g$ is also a fixed point of $C_x$.
 \end{proof}
 
-Now we can proof the Picard-Lindelöf theorem from above: 
+Now we prove some lemmas to show that the solution is Lipschitz continuous: 
+
+\begin{lem}[\cite{Winston2026}]\label{lem:distCCeq}
+Let $f$ be Picard-Lindelöf and let $x, y \in s \cap \closedBall{r}{x_0}$.
+Additionally, let $g \in \fM$.
+Then $\norm{C_x(g) - C_y(g)}_\infty = \norm{x - y}$. 
+\end{lem}
+\begin{proof}
+We get 
+\begin{equation*}
+\begin{split}
+\norm{C_x(g) - C_y(g)}_\infty &= \sup_{t \in [\minsub{t}, \maxsub{t}]}\norm{C_x(g)(t) - C_y(g)(t)} \\
+&= \sup_{t \in [\minsub{t}, \maxsub{t}]} \norm{x + \int_{\minsub{t}}^t f(z, g(z)) \diff z - \left(y + \int_{\minsub{t}}^t f(y, g(y)) \diff z \right)} \\
+&= \sup_{t \in [\minsub{t}, \maxsub{t}]} \norm{x - y} \\
+&= \norm{x - y}.
+\end{split}
+\end{equation*}
+\end{proof}
+
+\begin{lem}[\cite{Winston2026}]\label{lem:distCPowle}
+Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$, $g \in \fM$ and $n \in \bN$. 
+Then 
+\begin{equation*}
+\norm{g - C_x^n(g)} \le \left(\sum_{i = 0}^{n - 1} \frac{(K (\maxsub{t} -\minsub{t}))^i}{i!}\right) \norm{g - C_x(g)}. 
+\end{equation*}
+\end{lem}
+
+\begin{proof}
+We get
+\begin{equation*}
+\begin{split}
+\norm{g - C_x^n(g)} &\le \sum_{i = 0}^{n - 1} \norm{C_x^i(g) - C_x^{i + 1}(g)} \\
+&= \sum_{i = 0}^{n - 1} \norm{C_x^i(g) - C_x^{i}(C_x(g))} \\
+&\stackrel{(1)}{\le} \sum_{i = 0}^{n - 1} \frac{(K(\maxsub{t} - \minsub{t}))^i}{i!} \norm{g - C_x(g)} \\
+&= \left(\sum_{i = 0}^{n - 1} \frac{(K (\maxsub{t} -\minsub{t}))^i}{i!}\right) \norm{g - C_x(g)},
+\end{split}
+\end{equation*}
+where in (1) we used Lemma \ref{lem:contraction}. 
+\end{proof}
+
+\begin{lem}[\cite{Winston2026}]\label{lem:distDoubleApplyLeSums}
+Let $f$ be Picard-Lindelöf, $x \in s \cap \closedBall{r}{x_0}$, $g \in \fM$ and $m , n \in \bN$. 
+Assume that $C_x^m$ is Lipschitz continuous with constant $D$. 
+Then 
+\begin{equation*}
+\norm{g - \left(C_x^m\right)^n(g)} \le \left(\sum_{i = 0}^{m - 1} \frac{(K(\maxsub{t} - \minsub{t}))^i}{i!}\right) \left( \sum_{i = 0}^{n - 1} D^i\right) \norm{g - C_x(g)}.
+\end{equation*}
+\end{lem}
+
+\begin{proof}
+We get 
+\begin{equation*}
+\begin{split}
+\norm{g - \left(C_x^m\right)^n(g)} &\le \sum_{i = 0}^{n - 1} \norm{\left(C_x^m\right)^i(g) - \left(C_x^m\right)^{i + 1}(g)} \\
+&= \sum_{i = 0}^{n - 1} \norm{\left(C_x^m\right)^i(g) - \left(C_x^m\right)^i(C_x^m(g))} \\
+&\stackrel{(1)}{\le} \sum_{i = 0}^{n - 1} \norm{g - C_x^m(g)} D^i \\
+&\stackrel{(2)}{\le} \sum_{i = 0}^{n - 1} \left(\sum_{j = 0}^{m - 1} \frac{(K(\maxsub{t} - \minsub{t}))^j}{j!} \right) \norm{g - C_x(g)} D^i \\
+&= \left(\sum_{i = 0}^{m - 1} \frac{(K(\maxsub{t} - \minsub{t}))^i}{i!}\right) \left( \sum_{i = 0}^{n - 1} D^i\right) \norm{g - C_x(g)}.
+\end{split}
+\end{equation*}
+where in (1) we used that $C_x^m$ is Lipschitz continuous with constant $K$ and in (2) we used Lemma \ref{lem:distCPowle}.
+\end{proof}
+
+\begin{lem}[\cite{Winston2026}]
+Let $f$ be Picard-Lindelöf. 
+Then there is $D \ge 0$ such that for all $x, y \in s \cap \closedBall{r}{x_0}$ and all fix points $g_x$ and $g_y$ of $C_x$ and $C_y$ respectively, we get 
+\begin{equation*}
+\norm{g_x - g_y}_\infty \le D \norm{x - y}. 
+\end{equation*}
+\end{lem}
+
+\begin{proof}
+Take an $m \in \bN$ such that
+\begin{equation*}
+\frac{(K(\maxsub{t} - \minsub{t}))^m}{m!} < 1. 
+\end{equation*}
+We set 
+\begin{equation*}
+B \coloneq \frac{(K(\maxsub{t} - \minsub{t}))^m}{m!}.
+\end{equation*}
+Then $(C_x)^m$ is a contraction with constant $B$ by Lemma \ref{lem:contraction}. 
+Now we set 
+\begin{equation*}
+D \coloneq \left( \sum_{i = 0}^{m - 1} \frac{(K (\maxsub{t} - \minsub{t}))^i}{i!}\right) \inv{(1 - B)}. 
+\end{equation*}
+Now take $x, y \in s \cap \closedBall{r}{x_0}$ and let $g_x$ and $g_y$ be fixed point of $C_x$ and $C_y$ respectively. 
+By Lemma \ref{lem:distDoubleApplyLeSums}, we know 
+\begin{equation*}
+\norm{g_y - \left(C_x^m\right)^n(g_y)} \le \left(\sum_{i = 0}^{m - 1} \frac{(K(\maxsub{t} - \minsub{t}))^i}{i!}\right) \left( \sum_{i = 0}^{n - 1} B^i\right) \norm{g_y - C_x(g_y)}
+\end{equation*}
+because $C^m$ is Lipschitz continuous with constant $D$.
+Since 
+\begin{equation*}
+\norm{g_y - C_x(g_y)} = \norm{C_y(g_y) - C_x(g_y)} = \norm{x - y}
+\end{equation*}
+by Lemma \ref{lem:distCCeq} and 
+\begin{equation*}
+\left(C_x^m\right)^n(g_y) = g_y,
+\end{equation*}
+we get
+\begin{equation*}
+\norm{g_y - \left(C_x^m\right)^n(g_y)} \le \left(\sum_{i = 0}^{m - 1} \frac{(K(\maxsub{t} - \minsub{t}))^i}{i!}\right) \left( \sum_{i = 0}^{n - 1} B^i\right) \norm{x - y}.
+\end{equation*}
+Taking the limit $n \to \infty$ on the right gives the desired inequality. 
+\end{proof}
+
+Now we can show a slightly more general version of Theorem \ref{thm:PicardLindelofAbstract}:
 
 \begin{proof}[Proof of Theorem \ref{thm:PicardLindelofAbstract}]
 Let $x \in s \cap \closedBall{r}{x_0}$. 
 By the above corollary, there is a fixed point of $C_x$ in $\fM$. 
-Let $g_x$ be that fixed point. 
+Let $g$ be that fixed point. 
 We want to show that
 \begin{equation*}
 g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E, (x, t) \mapsto g_x(t)
@@ -367,12 +474,18 @@ Additionally, we get
 \begin{equation*}
     g(x, \minsub{t}) = g_x(\minsub{t}) = C_x(g_x)(\minsub{t}) = x + \int_{\minsub{t}}^{\minsub{t}} f(y, g_x(y)) \diff y = x.
 \end{equation*}
-Lastly,  $\partial_2g(x, t) = g_x'(t) = C_x(g_x)'(t) = f(t, g_x(t))$ by the fundamental theorem of calculus. 
+Additionally, $\partial_2 g(x, t) = g_x'(t) = C_x(g_x)'(t) = f(t, g_x(t))$ by the fundamental theorem of calculus. 
+Lastly, let us show that $g$ is continuous. 
+Since $g$ is differentiable in the second variable, its second component is in particular continuous. 
+So it suffices to show that the first component is Lipschitz continuous. 
+
+\todo[inline]{Continue here!}
+
 \end{proof}
 
 \section{Verifying the abstract setting}
 
-\begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets]\label{cor:existenceLocalFlows}
+\begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets, based on \cite{Winston2026}]\label{cor:existenceLocalFlows}
 Let $f \colon s \to E$ be a time-independent vector field that is continuously differentiable at $x_0$ and let $t_0 \in \bR$. 
 Assume that $s$ is convex and closed with non-empty interior and that $f(x_0)$ is inward pointing with respect to $s$ at $x_0$. 
 Then there are $r, \varepsilon > 0$ and 
@@ -412,7 +525,7 @@ Fix a vector field $f \colon s \to E$ that is continuously differentiable at $x_
 
 First let us describe a time-independent version of the function $f$ being Picard-Lindelöf. 
 
-\begin{lem}[Time-independent version of \ref{defi:PicardLindelofConditions}] \label{lem:timeIndependentPicardLindelofConditions}
+\begin{lem}[Time-independent version of \ref{defi:PicardLindelofConditions}, \cite{Winston2026}] \label{lem:timeIndependentPicardLindelofConditions}
 Let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
 Let $\minsub{t}, \maxsub{t} \in \bR$ and $a, r, L, K \in \bR_\ge$. 
 Assume that these constants fulfil the following conditions: 
@@ -715,7 +828,7 @@ This finishes the proof.
 
 Now we can prove that $f$ is Picard-Lindelöf for boundary points: 
 
-\begin{lem}\label{lem:PicardLindelofOfBoundary}
+\begin{lem}[based on \cite{Winston2026}]\label{lem:PicardLindelofOfBoundary}
 Assume that $x_0 \in \boundary s$. 
 Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
 $f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
@@ -794,7 +907,7 @@ The \lstinline|letI|'s allow us to use the shorter notation \lstinline|r'| and \
 
 Next, we prove the same for $x_0 \in \interior{s}$.
 
-\begin{lem}\label{lem:PicarcLindelofOfInterior}
+\begin{lem}[adapted from \cite{Winston2026}]\label{lem:PicarcLindelofOfInterior}
 Assume that $x_0 \in \interior{s}$. 
 Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
 $f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto \closedBall{r}{x}$. 
@@ -844,8 +957,6 @@ We get:
 
 This finishes the proof. 
 \end{proof}
-
-Now we prove the desired result from the beginning of the section. 
 
 \begin{proof}[Proof of Corollary \ref{cor:existenceLocalFlows} (Picard-Lindelöf for the existence of local flows)]
 
