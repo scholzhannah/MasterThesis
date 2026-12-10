@@ -245,8 +245,89 @@ Not all of the presented mathematics in this section has been formalised for tim
 Additionally, this means that the Lean definition presented in this section have not been as thoroughly tested for usability as those in other sections. 
 So one should not take the presented formal definitions as recommendations in any way. 
 
-\todo[inline]{Move this to prerequisites?}
-\mathlib does not currently have any API for flows, so let us start with that.
+Again, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
+Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
+Let $M$ be an $n$-manifold with corners over the model with corners $I$. 
+We assume that $n > 0$. 
+Additionally, let $t_0 \in \bR$. 
 
-We simply follow \cite{Lee2006} Chapter 9, while generalising to manifolds with boundary. 
+In Lean, we again state this like this: 
 
+\begin{lstlisting}
+variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] 
+  [ChartedSpace H M] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M] (t₀ : ℝ)
+\end{lstlisting}
+
+First we define what it means to be the induced flow of a manifold: 
+
+\begin{defi}
+Let $\gamma \colon M \times \bR \to M$ be a function, $D \subseteq M \times \bR$ and $v \colon M \to \tanbun{M}$ a vector field. 
+We say that \emph{$\gamma$ is the induced flow of $v$ on $D$ at $t_0$} if for all $p \in M$
+\begin{enumerate}
+  \item the map $\gamma_p \colon \bR \to M, t \mapsto \gamma (p, t)$ is an integral curve on the set $\{t \in \bR \mid (p, t) \in D\}$ and 
+  \item if $\{t \in \bR \mid (p, t) \in D\}$ is non-empty then $\gamma(p, t_0) = p$. 
+\end{enumerate}
+\end{defi}
+
+Now let us prove that local right-sided flows exist: 
+
+\begin{lem}
+Assume that $E$ is a complete space, $v$ is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
+Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon M \times \bR \to M$ such that $\gamma$ is a local flow on $u \times [t_0, t_0 + \varepsilon)$ at $t_0$. 
+\end{lem}
+
+\begin{proof}
+We want to reduce this problem to a problem on normed spaces and then apply Corollary \ref{cor:existenceLocalFlows}. 
+First, we pick a chart $(U_p, \varphi_p)$ around every $p \in M$.  
+Then we define
+\begin{equation*}
+\psi \colon V \to H \times E, v \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left((I \circ \varphi_{x_0}) \circ \inv{(I \circ \varphi_p)} \right)}{I(\varphi_p(p))}(\derivat{(I \circ \varphi_p)}{p}(v)))   
+\end{equation*}
+using the transition map where $V$ is the set on which this function is defined. 
+Then $(V, \psi)$ is a chart around $v(x_0) \in \tanbun{M}$. 
+Additionally, we set 
+\begin{equation*}
+f \colon I(\varphi(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{(I \circ \varphi)}(y)))
+\end{equation*}
+where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$. 
+Now we need to verify that the conditions of Corollary \ref{cor:existenceLocalFlows} are met: 
+\begin{claim}
+The vector $f(I(\varphi(x_0)))$ is inward pointing within $I(H)$ at $I(\varphi(x_0))$. 
+\begin{proof}
+Using Lemma \ref{lem:inwardPointingIffNormedSpace}, we know that $\derivat{(I \circ \varphi)}{x_0}(v(x_0))$ is inward pointing within $I(H)$ at $I(\varphi(x_0))$. 
+So we only need to show that $f(I(\varphi(x_0))) = \derivat{(I \circ \varphi)}{x_0}(v(x_0))$. 
+We get: 
+\begin{equation*}
+\begin{split}
+f(I(\varphi(x_0))) &= \psi_2(v(\inv{(I \circ \varphi)}(I(\varphi(x_0))))) \\
+&= \psi_2(v(x_0)) \\
+&= \derivat{\left((I \circ \varphi_{x_0}) \circ \inv{(I \circ \varphi_{x_0})} \right)}{I(\varphi_{x_0}(x_0))}(\derivat{(I \circ \varphi_{x_0})}{x_0}(v(x_0))) \\
+&= \derivat{(\id)}{I(\varphi_{x_0}(x_0))}(\derivat{(I \circ \varphi_{x_0})}{x_0}(v(x_0))) \\
+&= \id\left(\derivat{(I \circ \varphi_{x_0})}{x_0}(v(x_0))\right) \\
+&= \derivat{(I \circ \varphi_{x_0})}{x_0}(v(x_0))
+\end{split}
+\end{equation*}
+\end{proof}
+\end{claim}
+
+\begin{claim}
+$f$ is continuously differentiable at $x_0$. 
+\begin{proof}
+Because $v$ is continuously differentiability, we get that 
+\begin{equation*}
+\left((I \times \id) \circ \psi\right) \circ v \circ \inv{(I \circ \varphi_{x_0})}
+\end{equation*}
+is differentiable at $\varphi_{x_0}(x_0)$. 
+Thus the second component of the function which agrees with $f$ is also continuously differentiable. 
+\end{proof}
+\end{claim}
+
+Now, we can apply Lemma Corollary \ref{cor:existenceLocalFlows} for $I(H)$ and $f$ where we simply extend $f$ by $0$ outside its domain to a function $f \colon I(H) \to E$. 
+We know by the definition of a model with corners that $I(H)$ is convex, closed and has non-empty interior. 
+
+Thus we get $r > 0$, $\varepsilon > 0$ and $g \colon (I(H) \cap \closedBall{r}{\varphi_{x_0}(x_0)}) \times [t_0, t_0 + \varepsilon] \to E$ such that the curve runs in $I(H)$, has derivative $f$ in the second variable and fulfils $g(x, t_0) = x$ for all $x$. 
+
+
+
+\end{proof}
