@@ -325,10 +325,23 @@ Thus the second component of the function which agrees with $f$ is also continuo
 
 Now, we can apply Corollary \ref{cor:existenceLocalFlows} for $I(H)$ and $f$ where we simply extend $f$ by $0$ outside its domain to a function $f \colon I(H) \to E$. 
 We know by the definition of a model with corners that $I(H)$ is convex, closed and has non-empty interior. 
+Thus we get $r > 0$, $\varepsilon > 0$ and a continuous $g \colon (I(H) \cap \closedBall{r}{I(\varphi_{x_0}(x_0))}) \times [t_0, t_0 + \varepsilon] \to E$ such that the curve runs in $I(H)$, has derivative $f$ in the second variable and fulfils $g(x, t_0) = x$ for all $x$. 
 
-Thus we get $r > 0$, $\varepsilon > 0$ and $g \colon (I(H) \cap \closedBall{r}{\varphi_{x_0}(x_0)}) \times [t_0, t_0 + \varepsilon] \to E$ such that the curve runs in $I(H)$, has derivative $f$ in the second variable and fulfils $g(x, t_0) = x$ for all $x$. 
+We first need to prove the following claim: 
 
-Since $g$ is differentiable 
+\begin{claim}
+There is a neighbourhood $v$ of $(I(\varphi_{x_0}(x_0)), t_0)$ within $I(H) \times [t_0, t_0 + \varepsilon]$, such that for all $z \in v$, $g(z) \in I(\varphi_{x_0}(x_0))$. 
+\begin{proof}
+We want show that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is this neighbourhood. 
+Clearly, for all $z \in \inv{g}(I(\varphi_{x_0}(U_{x_0})))$, $g(z) \in I(\varphi_{x_0}(x_0))$. 
+So we really only need to show that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is a neighbourhood of $(I(\varphi_{x_0}(x_0)), t_0)$ within $H(I) \times [t_0, t_0 + \varepsilon]$. 
 
+Since $I(\varphi_{x_0}(U_{x_0}))$ is a neighbourhood of $I(\varphi_{x_0}(x_0)) = g(I(\varphi_{x_0}(x_0)), t_0)$ in $I(H)$ and $g$ is continuous, we know that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is a neighbourhood of $(I(\varphi_{x_0}(x_0)), t_0)$ in $I(H) \cap \left(\closedBall{r}{I(\varphi_{x_0}(x_0))} \times [t_0, t_0 + \varepsilon]\right)$. 
+It suffices to show that this set in a subset of $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$. 
+
+\todo[inline]{Continue here!}
+
+\end{proof}
+\end{claim}
 
 \end{proof}

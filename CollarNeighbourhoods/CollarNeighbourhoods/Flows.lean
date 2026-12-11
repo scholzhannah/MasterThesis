@@ -108,7 +108,7 @@ lemma hasMFDerivAt_extChartAt_comp_of_hasDerivAt {ε : ℝ} {v : (x : M) → Tan
   simp only [mfld_simps]
   exact hasDerivAt_extChartAt_comp_extChartAt_comp_of_hasDerivAt_tangentCoordChange _ hε hmem hf
 
-theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' [CompleteSpace E]
+theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx2 : IsInwardPointing (v x₀)) :
     ∃ u ∈ 𝓝 x₀,
@@ -130,50 +130,43 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' [CompleteSpace E]
     ContDiffWithinAt.exists_eventually_eq_hasDerivWithinAt_continuousWithinAt
     I.convex_range I.isClosed_range I.nonempty_interior (x₀ := extChartAt I x₀ x₀)
     (f := f) (extChartAt_target_subset_range _ <| mem_extChartAt_target x₀) hf hv t₀
-  simp only [Filter.eventually_and] at hα
-  obtain ⟨hα1, hα2, hα3, hα4⟩ := hα
+  --simp only [Filter.eventually_and] at hα
+  --obtain ⟨hα1, hα2, hα3, hα4⟩ := hα
   -- extract explicit product neighbourhoods for the continuity condition
-  rw [nhdsWithin_prod_eq, Filter.eventually_prod_iff_exists_mem] at hα4
-  obtain ⟨u0, hu0, s0, hs0, hα4'⟩ := hα4
-  have huox₀ : extChartAt I x₀ x₀ ∈ u0 := mem_of_mem_nhdsWithin (by exact mem_range_self _) hu0
-  have hs0t₀ : t₀ ∈ s0 := mem_of_mem_nhdsWithin self_mem_Ici hs0
-  have hcont' : ∀ A ∈ 𝓝[range I] (α (extChartAt I x₀ x₀, t₀)), α ⁻¹' A ∈
-      𝓝[(range I) ×ˢ (Ici t₀)] (extChartAt I x₀ x₀, t₀) := by
-    intro A hA
-    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter] at hA
-    obtain ⟨u, hu, huα⟩ := hA
-    suffices α ⁻¹' u ∈ 𝓝[(range I) ×ˢ (Ici t₀)] (extChartAt I x₀ x₀, t₀) by
-      rw [Filter.eventually_iff_exists_mem] at hα3
-      obtain ⟨v, hv, hvI⟩ := hα3
-      apply Filter.mem_of_superset (Filter.inter_mem this hv)
-      intro x ⟨hx1, hx2⟩
-      exact huα ⟨hx1, hvI x hx2⟩
-    exact hα4' _ huox₀ t₀ hs0t₀ hu
+  rw [nhdsWithin_prod_eq, Filter.eventually_prod_iff_exists_mem] at hα
+  obtain ⟨u, hu, s, hs, hα⟩ := hα
+  have huox₀ : extChartAt I x₀ x₀ ∈ u := mem_of_mem_nhdsWithin (by exact mem_range_self _) hu
+  have hs0t₀ : t₀ ∈ s := mem_of_mem_nhdsWithin self_mem_Ici hs
   have hnhds : α ⁻¹' ((extChartAt I x₀).target) ∈
       𝓝[(range I) ×ˢ (Ici t₀)] (extChartAt I x₀ x₀, t₀) := by
-    apply hcont'
-    rw [hα1.self_of_nhdsWithin (by simp)]
-    exact extChartAt_target_mem_nhdsWithin x₀
-  have hα5 :  ∀ᶠ (x : E × ℝ) in 𝓝[range I ×ˢ Ici t₀] ((extChartAt I x₀) x₀, t₀),
+    have : _ = extChartAt I x₀ x₀ := (hα (extChartAt I x₀ x₀) (mem_preimage.mp huox₀) t₀ hs0t₀).1
+    have huI := extChartAt_target_mem_nhdsWithin (H := H) (I := I) x₀
+    rw [← this, mem_nhdsWithin_iff_exists_mem_nhds_inter] at huI
+    obtain ⟨v, hv, hvα⟩ := huI
+    apply Filter.mem_of_superset
+      (Filter.inter_mem (mem_map.1 ((hα _ huox₀ t₀ hs0t₀).2.2.2 hv)) (nhdsWithin_prod hu hs))
+    intro x ⟨hx1, hx2⟩
+    exact hvα ⟨hx1, (hα x.1 hx2.1 x.2 hx2.2).2.2.1⟩
+  have hα' : ∀ᶠ (x : E × ℝ) in 𝓝[range I ×ˢ Ici t₀] ((extChartAt I x₀) x₀, t₀),
       α x ∈ (extChartAt I x₀).target := by
     rw [Filter.eventually_iff_exists_mem]
     use α ⁻¹' (extChartAt I x₀).target, hnhds
     exact fun x hx ↦ hx
-  rw [nhdsWithin_prod_eq] at hα1 hα2 hα5
-  obtain ⟨u, hu, s, hs, hf⟩ :=
-    Filter.eventually_prod_iff_exists_mem.mp (hα1.and (hα2.and hα5))
-  have ⟨ε, hε, hεs⟩ := Metric.mem_nhdsWithin_iff.mp (Filter.inter_mem hs0 hs)
+  rw [nhdsWithin_prod_eq] at hα'
+  obtain ⟨u', hu', s', hs', hf'⟩ :=
+    Filter.eventually_prod_iff_exists_mem.mp hα'
+  have ⟨ε, hε, hεs⟩ := Metric.mem_nhdsWithin_iff.mp (Filter.inter_mem hs hs')
   rw [Real.ball_eq_Ioo t₀ ε, ← Iio_inter_Ioi, inter_assoc,
     inter_eq_self_of_subset_right (s := Ioi (t₀ - ε))
     (by exact fun i hi ↦  lt_of_lt_of_le (sub_lt_self t₀ hε) hi), Iio_inter_Ici] at hεs
-  let U := (extChartAt I x₀) ⁻¹' (u0 ∩ u) ∩ (extChartAt I x₀).source
+  let U := (extChartAt I x₀) ⁻¹' (u ∩ u') ∩ (extChartAt I x₀).source
   let γ (xt : M × ℝ) := (extChartAt I x₀).symm (α (extChartAt I x₀ xt.1, xt.2))
   use U
   constructor
   · refine Filter.inter_mem ?_ (extChartAt_source_mem_nhds x₀)
     rw [← nhdsWithin_univ x₀]
     apply (continuousAt_extChartAt _).continuousWithinAt.preimage_mem_nhdsWithin'
-    refine (nhdsWithin_mono _ ?_) (Filter.inter_mem hu0 hu)
+    refine (nhdsWithin_mono _ ?_) (Filter.inter_mem hu hu')
     rw [image_univ, range_subset_iff]
     exact fun _ ↦ mem_range_self _
   · use ε, hε, curry γ
@@ -181,29 +174,27 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' [CompleteSpace E]
     · intro p t ⟨hp, ht⟩
       simp only [curry_apply, mem_prod, hp, mem_Ico, true_and, γ]
       apply hasMFDerivAt_extChartAt_comp_of_hasDerivAt
-      · intro t ht
-        exact extChartAt_target_subset_range x₀ (hf (extChartAt I x₀ p) hp.1.2 t (hεs ht).2).2.2
-      · exact (hf (extChartAt I x₀ p) hp.1.2 t (hεs ht).2).2.2
+      · intro t' ht'
+        exact extChartAt_target_subset_range x₀ (hf' _ hp.1.2 _ (hεs ht').2)
+      · exact hf' _ hp.1.2 _ (hεs ht).2
       · simp only [comp_apply]
-        have := (hf (extChartAt I x₀ p) hp.1.2 t (hεs ht).2).2.1
-        apply this.congr_set
+        apply (hα _ hp.1.1 t (hεs ht).1).2.1.congr_set
         rw [← nhdsWithin_eq_iff_eventuallyEqSet]
         exact (nhdsWithin_Ico_eq_nhdsGE' ht.2).symm
     · intro p ⟨_, hp, _⟩
-      simp_rw [curry_apply, γ,
-        (hf (extChartAt I x₀ p) hp.1.2 t₀ (mem_of_mem_nhdsWithin (self_mem_Ici) hs)).1,
+      simp_rw [curry_apply, γ, (hα _ hp.1.1 t₀ (mem_of_mem_nhdsWithin (self_mem_Ici) hs)).1,
         PartialEquiv.left_inv (extChartAt I x₀) hp.2]
 
 @[expose]
 noncomputable def LocalRightFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hv2 : IsInwardPointing (v x₀)) : LocalInducedFlow E H I v t₀ :=
-  letI u := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose
-  letI ε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose
-  haveI hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose_spec.1
+  letI u := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose
+  letI ε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose
+  haveI hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
   letI γ :=
-    (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose_spec.2.choose
-  haveI hγ := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1
+    (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.2.choose
+  haveI hγ := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1
     hv2).choose_spec.2.choose_spec.2.choose_spec
   { domain := u ×ˢ (Ico t₀ (t₀ + ε))
     isLocalFlowDomain := isLocalFlowDomain_sprod_ico t₀ hε
@@ -237,8 +228,8 @@ noncomputable def LocalTwoSidedFlowAt [CompleteSpace E]
 lemma mem_localRightFlowAt_domain [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hv2 : IsInwardPointing (v x₀)) : (x₀, t₀) ∈ (LocalRightFlowAt t₀ hv1 hv2).domain := by
-  have hu := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.1
-  have hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt' t₀ hv1 hv2).choose_spec.2.choose_spec.1
+  have hu := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.1
+  have hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
   simp [LocalRightFlowAt, hε, mem_of_mem_nhds hu]
 
 variable (v) in

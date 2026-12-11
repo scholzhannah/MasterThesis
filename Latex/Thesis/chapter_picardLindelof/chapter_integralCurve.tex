@@ -413,9 +413,9 @@ We get
 where in (1) we used that $C_x^m$ is Lipschitz continuous with constant $K$ and in (2) we used Lemma \ref{lem:distCPowle}.
 \end{proof}
 
-\begin{lem}[\cite{Winston2026}]
+\begin{lem}[\cite{Winston2026}]\label{lem:CLipschitz}
 Let $f$ be Picard-Lindelöf. 
-Then there is $D \ge 0$ such that for all $x, y \in s \cap \closedBall{r}{x_0}$ and all fix points $g_x$ and $g_y$ of $C_x$ and $C_y$ respectively, we get 
+Then there is $D \ge 0$ such that for all $x, y \in s \cap \closedBall{r}{x_0}$ and all fixed points $g_x$ and $g_y$ of $C_x$ and $C_y$ respectively, we get 
 \begin{equation*}
 \norm{g_x - g_y}_\infty \le D \norm{x - y}. 
 \end{equation*}
@@ -461,7 +461,7 @@ Now we can show a slightly more general version of Theorem \ref{thm:PicardLindel
 \begin{proof}[Proof of Theorem \ref{thm:PicardLindelofAbstract}]
 Let $x \in s \cap \closedBall{r}{x_0}$. 
 By the above corollary, there is a fixed point of $C_x$ in $\fM$. 
-Let $g$ be that fixed point. 
+Let $g_x$ be that fixed point. 
 We want to show that
 \begin{equation*}
 g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E, (x, t) \mapsto g_x(t)
@@ -478,9 +478,20 @@ Additionally, $\partial_2 g(x, t) = g_x'(t) = C_x(g_x)'(t) = f(t, g_x(t))$ by th
 Lastly, let us show that $g$ is continuous. 
 Since $g$ is differentiable in the second variable, its second component is in particular continuous. 
 So it suffices to show that the first component is Lipschitz continuous. 
-
-\todo[inline]{Continue here!}
-
+Using Lemma \ref{lem:CLipschitz}, let $D \ge 0$ such that for all $x, y \in s \cap \closedBall{r}{x_0}$ fixed points $g_x$ and $g_y$ of $C_x$ and $C_y$ respectively, $\norm{g_x - g_y}_\infty \le D \norm{x - y}$. 
+Take $t \in [\minsub{t}, \maxsub{t}]$. 
+We need to show that $x \mapsto g (x, t)$ is Lipschitz continuous with constant $D$. 
+Let $x_1, x_2 \in s \cap \closedBall{r}{x_0}$, then we get 
+\begin{equation*}
+\begin{split}
+\norm{g (x_1, t) - g (x_2, t)} &= \norm{g_{x_1}(t) - g_{x_2}(t)} \\
+&\le \sup_{t' \in [\minsub{t}, \maxsub{t}]} \norm{g_{x_1}(t') - g_{x_2}(t')} \\
+&= \norm{g_{x_1} - g_{x_2}}_\infty \\
+&\stackrel{(1)}{\le} D \norm{x_1 - x_2},
+\end{split}
+\end{equation*}
+where in (1) we used the property defining $D$. 
+This finishes the proof. 
 \end{proof}
 
 \section{Verifying the abstract setting}
@@ -495,8 +506,9 @@ g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [t_0, t_0 + \varepsilo
 such that for all $x \in s \cap \closedBall{r}{x_0}$ and $t \in [t_0, t_0 + \varepsilon]$, 
 \begin{enumerate}
     \item $g(x, t_0) = x$, 
-    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f(g(x, t))$ and 
-    \item $g(x, t) \in s$. 
+    \item $g$ is differentiable in the second variable at $(x, t)$ with $\partial_2 g(x, t) = f(g(x, t))$, 
+    \item $g(x, t) \in s$ and 
+    \item $g$ is continuous. 
 \end{enumerate}
 \end{cor}
 
