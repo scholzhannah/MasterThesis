@@ -172,7 +172,7 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
   · use ε, hε, curry γ
     constructor
     · intro p t ⟨hp, ht⟩
-      simp only [curry_apply, mem_prod, hp, mem_Ico, true_and, γ]
+      simp only [curry_apply, mem_prod, hp, true_and, γ]
       apply hasMFDerivAt_extChartAt_comp_of_hasDerivAt
       · intro t' ht'
         exact extChartAt_target_subset_range x₀ (hf' _ hp.1.2 _ (hεs ht').2)
