@@ -910,4 +910,59 @@ Thus $\frac{\delta}{2 \norm{v}} \cdot v + p \in \oball{\delta}{p} \subseteq \int
 
 \end{proof}
 
+We now want to look at what we can say about the additive inverse of an inward pointing vector. 
+The following material has not yet been formalised in Lean for time reasons.
+It is only needed for Chapter \ref{chap:collarNeighbourhood}.  
+
+\begin{lem}[Currently not formalised in Lean]
+Let $C$ be a convex set with non-empty interior and let $p \in \boundary C$. 
+Let $v$ be an inward pointing vector within $C$ at $p$. 
+Then $-v$ is not derivable. 
+\end{lem}
+
+\begin{proof}
+Towards a contradiction, suppose that $v$ is inward pointing and $-v$ is derivable. 
+By Lemma \ref{lem:derivableConeFeasibleCone}, for all $\varepsilon > 0$ there is an $w \in \feasCone{p}{C}$, such that $\norm{w - (-v)} < \varepsilon$. 
+Additionally, by the definition of the set of inward pointing vectors as an interior, there is an $\varepsilon > 0$ such that for all $w \in E$ with $\norm{v - w} < \varepsilon$, $w$ is inward pointing. 
+Pick that $\varepsilon > 0$ and $w \in \feasCone{p}{C}$ such that $\norm{w - (-v)} < \varepsilon$. 
+Then $\norm{v - (-w)} = \norm{w - (- v)} < \varepsilon$ and thus $-w$ is inward pointing. 
+Now by Corollary \ref{cor:inwardPointingIfExists} and the definition of the feasible cone, we get $r_1, r_2 > 0$ such that 
+\begin{equation*}
+- r_1 w + p \in \interior{C} 
+\end{equation*}
+and 
+\begin{equation*}
+r_2 w + p \in C. 
+\end{equation*}
+Let us set 
+\begin{equation*}
+i \coloneq \frac{1}{\frac{r_1}{r_2} + 1}.
+\end{equation*}
+Then we know $i \in (0, 1)$. 
+Additionally, because $C$ is convex, 
+\begin{equation*}
+i ( - r_1 w + p) + (1 - i) (r_2 w + p) \in \interior{C}. 
+\end{equation*}
+However, we have 
+\begin{equation*}
+\begin{split}
+i ( - r_1 w + p) + (1 - i) (r_2 w + p) &= ((1 - i) r_2 - i r_1) w + p \\
+&= (r_2 - i (r_2 + r_2)) w + p \\
+&= \left(r_2 -  \frac{1}{\frac{r_1}{r_2} + 1} (r_1 + r_2)\right) w + p \\
+&= \left(r_2 -  \frac{r_2}{r_1 + r_2} (r_1 + r_2)\right) w + p \\
+&= (r_2 - r_2) w + p \\
+&= p.
+\end{split}
+\end{equation*}
+So $p \in \interior{C}$ which is a contradiction to $p \in \boundary C$. 
+\end{proof}
+
+\begin{cor}
+Let $M$ be an $n$-manifold with $n > 0$ over the model space $H$. Let $p \in \boundary M$ and $v \in \tanspace{p}{M}$ inward pointing. 
+Then $-v$ is not realisable. 
+\end{cor}
+\begin{proof}
+This follows directly from the above lemma through Lemmas \ref{lem:reduceNormedSpaceDerivable} and \ref{lem:inwardPointingIffNormedSpace}. 
+\end{proof}
+
 \todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}

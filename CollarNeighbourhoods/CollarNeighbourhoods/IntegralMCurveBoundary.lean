@@ -216,7 +216,7 @@ theorem exists_isRightMIntegralCurveAt_of_contMDiffAt [CompleteSpace E]
       (mdifferentiableAt_extChartAt (mem_chart_source H x₀)).mvfderiv (f := I ∘ (chartAt H x₀))]
     rfl
   obtain ⟨α, hαt₀, ε, hε, hαI⟩ :=
-    ContDiffWithinAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivAt₀
+    ContDiffWithinAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivWithinAt₀
     I.convex_range I.isClosed_range
     I.nonempty_interior (x₀ := extChartAt I x₀ x₀)
     (extChartAt_target_subset_range _ <| mem_extChartAt_target x₀) hf hv.snd t₀
@@ -413,7 +413,7 @@ lemma IsMIntegralCurveOn.isRightMIntegralCurve [T2Space M] {a b : ℝ} (hab : a 
 /-- Integral curves are unique on open intervals.
 
 If a $C^1$ vector field `v` admits two integral curves `γ γ' : ℝ → M` on some open interval
-`Ioo a b`, and `γ t₀ = γ' t₀` for some `t ∈ Ioo a b`, then `γ` and `γ'` agree on `Ioo a b`. -/
+`Ico a b`, and `γ a = γ' a`, then `γ` and `γ'` agree on `Ico a b`. -/
 theorem isMIntegralCurveOn_Ico_eqOn_of_contMDiff [T2Space M] {a b : ℝ} (hab : a < b)
     (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
     (hγ : IsMIntegralCurveOn γ v (Ico a b)) (hγ' : IsMIntegralCurveOn γ' v (Ico a b))

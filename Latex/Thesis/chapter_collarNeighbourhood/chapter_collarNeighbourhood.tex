@@ -1,5 +1,5 @@
 
-\chapter{The Collar Neighbourhood Theorem}
+\chapter{The Collar Neighbourhood Theorem} \label{chap:collarNeighbourhood}
 
 Now we can finally move on to one of the main goals of this thesis: the Collar Neighbourhood Theorem. 
 The theorem we want to prove is: 
@@ -272,8 +272,8 @@ We say that \emph{$\gamma$ is the local induced flow of $v$ at $t_0$} if for all
 
 Now let us prove that local right-sided flows exist: 
 
-\begin{lem}
-Assume that $E$ is a complete space, $v$ is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
+\begin{lem}[Based on \cite{Winston2026PR}]
+Assume that $E$ is a complete space, $v \colon M \to \tanbun{M}$ is a vector field that is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
 Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local flow. 
 \end{lem}
 
@@ -394,3 +394,40 @@ In (3) we unfolded the definition of $f$.
 In $(4)$ we used the definition of $\psi$ and that $\inv{(I \circ \varphi)}(g(I(\varphi_{x_0}(p)), t)) = \gamma_p(t)$.
 This finishes the proof. 
 \end{proof}
+
+We now want to glue these local flows into a maximal flow. 
+To do that, we need to show that they agree on overlaps. 
+
+\mathlib already has the following theorem formalised by \citeauthor{Winston2024}: 
+
+\begin{lem}[\cite{Winston2024}]
+Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
+Let $a, b \in \bR$ and $t_0 \in (a, b)$. 
+Additionally, let $\gamma_1, \gamma_2 \colon (a, b) \to M$ be integral curves such that for all $t \in (a, b)$, $\gamma_1(t)$ is an interior point of the manifold and $\gamma_1(t_0) = \gamma_2(t_0)$. 
+Then $\gamma_1$ and $\gamma_2$ agree.
+\end{lem}
+\begin{proof}
+We set
+\begin{equation*}
+s \coloneq \{t \in (a, b) \mid \gamma_1(t) = \gamma_2(t)\}
+\end{equation*}
+and want to show that $s = (a, b)$. 
+Because $(a, b)$ is connected, it suffices to show that $s$ is non-empty and closed and open in $(a, b)$. 
+Non-emptiness is clear because $t_0 \in s$. 
+Closedness follows directly from $\gamma_1$ and $\gamma_2$ being continuous because they are integral curves. 
+So let us prove openness. 
+\end{proof}
+
+So let us start with the following: 
+
+\begin{lem}
+Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
+Assume that $M$ is Hausdorff and let $a, b \in \bR$ with $a < b$.  
+\end{lem}
+
+
+... 
+
+\begin{lem}
+Let $\gamma \colon [a, b) \to M$ with 
+\end{lem}
