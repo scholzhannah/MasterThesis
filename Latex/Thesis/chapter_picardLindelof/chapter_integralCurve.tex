@@ -925,7 +925,7 @@ Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \
 $f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto \closedBall{r}{x}$. 
 \end{lem}
 \begin{proof}
-We pick most of the constants in a similar way to to proof for the boundary. 
+We pick most of the constants in a similar way to the proof for the boundary. 
 So take $a_1 > 0$ and $K > 0$ such that $f$ is Lipschitz continuous on $s \cap \oball{a_1}{x_0}$ with constant $K$.
 Pick $r_1 > 0$ such that $\oball{r_1}{x_0} \subseteq \interior{s}$. 
 Now we set 
@@ -975,6 +975,35 @@ This finishes the proof.
 We want to apply Theorem \ref{thm:PicardLindelofAbstract}. 
 To do that we need to show that there exists constants such that $f$ is Picard-Lindelöf with respect to these constants. 
 For $x_0 \in \interior{s}$, this is proven in Lemma \ref{lem:PicarcLindelofOfInterior} and for $x_0 \in \boundary s$, we have shown this in Lemma \ref{lem:PicardLindelofOfBoundary}. 
+\end{proof}
+
+\section{Uniqueness}
+
+We want to show that these solutions are unique. 
+Let $E$ be a normed commutative group with respect to addition and let $E$ be a normed space over $\bR$. 
+Let $v \colon \bR \times E \to E$ be a vector field and $s \colon \bR \to \powset{E}$ a family of sets. 
+No modification for open sets is necessary. 
+
+\begin{lem}\label{lem:uniquenessODE}
+Let $t_1 < t_2$ be in $\bR$ and $f, g \colon [t_1, t_2] \to E$ be two functions with $f(t_1) = g(t_1)$. 
+Let $K \ge 0$. 
+Additionally assume that for all $t \in [t_1, t_2]$
+\begin{enumerate}
+    \item the function $v_t \colon E \to E, x \mapsto v(t, x)$ is Lipschitz continuous on $s_t$ with constant $K$,
+    \item $f$ has derivative $v(t, f(t))$ within at $t$ and $f(t) \in s_t$ and 
+    \item $g$ has derivative $v(t, g(t))$ at $t$ and $g(t) \in s_t$. 
+\end{enumerate}
+Then $f$ and $g$ agree. 
+\end{lem}
+\begin{proof}
+We get for all $t \in (t_1, t_2)$
+\begin{equation*}
+\norm{(f - g)'(t)} = \norm{v(t, f(t)) - v(t, g(t))} \le K \norm{f(t) - g(t)}. 
+\end{equation*}
+Then by Grönwall's inequality, we get that for all $t \in [t_1, t_2]$, 
+\begin{equation*}
+\norm{f(t) - g(t)} \le \norm{f(t_1) - g (t_1)} e^{K (t - a)} = 0.
+\end{equation*}
 \end{proof}
 
 \section{Smoothness}

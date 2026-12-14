@@ -272,7 +272,7 @@ We say that \emph{$\gamma$ is the local induced flow of $v$ at $t_0$} if for all
 
 Now let us prove that local right-sided flows exist: 
 
-\begin{lem}[Based on \cite{Winston2026PR}]
+\begin{lem}[Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
 Assume that $E$ is a complete space, $v \colon M \to \tanbun{M}$ is a vector field that is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
 Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local flow. 
 \end{lem}
@@ -397,6 +397,89 @@ This finishes the proof.
 
 We now want to glue these local flows into a maximal flow. 
 To do that, we need to show that they agree on overlaps. 
+
+Let us first show that integral curves are unique locally. 
+
+\begin{lem}[Based on \cite{Winston2024}]
+Let $\delta_1, \delta_2 > 0$ and let $t_0 \in \bR$.
+Let $\gamma_1 \colon [t_0, t_0 + \delta_1) \to M$ and $\gamma_2 \colon [t_0, t_0 + \delta_2) \to M$ be two integral curves with $\gamma_1(t_0) = \gamma_2(t_0)$. 
+Let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $\gamma_1(t_0)$. 
+Then there is an $\varepsilon > 0$ with $\varepsilon < \min(\delta_1, \delta_2)$, such that $\gamma_1$ and $\gamma_2$ agree on $[t_0, t_0 + \varepsilon)$. 
+\end{lem}
+
+\begin{proof}
+We want to reduce this to the uniqueness of solutions to ODEs. 
+Like in Lemma \ref{lem:existenceFlowManifold}, pick a chart $(U_p, \varphi_p)$ for every $p \in M$ and then define
+\begin{equation*}
+\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{\gamma_1(t_0)}(p), \derivat{\left(I \circ \varphi_{\gamma_1(t_0)}\right)}{I(\varphi_p(p))}(w))   
+\end{equation*}
+where $V$ is the set on which this function is defined. 
+Then $(V, \psi)$ is a chart around $v(\gamma_1(t_0)) \in \tanbun{M}$.
+Now we can pull the vector field through this chart to get 
+\begin{equation*}
+v' \colon I(\varphi_{\gamma_1(t_0)}(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{(I \circ \varphi_{\gamma_1(t_0)})}(y)))
+\end{equation*}
+where $\psi_2$ is second component of $\psi$.
+Since $\gamma_1$ and $\gamma_2$ are continuous, there is an $\varepsilon_1 > 0$ such that $\varepsilon_1 < \min(\delta_1, \delta_2)$ and $\gamma_1([t_0, t_0 + \varepsilon_1]), \gamma_2([t_0, t_0 + \varepsilon_1]) \subseteq U_{\gamma_1(t_0)}$. 
+Take such an $\varepsilon_1 > 0$. 
+It suffices to show that there is $\varepsilon > 0$ with $\varepsilon < \varepsilon_1$ such that $I \circ \varphi_{\gamma_1(t_0)} \circ \gamma_1 \colon [0, \varepsilon] \to E$ and $I \circ\varphi_{\gamma_2(t_0)} \circ \gamma_2 \colon [0, \varepsilon] \to E$ agree. 
+Indeed, in this case 
+\begin{equation*}
+\begin{split}
+\restrict{\gamma_1}{[t_0, t_0 + \varepsilon]} &= \restrict{\left(\inv{(I \circ \varphi_{\gamma_1(t_0)})} \circ (I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon]} \\
+&= \restrict{\left(\inv{(I \circ \varphi_{\gamma_1(t_0)})} \circ (I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon]} \\
+&= \restrict{\gamma_2}{[t_0, t_0 + \varepsilon]}.
+\end{split}
+\end{equation*}
+
+$v'$ is continuously differentiable at $\varphi_{\gamma_1{t_1}}(\gamma_1(t_1))$ within $I(H)$.
+Since $I(H)$ is convex, this implies that there is a $K > 0$ and an $r > 0$ such that $v'$ is Lipschitz continuous with constant $K$ on $\oball{r}{\varphi_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
+
+Again, since 
+\begin{equation*}
+\restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_1]}
+\end{equation*}
+
+and
+
+\begin{equation*}
+\restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon_1]}
+\end{equation*}
+are continuous, there is $\varepsilon_2 > 0$ such that the restriction of these maps to $[t_0, t_0 + \varepsilon_2]$ has range in $s$. 
+
+Now we want to apply Lemma \ref{lem:uniquenessODE} for the time-independent vector field $v'$ and the set $\oball{r}{\varphi_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
+We need to show that all the required conditions are fulfilled for any $t \in [t_0, t_0 + \varepsilon_2)$. 
+As required above, $v'$ is Lipschitz continuous on $s$ with constant $K$. 
+The next two conditions are the same for $\gamma_1$ and $\gamma_2$, so we only show it for $\gamma_1$. 
+We fixed $\varepsilon_2$ such that the range 
+\begin{equation*}
+\hat{\gamma}_1 \coloneq \restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_2]}
+\end{equation*} 
+lies in $s$. 
+We need to show that for all $t \in [t_0, t_0 + \varepsilon_2]$, $\hat{\gamma}_1$ has derivative $v'(t, \hat{\gamma}_1(t))$ at $t$.  
+We get
+\begin{equation*}
+\begin{split}
+\hat{\gamma}_1'(t) &= \partial_t (\restrict{((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1)}{[t_0, t_0 + \varepsilon_2]}) \\
+&= \derivat{(I \circ \varphi_{\gamma_1(t_0)})}{\gamma_1(t)}((\restrict{\gamma_1}{[t_0, t_0 + \varepsilon_2]})'(t)) \\
+&= \derivat{(I \circ \varphi_{\gamma_1(t_0)})}{\gamma_1(t)}(v(\gamma_1(t))) \\ 
+&= \psi_2(v(\gamma_1(t))) \\
+&= v'(I(\varphi_{\gamma_1(t_0)}\gamma_1(t))) \\
+&= v'(\hat{\gamma}_1(t)).
+\end{split}
+\end{equation*}
+
+This finishes the proof. 
+\end{proof}
+
+Similarly, \mathlib has the following Lemma for two-sided integral curves: 
+
+\begin{lem}[cite{Winston2024}]\todo{Finish modidifying this proof}
+Let $a_1 < b_1$, $a_2 < b_2$ and let $t_0 \in \bR$ such that $t_0 \in (a_1, b_1)$ and $t_0 \in (a_2, b_2)$.
+Let $\gamma_1 \colon (a_1, b_1) \to M$ and $\gamma_2 \colon [t_0, t_0 + \delta_2) \to M$ be two integral curves with $\gamma_1(t_0) = \gamma_2(t_0)$. 
+Let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $\gamma_1(t_0)$. 
+Then there is an $\varepsilon > 0$ with $\varepsilon < \min(\delta_1, \delta_2)$, such that $\gamma_1$ and $\gamma_2$ agree on $[t_0, t_0 + \varepsilon)$. 
+\end{lem}
 
 \mathlib already has the following theorem formalised by \citeauthor{Winston2024}: 
 

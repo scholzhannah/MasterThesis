@@ -344,9 +344,7 @@ theorem isRightMIntegralCurveAt_eventuallyEq_of_contMDiffAt
   -- extract a set `s` on which `v'` is Lipschitz
   rw [contMDiffAt_iff] at hv
   obtain ⟨_, hv⟩ := hv
-  have := hv.snd.exists_lipschitzOnWith I.convex_range
-  obtain ⟨K, s, hs, hlip⟩ := hv.snd.exists_lipschitzOnWith I.convex_range
-  have hlip (t : ℝ) : LipschitzOnWith K ((fun _ ↦ v') t) ((fun _ ↦ s) t) := hlip
+  obtain ⟨K, s, hs, hlip : LipschitzOnWith K v' s⟩ := hv.snd.exists_lipschitzOnWith I.convex_range
   -- internal lemmas to reduce code duplication
   have hsrc {g} (hg : IsRightMIntegralCurveAt g v t₀) :
     ∀ᶠ t in 𝓝[≥] t₀, g ⁻¹' (extChartAt I (g t₀)).source ∈ 𝓝[Ici t₀] t :=
@@ -397,7 +395,8 @@ theorem isRightMIntegralCurveAt_eventuallyEq_of_contMDiffAt
   -- main proof
   suffices (extChartAt I (γ t₀)) ∘ γ =ᶠ[𝓝[≥] t₀] (extChartAt I (γ' t₀)) ∘ γ' from
     (heq hγ).trans <| (this.fun_comp (extChartAt I (γ t₀)).symm).trans (h ▸ (heq hγ').symm)
-  apply ODE_solution_unique_right_of_eventually (.of_forall hlip) (hdrv hγ rfl) (hdrv hγ' h)
+  apply ODE_solution_unique_right_of_eventually (Filter.eventually_const.mpr hlip) (hdrv hγ rfl)
+    (hdrv hγ' h)
   simp [h]
 
 omit [IsManifold I 1 M] in
