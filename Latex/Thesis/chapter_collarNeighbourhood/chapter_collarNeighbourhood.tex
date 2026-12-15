@@ -400,7 +400,7 @@ To do that, we need to show that they agree on overlaps.
 
 Let us first show that integral curves are unique locally. 
 
-\begin{lem}[Based on \cite{Winston2024}]
+\begin{lem}[Based on \cite{Winston2024}]\label{lem:localUniquenessRightIntegralCurve}
 Let $\delta_1, \delta_2 > 0$ and let $t_0 \in \bR$.
 Let $\gamma_1 \colon [t_0, t_0 + \delta_1) \to M$ and $\gamma_2 \colon [t_0, t_0 + \delta_2) \to M$ be two integral curves with $\gamma_1(t_0) = \gamma_2(t_0)$. 
 Let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $\gamma_1(t_0)$. 
@@ -474,16 +474,20 @@ This finishes the proof.
 
 Similarly, \mathlib has the following Lemma for two-sided integral curves: 
 
-\begin{lem}[cite{Winston2024}]\todo{Finish modidifying this proof}
+\begin{lem}[\cite{Winston2024}]\label{lem:localUniquenessInterior}
 Let $a_1 < b_1$, $a_2 < b_2$ and let $t_0 \in \bR$ such that $t_0 \in (a_1, b_1)$ and $t_0 \in (a_2, b_2)$.
 Let $\gamma_1 \colon (a_1, b_1) \to M$ and $\gamma_2 \colon [t_0, t_0 + \delta_2) \to M$ be two integral curves with $\gamma_1(t_0) = \gamma_2(t_0)$. 
+Assume that $\gamma_1(t_0) \in \interior{M}$. 
 Let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $\gamma_1(t_0)$. 
-Then there is an $\varepsilon > 0$ with $\varepsilon < \min(\delta_1, \delta_2)$, such that $\gamma_1$ and $\gamma_2$ agree on $[t_0, t_0 + \varepsilon)$. 
+Then there is an $\varepsilon > 0$ with $\varepsilon < \min(b_1 - t_0, t_0 - a_1, b_2 - t_0, t_0 - a_2)$, such that $\gamma_1$ and $\gamma_2$ agree on $(t_0 - \varepsilon, t_0 + \varepsilon)$. 
 \end{lem}
+\begin{proof}
+This proof is analogous to the proof of the lemma above. 
+\end{proof}
 
-\mathlib already has the following theorem formalised by \citeauthor{Winston2024}: 
+Using this, \mathlib proves the following theorem: 
 
-\begin{lem}[\cite{Winston2024}]
+\begin{lem}[\cite{Winston2024}]\label{lem:uniqueOnOpenIntervalInterior}
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
 Let $a, b \in \bR$ and $t_0 \in (a, b)$. 
 Additionally, let $\gamma_1, \gamma_2 \colon (a, b) \to M$ be integral curves such that for all $t \in (a, b)$, $\gamma_1(t)$ is an interior point of the manifold and $\gamma_1(t_0) = \gamma_2(t_0)$. 
@@ -499,18 +503,83 @@ Because $(a, b)$ is connected, it suffices to show that $s$ is non-empty and clo
 Non-emptiness is clear because $t_0 \in s$. 
 Closedness follows directly from $\gamma_1$ and $\gamma_2$ being continuous because they are integral curves. 
 So let us prove openness. 
+Take $t \in s$. 
+By definition of $s$, we know $\gamma_1(t) = \gamma_2(t)$ and additionally, $\gamma_1(t)$ is an interior point by assumption. 
+Then by Lemma \ref{lem:localUniquenessInterior}, there is a neighbourhood of $t$ such $\gamma_1$ and $\gamma_2$ agree on this neighbourhood. 
+Thus $s$ is open in $(a, b)$ and we are done. 
 \end{proof}
 
-So let us start with the following: 
+We want to modify the conditions of this lemma so that they are easier to apply in out use case. 
+The following lemma has not been formalised, yet. 
+
+\begin{lem}[Currently not formalised in Lean]\label{lem:uniqueOnOpenInterval}
+Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
+Let $a, b \in \bR$ and $t_0 \in (a, b)$. 
+Additionally, let $\gamma_1, \gamma_2 \colon (a, b) \to M$ be integral curves such that $\gamma_1(t_0) = \gamma_2(t_0)$. 
+Then $\gamma_1$ and $\gamma_2$ agree.
+\end{lem}
+
+This lemma follows directly from the one above using the following: 
+
+\begin{lem}[Currently not formalised in Lean]\label{lem:interiorPointOfLeftIntegralCurve}
+Let $v \colon M \to \tanbun{M}$ be an inward pointing vector field. 
+Let $t_0 \in \bR$ and $\varepsilon > 0$.
+Assume that there exists an integral curve $\gamma \colon (t_0 - \varepsilon, t_0] \to M$. 
+Then $\gamma(t_0)$ is an interior point. 
+\end{lem}
+
+\begin{proof}
+Towards a contradiction suppose that $\gamma(t_0)$ is a boundary point. 
+First notice that
+\begin{equation*}
+\hat{\gamma} \colon [t_0, t_0 + \varepsilon) \to M, t \mapsto \gamma(2t_0 - t)
+\end{equation*}
+is an integral curve of the vector field $-v$. 
+Thus $-v(\gamma(t_0))$ is realisable by definition. 
+Since $v(\gamma(t_0))$ is inward pointing by assumption, this leads to a contradiction using Corollary \ref{cor:notRealisableOfInwardPointing}. 
+\end{proof}
+
+\begin{proof}[Proof of Lemma \ref{lem:uniqueOnOpenInterval}]
+By Lemma \ref{lem:uniqueOnOpenIntervalInterior}, it suffices to show that for all $t \in (a, b)$, $\gamma_1(t)$ is an interior point of the manifold. 
+So let $t \in (a, b)$. 
+Then $\gamma_1 \colon (a, t]$ is an integral curve and thus by Lemma \ref{lem:interiorPointOfLeftIntegralCurve}, $\gamma_1(t)$ is an interior point. 
+\end{proof}
+
+Now we want to prove an analogue for right integral curves: 
 
 \begin{lem}
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
 Assume that $M$ is Hausdorff and let $a, b \in \bR$ with $a < b$.  
+Let $\gamma_1, \gamma_2 \colon [a, b) \to M$ be integral curves with $\gamma_1(a) = \gamma_2(a)$. 
+Then $\gamma_1$ and $\gamma_2$ agree. 
 \end{lem}
 
+\begin{proof}
+We set
+\begin{equation*}
+s \coloneq \{t \in [a, b) \mid \gamma_1 (t) = \gamma_2(t)\}
+\end{equation*}
+and want to show that $s = [a, b)$. 
+Additionally, we set 
+\begin{equation*}
+x \coloneq \sup \{t \in [a, b) \mid \forall r \in [a, r], r \in s\}. 
+\end{equation*}
+This supremum is well-defined because $a$ is a member of this set. 
+It suffices to show that $x = b$. 
+Towards a contradiction, suppose that $x < b$. 
+By the definition of $b$ as the supremum, there is a sequence $(a_n)_{n \in \bN}$ in $s$ such that $\lim_{n \to \infty} a_n = b$. 
+This implies that $b \in s$ since $s$ is closed. 
+By Lemma \ref{lem:uniqueOnOpenIntervalInterior}, we get a right neighbourhood of $b$ that is a subset of $s$. 
+However, this is a contradiction to $b$ being the supremum. 
+\end{proof}
 
-... 
 
-\begin{lem}
-Let $\gamma \colon [a, b) \to M$ with 
-\end{lem}
+Now we want to define the maximal flow: 
+
+\begin{defi}[Local Induced Flow]
+Let 
+\end{defi}
+
+\begin{defi}[Currently not formalised in Lean]
+
+\end{defi}
