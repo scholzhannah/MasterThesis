@@ -8,7 +8,7 @@ The theorem we want to prove is:
 
 \todo[inline]{outline the proof here}
 
-\section{Inward Pointing Vector Fields}
+\section{Inward Pointing Vector Fields}\label{sec:inwardPointingVectorField}
 
 For this section, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
 Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
@@ -395,6 +395,10 @@ In $(4)$ we used the definition of $\psi$ and that $\inv{(I \circ \varphi)}(g(I(
 This finishes the proof. 
 \end{proof}
 
+\begin{rem}\label{rem:localFlowsManifoldSmooth}
+If we know that local flows are smooth in normed spaces (of which a potential proof in discussed in Section \ref{sec:smootheness}), then we also know the the local flows on manifolds defined above are smooth by definition. 
+\end{rem}
+
 We now want to glue these local flows into a maximal flow. 
 To do that, we need to show that they agree on overlaps. 
 
@@ -547,7 +551,7 @@ Then $\gamma_1 \colon (a, t]$ is an integral curve and thus by Lemma \ref{lem:in
 
 Now we want to prove an analogue for right integral curves: 
 
-\begin{lem}
+\begin{lem}\label{lem:uniqueOnLeftClosedInterval}
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
 Assume that $M$ is Hausdorff and let $a, b \in \bR$ with $a < b$.  
 Let $\gamma_1, \gamma_2 \colon [a, b) \to M$ be integral curves with $\gamma_1(a) = \gamma_2(a)$. 
@@ -574,12 +578,128 @@ However, this is a contradiction to $b$ being the supremum.
 \end{proof}
 
 
-Now we want to define the maximal flow: 
+Now we want to define the maximal induced flow. 
+We start by defining local induced flows. 
 
+\todo[inline]{I already have a similar definition above, I should unify these}
 \begin{defi}[Local Induced Flow]
-Let 
+Let $v \colon M \to \tanbun{M}$ be a vector field on $M$. 
+Let $D \subseteq M \times \bR$ be a set and $t_0 \in \bR$. 
+We call $D$ a \emph{local flow domain} with respect to $t_0$ if for all $p \in M$ such that $D_p \coloneq \{t \in \bR \mid (p, t) \in D\}$ is non-empty, we get that
+\begin{enumerate}
+  \item $(p, t_0) \in D$ and
+  \item that $D_p$ is connected. 
+\end{enumerate}
+
+A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a local flow domain with respect to $t_0$ and such that for all $p \in M$,
+\begin{enumerate}
+  \item the map $\gamma_p \colon D_p \to M, t \mapsto \gamma (p, t)$ is an integral curve on $D_p$ and 
+  \item if $D_p$ is non-empty, the $\gamma(p, t_0) = p$. 
+\end{enumerate}
 \end{defi}
 
-\begin{defi}[Currently not formalised in Lean]
+We now want to show that local induced flows at the same $t_0$ are compatible to then define the maximal flow. 
+Before that, we show that integral curves agree on all types of intervals.
 
+\begin{lem}
+Assume that $E$ is a complete space and $M$ is Hausdorff.
+Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field and let $I \subseteq \bR$ be an interval and $t_0 \in I$. 
+If $\gamma_1 \colon I \to M$ and $\gamma_2 \colon I \to M$ be two integral curves with $\gamma_1 (t_0) = \gamma_2 (t_0)$, then $\gamma_1$ and $\gamma_2$ agree on their domains. 
+\end{lem}
+
+\begin{proof}
+We need to do a case distinction on the shape of the interval $I$ and on the position of $t_0$ in it. 
+
+Let us first consider the case in which $t_0 \in \interior{I}$. 
+Then by Lemma \ref{lem:uniqueOnOpenInterval}, $\gamma_1$ and $\gamma_2$ agree on $\interior{s}$. 
+Since $\gamma_1$ and $\gamma_2$ are continuous because they are integral curves, this means that they agree on the whole of $I$. 
+
+Now let us assume that $t_0 \in \boundary(I)$. 
+Like in the previous case, it suffices to show that $\gamma_1$ and $\gamma_2$ agree on $\interior{I}$. 
+In the case that $t_0$ is the minimum of $I$, we finish using Lemma \ref{lem:uniqueOnLeftClosedInterval}. 
+If $t_0$ is the maximum of $I$, then we can extend both $\gamma_1$ and $\gamma_2$ to the right of $t_0$ using Lemma \ref{lem:existenceFlowManifold}. 
+Then we are back in the case in which $t_0$ lies in the interior of domain. 
+This finishes the proof. 
+\end{proof}
+
+\begin{lem}\label{lem:localFlowsAgree}
+Assume that $E$ is a complete space and that $M$ is Hausdorff. 
+Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
+Take $t_0 \in \bR$. 
+Let $F \colon D \to M$ and $G \colon C \to M$ be two local induced flows at $t_0$. 
+Then $F$ and $G$ agree on $D \cap C$. 
+\end{lem}
+
+\begin{proof}
+Take $t \in \bR$ and $p \in M$ with $(p, t) \in D \cap C$. 
+We need to show that $F(p, t) = G(p, t)$. 
+We consider the integral curves 
+\begin{equation*}
+f \colon D_p \to M, x \mapsto F(p, x)
+\end{equation*}
+and 
+\begin{equation*}
+g \colon C_p \to M, x \mapsto G(p, x).
+\end{equation*}
+By the definition of a local induced flow we know that $f(t_0) = p = g(t_0)$. 
+Additionally, because $D_p$ and $C_p$ are connected, so is their intersection. 
+So $D_p \cap C_p$ is an interval with $t_0 \in D_p \cap C_p$.
+Thus by the above lemma, $f$ and $g$ agree on $D_p \cap C_p$ and thus in particular $F(p, t) = f(t) = g(t) = G(p, t)$. 
+\end{proof}
+
+This allows us to define the maximal flow:
+
+\begin{defi}[Maximal Induced Flow]
+Assume that $E$ is complete and that $M$ is Hausdorff. 
+Take a continuously differentiable inward pointing vector field $v \colon M \to \tanbun{M}$. 
+Let $t_0 \in M$. 
+Then we define the \emph{maximal flow domain $\fD$} for $t_0$ as 
+\begin{equation*}
+\fD \coloneq \sup \{ D \mid \text{there is a local induced flow } f \colon D \to M \text{ at } t_0\}
+\end{equation*} 
+and the \emph{maximal induced flow at $t_0$} as 
+\begin{equation*}
+\fF \colon \fD \to M, (x, t) \mapsto F(x, t)
+\end{equation*} 
+where $F$ is a local induced flow at $t_0$ with $(x, t)$ which exists by the definition of $\fD$. 
+$\fF$ is well-defined by Lemma \ref{lem:localFlowsAgree}. 
 \end{defi}
+
+\begin{rem}
+Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally. \todo[inline]{For this we still need the existence of local flows in the interior which I should state. }
+\end{rem}
+
+Now we can work on deriving the Collar Neighbourhood Theorem from this statement. 
+
+\begin{lem}
+Let $E$ be complete and $M$ Hausdorff. 
+Take a vector field $v \colon M \to \tanbun{M}$ that is continuously differentiable and inward pointing. 
+Then the range of the maximal induced flow $\fF(\fD)$ at $t_0$ is a neighbourhood of $\boundary M$. 
+\end{lem}
+
+\section{Collar Neighbourhoods}
+
+\begin{proof}
+Let $p \in \boundary M$. 
+Then by Lemma \ref{lem:existenceFlowManifold}, there is a neighbourhood $u$ of $p$, an $\varepsilon > 0$ and a local induced flow $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$. 
+In particular, $\gamma$ being a local flow means that $\gamma(q, t_0) = q$ for all $q \in u$. 
+Thus $u = \gamma(u, t_0) \subseteq \gamma (u \times [t_0, t_0))$. 
+And since $\gamma$ is just the restriction of $\fF$ to $u \times [t_0, t_0)$ by Lemma \ref{lem:localFlowsAgree} and the definition of $\fF$, we get 
+\begin{equation*}
+u \subseteq \gamma (u \times [t_0, t_0)) = \fF (u \times [t_0, t_0)) \subseteq \fF (\fD)
+\end{equation*}
+which finishes the proof. 
+\end{proof}
+
+\begin{lem}[Rough Collar Neighbourhood Theorem]
+Assume that $E$ is a complete finite dimensional space and that $n > 1$. 
+We additionally assume that $M$ is Hausdorff and $\sigma$-compact. 
+Then there is an injective map $\varPhi \colon \boundary M \times [0, 1] \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
+\end{lem}
+
+\begin{proof}
+Using Section \ref{sec:inwardPointingVectorField}, we may take a continuously differentiable inward pointing vector field $v \colon M \to \tanbun{M}$ on $M$. 
+Then by Lemma \ref{lem:existenceFlowManifold}, for every $p \in \boundary M$ there is a neighbourhood $u_p$ of $p \in M$, an $\varepsilon_p > 0$ and a local flow $\gamma_p \colon u_p \times [0, \varepsilon_p) \to M$. 
+Fix the families $(u_p)_p$ and $\varepsilon_p$. 
+\todo[inline]{Pick a partition of unity to glue all of these $\varepsilon$'s together into a smooth map.}
+\end{proof}
