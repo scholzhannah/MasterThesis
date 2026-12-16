@@ -279,7 +279,8 @@ A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a 
 
 Now let us prove that local right-sided flows exist: 
 
-\begin{lem}[Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
+\begin{lem}[Existence of Right Local Induced Flows, Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
+Let $x_0 \in M$. 
 Assume that $E$ is a complete space, $v \colon M \to \tanbun{M}$ is a vector field that is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
 Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local induced flow. 
 \end{lem}
@@ -365,8 +366,7 @@ For simplicity, set $D \coloneq \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t
 Next let us show that $D$ is a flow domain.
 Take $p \in M$ and assume that $D_p = \{t \in \bR \mid (p, t) \in D\}$ is non-empty. 
 Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
-
-\todo[inline]{Show connectedness of $D_p$!}
+We also get that $D_p = [t_0, t_0 t \delta)$ which is connected. 
 
 Additionally, for all $p$ such that $D_p$ is non-empty, $\gamma(p, t_0) = p$. 
 Indeed, take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
@@ -407,8 +407,18 @@ In $(4)$ we used the definition of $\psi$ and that $\inv{(I \circ \varphi)}(g(I(
 This finishes the proof. 
 \end{proof}
 
+A version of the lemma was already in \mathlib for points in the interior: 
+
+\begin{lem}[Existence of Two-Sided Local Induced Flows in the Interior, \cite{Winston2026PR}]\label{lem:existenceTwoSidedLocalFlowManifold}
+Let $x_0 \in \interior{M}$, $E$ be complete and let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $x_0$. 
+Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a local induced flow $\gamma \colon u \times (t_0 - \varepsilon, t_0 + \varepsilon) \to M$. 
+\end{lem}
+\begin{proof}
+Analogous to the lemma above using Lemma \ref{lem:existenceLocalFlowOpenSet}. 
+\end{proof}
+
 \begin{rem}\label{rem:localFlowsManifoldSmooth}
-If we know that local flows are smooth in normed spaces (of which a potential proof in discussed in Section \ref{sec:smootheness}), then we also know the the local flows on manifolds defined above are smooth by definition. 
+If we know that local flows are smooth in normed spaces (of which a potential proof is discussed in Section \ref{sec:smootheness}), then we also know the the local flows on manifolds defined above are smooth by definition. 
 \end{rem}
 
 We now want to glue these local flows into a maximal flow. 
@@ -656,20 +666,68 @@ where $F$ is a local induced flow at $t_0$ with $(x, t)$ which exists by the def
 $\fF$ is well-defined by Lemma \ref{lem:localFlowsAgree}. 
 \end{defi}
 
-\todo[inline]{Define what a total (?) flow is and prove the theorem below.}
+We want to prove that this is a flow. 
+We should first define what we mean by this. 
+
+\begin{defi}[Total Flow]
+Let $v \colon M \to \tanbun{M}$ be a vector field. 
+A \emph{total induced flow} at $t_0$ is a local induced flow $f \colon D \to M$ at $t_0$ where for every $p \in M$, $(p, t_0) \in D$. 
+\end{defi}
+
+\begin{rem}
+Some sources such as \cite{Lee2006} define a \emph{global flow} as a local induced flow $f \colon M \times \bR \to M$. 
+Here, we are only requiring totality on $M$, not on $\bR$. 
+\end{rem}
 
 \begin{lem}
 Let $E$ be complete and $M$ Hausdorff. 
-Additionally, let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field and $t_0 \in M$. 
-Then the maximal induced flow $\fF$ is a flow on $\fD$. 
+Additionally, let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
+Then the maximal induced flow $\fF \colon \fD \to M$ is a total induced flow. 
 \end{lem}
 
 \begin{proof}
+First, by Lemmas \ref{lem:existenceFlowManifold} and \ref{lem:existenceTwoSidedLocalFlowManifold} every $(p, t_0) \in M$ is included in the domain of some local induced flow and thus $(p, t_0) \in \fD$. 
 
+Let us now show that $\fD$ is a local flow domain. 
+Take $p \in M$. 
+As we noticed above, $(p, t_0) \in \fD$.
+Next, we need to show that $\fD_p$ is connected. 
+We get 
+
+\begin{equation*}
+\begin{split}
+\fD_p &= \{ t \in \bR \mid (p, t) \in \fD\} \\
+&= \{ t \in \bR \mid \text{there is a local induced flow } f \colon \fD \to M \text{ with } (p, t) \in D\} \\
+&= \{ t \in \bR \mid \text{there is a local induced flow } f \colon \fD \to M \text{ with } t \in D_p\} \\
+&= \sup{D_p \mid \text{there is a local induced flow } f \colon D \to M \text{ at } t_0}, \\
+\end{split}
+\end{equation*}
+
+which is connected as a union of connected sets with overlap.
+
+Now we show that $\fF \colon \fD \to M$ is a flow on $\fD$. 
+Let $p \in M$. 
+By the existence of local flows, there is a local induced flow $f \colon D \to M$ with $(p, t_0) \in D$. 
+By Lemma \ref{lem:localFlowsAgree}, $f$ agrees with $\fF$ on $D$. 
+Then $\fF(p, t_0) = f(p, t_0) = p$. 
+Last, we need to show that $\fF_p \colon \fD_p \to M$ is an integral curve. 
+Let $t \in \fD_p$. 
+If $p \in \interior{M}$, then by Lemma \ref{lem:existenceTwoSidedLocalFlowManifold}, we may take a local induced flow $f \colon \fD \to M$ where $t \in \interior{D_p}$.
+By Lemma \ref{lem:localFlowsAgree}, $f$ agrees with $\fF$ on $D$. 
+Then we get
+\begin{equation*}
+\fF_p'(t) = f_p'(t) = v (f(p, t)) = v(\fF(p, t)).
+\end{equation*}
+If $p \in \boundary M$, using Lemma \ref{lem:existenceFlowManifold} we can pick a right local induced flow $f \colon \fD \to M$ where $t_0$ is the minimum of $D_p$. 
+By Lemma \ref{lem:interiorPointOfLeftIntegralCurve}, $t_0$ is also the minimum of $\fD_p$. 
+Then again
+\begin{equation*}
+\fF_p'(t) = f_p'(t) = v (f(p, t)) = v(\fF(p, t)).
+\end{equation*}
 \end{proof}
 
 \begin{rem}
-Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally. \todo[inline]{For this we still need the existence of local flows in the interior which I should state. }
+Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally.
 \end{rem}
 
 Now we can work on deriving the Collar Neighbourhood Theorem from this statement. 
@@ -732,7 +790,9 @@ Now let us define
 \begin{equation*}
 \varPhi \colon \boundary M \times [0, 1) \to M, (p, t) \mapsto \fF(p, t \delta(p)).
 \end{equation*}
-\end{proof}
 
 This map is well-defined since $t \delta(p) < \delta(p)$ for all $t \in [0, 1)$. 
 Additionally, we get $\varPhi (p, 0) = \fF (p, 0\delta(p)) =\fF(p, 0) = p$ by the definition of a flow. 
+
+\todo[inline]{Finish this proof!}
+\end{proof}

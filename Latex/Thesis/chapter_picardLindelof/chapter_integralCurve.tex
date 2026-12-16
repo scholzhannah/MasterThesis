@@ -977,6 +977,24 @@ To do that we need to show that there exists constants such that $f$ is Picard-L
 For $x_0 \in \interior{s}$, this is proven in Lemma \ref{lem:PicarcLindelofOfInterior} and for $x_0 \in \boundary s$, we have shown this in Lemma \ref{lem:PicardLindelofOfBoundary}. 
 \end{proof}
 
+As mentioned above, \mathlib already has a proof for the existence of two-sided local flows in open sets. 
+We mention the statement here in order to use it later. 
+The proof from abstract conditions is very similar to the one presented here. 
+Verifying the abstract setting is simpler and similar to the proof of Lemma \ref{lem:PicarcLindelofOfInterior}. 
+
+\begin{lem}[\cite{Winston2026}]\label{lem:existenceLocalFlowOpenSet}
+Let $f \colon E \to E$ be a time-independent vector field that is continuously differentiable at $x_0$ and let $t_0 \in \bR$.
+Then there is an $r > 0$, $\varepsilon > 0$ and 
+\begin{equation*}
+g \colon \closedBall{r}{x_0} \times (t_0 - \varepsilon, t_0 + \varepsilon) \to E
+\end{equation*}
+such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0 + \varepsilon)$, 
+\begin{enumerate}
+    \item $g(x, t_0) = x$ and
+    \item $g$ has derivative $f(g(x, t))$ in the second variable. 
+\end{enumerate}
+\end{lem}
+
 \section{Uniqueness}
 
 We want to show that these solutions are unique. 
