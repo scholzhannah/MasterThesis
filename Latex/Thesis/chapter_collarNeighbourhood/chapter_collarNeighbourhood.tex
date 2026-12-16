@@ -259,14 +259,21 @@ variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M]
   {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M] (t₀ : ℝ)
 \end{lstlisting}
 
-First we define what it means to be the induced flow of a manifold: 
+First we define what it means to be a local flow of a manifold: 
 
-\begin{defi}
-Let $D \subseteq M \times \bR$  and $\gamma \colon D \to M$ be a function and $v \colon M \to \tanbun{M}$ a vector field. 
-We say that \emph{$\gamma$ is the local induced flow of $v$ at $t_0$} if for all $p \in M$
+\begin{defi}[Local Induced Flow]
+Let $v \colon M \to \tanbun{M}$ be a vector field on $M$. 
+Let $D \subseteq M \times \bR$ be a set. 
+We call $D$ a \emph{local flow domain} with respect to $t_0$ if for all $p \in M$ such that $D_p \coloneq \{t \in \bR \mid (p, t) \in D\}$ is non-empty, we get that
 \begin{enumerate}
-  \item the map $\gamma_p \colon \{t \in \bR \mid (p, t) \in D\} \to M, t \mapsto \gamma (p, t)$ is an integral curve and 
-  \item if $\{t \in \bR \mid (p, t) \in D\}$ is non-empty then $(p, t_0) \in D$ and $\gamma(p, t_0) = p$. 
+  \item $(p, t_0) \in D$ and
+  \item that $D_p$ is connected. 
+\end{enumerate}
+
+A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a local flow domain with respect to $t_0$ and such that for all $p \in M$,
+\begin{enumerate}
+  \item the map $\gamma_p \colon D_p \to M, t \mapsto \gamma (p, t)$ is an integral curve and 
+  \item if $D_p$ is non-empty, then $\gamma(p, t_0) = p$. 
 \end{enumerate}
 \end{defi}
 
@@ -274,7 +281,7 @@ Now let us prove that local right-sided flows exist:
 
 \begin{lem}[Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
 Assume that $E$ is a complete space, $v \colon M \to \tanbun{M}$ is a vector field that is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
-Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local flow. 
+Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local induced flow. 
 \end{lem}
 
 \begin{proof}
@@ -355,11 +362,16 @@ We want to show that this is the desired local flow.
 First, $\inv{(I \circ \varphi_{x_0})} (u)$ is a neighbourhood of $x_0$ because $I \circ \varphi_{x_0}$ is continuous and $u$ is a neighbourhood of $I(\varphi_{x_0}(x_0))$ in $I(H)$. 
 For simplicity, set $D \coloneq \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
 
-Next, let us show that for all $p \in M$, if $\{t \in \bR \mid (p, t) \in D\}$ is non-empty then $(p, t_0) \in D$ and $\gamma(p, t_0) = p$. 
-So take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
+Next let us show that $D$ is a flow domain.
+Take $p \in M$ and assume that $D_p = \{t \in \bR \mid (p, t) \in D\}$ is non-empty. 
+Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
+
+\todo[inline]{Show connectedness of $D_p$!}
+
+Additionally, for all $p$ such that $D_p$ is non-empty, $\gamma(p, t_0) = p$. 
+Indeed, take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
 Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
 We get 
-
 \begin{equation*}
 \begin{split}
 \gamma (p, t_0) &= \inv{(I \circ \varphi_{x_0})}(g(I(\varphi_{x_0}(p)), t_0)) \\
@@ -577,27 +589,6 @@ By Lemma \ref{lem:uniqueOnOpenIntervalInterior}, we get a right neighbourhood of
 However, this is a contradiction to $b$ being the supremum. 
 \end{proof}
 
-
-Now we want to define the maximal induced flow. 
-We start by defining local induced flows. 
-
-\todo[inline]{I already have a similar definition above, I should unify these}
-\begin{defi}[Local Induced Flow]
-Let $v \colon M \to \tanbun{M}$ be a vector field on $M$. 
-Let $D \subseteq M \times \bR$ be a set and $t_0 \in \bR$. 
-We call $D$ a \emph{local flow domain} with respect to $t_0$ if for all $p \in M$ such that $D_p \coloneq \{t \in \bR \mid (p, t) \in D\}$ is non-empty, we get that
-\begin{enumerate}
-  \item $(p, t_0) \in D$ and
-  \item that $D_p$ is connected. 
-\end{enumerate}
-
-A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a local flow domain with respect to $t_0$ and such that for all $p \in M$,
-\begin{enumerate}
-  \item the map $\gamma_p \colon D_p \to M, t \mapsto \gamma (p, t)$ is an integral curve on $D_p$ and 
-  \item if $D_p$ is non-empty, the $\gamma(p, t_0) = p$. 
-\end{enumerate}
-\end{defi}
-
 We now want to show that local induced flows at the same $t_0$ are compatible to then define the maximal flow. 
 Before that, we show that integral curves agree on all types of intervals.
 
@@ -649,7 +640,7 @@ Thus by the above lemma, $f$ and $g$ agree on $D_p \cap C_p$ and thus in particu
 
 This allows us to define the maximal flow:
 
-\begin{defi}[Maximal Induced Flow]
+\begin{defi}[Maximal Induced Flow]\label{defi:maximalInducedFlow}
 Assume that $E$ is complete and that $M$ is Hausdorff. 
 Take a continuously differentiable inward pointing vector field $v \colon M \to \tanbun{M}$. 
 Let $t_0 \in M$. 
@@ -665,6 +656,18 @@ where $F$ is a local induced flow at $t_0$ with $(x, t)$ which exists by the def
 $\fF$ is well-defined by Lemma \ref{lem:localFlowsAgree}. 
 \end{defi}
 
+\todo[inline]{Define what a total (?) flow is and prove the theorem below.}
+
+\begin{lem}
+Let $E$ be complete and $M$ Hausdorff. 
+Additionally, let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field and $t_0 \in M$. 
+Then the maximal induced flow $\fF$ is a flow on $\fD$. 
+\end{lem}
+
+\begin{proof}
+
+\end{proof}
+
 \begin{rem}
 Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally. \todo[inline]{For this we still need the existence of local flows in the interior which I should state. }
 \end{rem}
@@ -676,8 +679,6 @@ Let $E$ be complete and $M$ Hausdorff.
 Take a vector field $v \colon M \to \tanbun{M}$ that is continuously differentiable and inward pointing. 
 Then the range of the maximal induced flow $\fF(\fD)$ at $t_0$ is a neighbourhood of $\boundary M$. 
 \end{lem}
-
-\section{Collar Neighbourhoods}
 
 \begin{proof}
 Let $p \in \boundary M$. 
@@ -691,15 +692,47 @@ u \subseteq \gamma (u \times [t_0, t_0)) = \fF (u \times [t_0, t_0)) \subseteq \
 which finishes the proof. 
 \end{proof}
 
+\section{Collar Neighbourhoods}
+
 \begin{lem}[Rough Collar Neighbourhood Theorem]
 Assume that $E$ is a complete finite dimensional space and that $n > 1$. 
 We additionally assume that $M$ is Hausdorff and $\sigma$-compact. 
-Then there is an injective map $\varPhi \colon \boundary M \times [0, 1] \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
+Then there is an injective map $\varPhi \colon \boundary M \times [0, 1) \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
 \end{lem}
 
 \begin{proof}
 Using Section \ref{sec:inwardPointingVectorField}, we may take a continuously differentiable inward pointing vector field $v \colon M \to \tanbun{M}$ on $M$. 
 Then by Lemma \ref{lem:existenceFlowManifold}, for every $p \in \boundary M$ there is a neighbourhood $u_p$ of $p \in M$, an $\varepsilon_p > 0$ and a local flow $\gamma_p \colon u_p \times [0, \varepsilon_p) \to M$. 
-Fix the families $(u_p)_p$ and $\varepsilon_p$. 
-\todo[inline]{Pick a partition of unity to glue all of these $\varepsilon$'s together into a smooth map.}
+Without loss of generality we may assume that $v$ is non-zero on $u_p$ because $v(p)$ is non-zero by Lemma \ref{lem:nonZeroOfInwardPointingBoundary} and thus $v$ is also non-zero on a neighbourhood by continuity. 
+Fix the families $(u_p)_p$ and $(\varepsilon_p)_p$. 
+Now pick a partition of unity $(\psi_p)_{p \in \boundary M}$ subordinate to $(u_p)_p$. 
+Now we can define 
+\begin{equation*}
+\delta \colon \boundary M \to \bR_>, p \mapsto \sum_{q \in M} \varepsilon_q \psi_q(p)
+\end{equation*}
+this is well defined because a partition of unity is locally finite. 
+Using Definition \ref{defi:maximalInducedFlow}, take the maximal induced flow $\fF \colon \fD \to M$ at $0$. 
+We know that this agrees with the $\gamma_p$ locally by Lemma \ref{lem:localFlowsAgree}. 
+
+Then for all $p \in \boundary M$ and $t < \delta (p)$, we get $(p, t) \in \fD$. 
+Indeed, let $q_1, \mathellipsis, q_m$ be those elements of $\boundary M$ such that $t$ only lies in the supports of $(\psi_{q_i})_{1 \le i \le m}$. 
+Then we get
+\begin{equation*}
+\begin{split}
+\delta(p) &= \sum_{q \in M} \varepsilon_q \psi_q(p) \\
+&= \sum_{i = 1}^m \varepsilon_{q_i} \psi_{q_i}(p) \\
+&\le \sum_{i = 1}^m \max_{1 \le i \le m}(\varepsilon_{q_i}) \psi_{q_i}(p) \\
+&= \max_{1 \le i \le m}(\varepsilon_{q_i})
+\end{split}
+\end{equation*}
+which means that for the index $j$ such that $\varepsilon_{q_j} = \max_{1 \le i \le m}(\varepsilon_{q_i})$, $\gamma_{q_j}$ is defined for $(p, t)$. 
+Thus $\fF$ is also defined for $(p, t)$. 
+
+Now let us define 
+\begin{equation*}
+\varPhi \colon \boundary M \times [0, 1) \to M, (p, t) \mapsto \fF(p, t \delta(p)).
+\end{equation*}
 \end{proof}
+
+This map is well-defined since $t \delta(p) < \delta(p)$ for all $t \in [0, 1)$. 
+Additionally, we get $\varPhi (p, 0) = \fF (p, 0\delta(p)) =\fF(p, 0) = p$ by the definition of a flow. 

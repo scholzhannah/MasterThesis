@@ -910,6 +910,19 @@ Thus $\frac{\delta}{2 \norm{v}} \cdot v + p \in \oball{\delta}{p} \subseteq \int
 
 \end{proof}
 
+Additionally, we can use this to show that inward pointing vectors at the boundary are non-zero. 
+
+\begin{lem}\label{lem:nonZeroOfInwardPointingBoundary}
+Let $C$ be convex with non-empty interior and let $p \in \boundary C$. 
+Then every inward pointing vector $v \in \tancone{p}{C}$ is non-zero. 
+\end{lem}
+
+\begin{proof}
+Towards a contradiction suppose that the vector $0$ was inward pointing at $p$. 
+By Corollary \ref{cor:inwardPointingIfExists}, there is an $r > 0$ such that $r \cdot 0 + p \in \interior{C}$.
+However, $r \cdot 0 + p = p$ which gives a contradiction to $v \in \boundary M$. 
+\end{proof}
+
 We now want to look at what we can say about the additive inverse of an inward pointing vector. 
 The following material has not yet been formalised in Lean for time reasons.
 It is only needed for Chapter \ref{chap:collarNeighbourhood}.  
