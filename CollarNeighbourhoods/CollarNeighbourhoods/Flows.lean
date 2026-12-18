@@ -112,7 +112,8 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx2 : IsInwardPointing (v x₀)) :
     ∃ u ∈ 𝓝 x₀,
-      ∃ ε > (0 : ℝ), ∃ γ : M → ℝ → M, IsInducedFlowOn t₀ γ (u ×ˢ (Ico t₀ (t₀ + ε))) v := by
+      ∃ ε > (0 : ℝ), ∃ γ : M → ℝ → M, IsInducedFlowOn t₀ γ (u ×ˢ (Ico t₀ (t₀ + ε))) v ∧
+      ContinuousOn (uncurry γ) (u ×ˢ (Ico t₀ (t₀ + ε))) := by
   have hv := (contMDiffAt_iff.mp hv1).2.snd
   let f := Prod.snd ∘ ((extChartAt I.tangent (⟨x₀, v x₀⟩ : Bundle.TotalSpace E (TangentSpace I))) ∘
     (fun x ↦ ⟨x, v x⟩) ∘ (extChartAt I x₀).symm)
@@ -170,7 +171,7 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
     rw [image_univ, range_subset_iff]
     exact fun _ ↦ mem_range_self _
   · use ε, hε, curry γ
-    constructor
+    refine ⟨⟨?_, ?_⟩, ?_⟩
     · intro p t ⟨hp, ht⟩
       simp only [curry_apply, mem_prod, hp, true_and, γ]
       apply hasMFDerivAt_extChartAt_comp_of_hasDerivAt
@@ -184,6 +185,7 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
     · intro p ⟨_, hp, _⟩
       simp_rw [curry_apply, γ, (hα _ hp.1.1 t₀ (mem_of_mem_nhdsWithin (self_mem_Ici) hs)).1,
         PartialEquiv.left_inv (extChartAt I x₀) hp.2]
+    · sorry
 
 @[expose]
 noncomputable def LocalRightFlowAt [CompleteSpace E]
@@ -199,7 +201,7 @@ noncomputable def LocalRightFlowAt [CompleteSpace E]
   { domain := u ×ˢ (Ico t₀ (t₀ + ε))
     isLocalFlowDomain := isLocalFlowDomain_sprod_ico t₀ hε
     map := γ
-    flowOn := hγ }
+    flowOn := hγ.1 }
 
 @[expose]
 noncomputable def LocalTwoSidedFlowAt [CompleteSpace E]

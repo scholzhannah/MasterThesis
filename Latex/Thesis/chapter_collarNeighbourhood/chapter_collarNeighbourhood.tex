@@ -4,7 +4,12 @@
 Now we can finally move on to one of the main goals of this thesis: the Collar Neighbourhood Theorem. 
 The theorem we want to prove is: 
 
-\todo[inline]{What is the precise statement here? Do I actually get this for arbitrary manifolds with corners?}
+\begin{thm}[Smooth Collar Neighbourhood Theorem]\label{thm:smoothCollarNeighbourhood}
+Let $E$ be complete and finite dimensional. 
+Let $M$ be a Hausdorff and $\sigma$-compact $\Cn{n + 1}$-manifold. 
+Additionally, assume that $\boundary M$ is a $\Cn{n}$ manifold (e.g.\ that $M$ has no corners).
+Then there is a $\Cn{n}$ embedding $\varPhi \colon \boundary M \times [0, 1) \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
+\end{thm}
 
 \todo[inline]{outline the proof here}
 
@@ -12,7 +17,7 @@ The theorem we want to prove is:
 
 For this section, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
 Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
-Let $M$ be an $n$-manifold with corners over the model with corners $I$. 
+Let $M$ be a $\Cn{n}$ manifold with corners over the model with corners $I$. 
 We assume that $n > 0$. 
 
 In Lean, we state this variables as follows and will require them for the rest of the code in this section. 
@@ -143,7 +148,7 @@ We finish the proof by applying Lemma \ref{lem:preVecInwardPointing}.
 \end{proof}
 
 \begin{lem}\label{lem:partVecSmooth}
-Assume that $E$ is a complete space and that $M$ is an $(n + 1)$-manifold. 
+Assume that $E$ is a complete space and that $M$ is $\Cn{n + 1}$. 
 Let $p \in M$. 
 Then $V_p \colon U_p \to \tanbun{M}$ is $\Cn{n}$. 
 \end{lem}
@@ -174,7 +179,7 @@ variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M]
   [SigmaCompactSpace M]
 \end{lstlisting}
 
-Notice that in Lean we require $M$ to be an $\infty$-manifold instead of an $n + 1$-manifold. 
+Notice that in Lean we require $M$ to be $\Cn{\infty}$ instead of an $\Cn{n + 1}$. 
 This is simply because \mathlib currently does not provide $\Cn{k}$ partitions of unity for arbitrary $k$.
 So sticking to $\Cn{\infty}$ is easiest for now but it should be easy to add $\Cn{k}$ partitions of unity to \mathlib and to then extend the formalised material from this section. 
 
@@ -247,7 +252,7 @@ So one should not take the presented formal definitions as recommendations in an
 
 Again, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
 Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
-Let $M$ be an $n$-manifold with corners over the model with corners $I$. 
+Let $M$ be a $\Cn{n}$ manifold with corners over the model with corners $I$. 
 We assume that $n > 0$. 
 Additionally, let $t_0 \in \bR$. 
 
@@ -418,7 +423,7 @@ Analogous to the lemma above using Lemma \ref{lem:existenceLocalFlowOpenSet}.
 \end{proof}
 
 \begin{rem}\label{rem:localFlowsManifoldSmooth}
-If we know that local flows are smooth in normed spaces (of which a potential proof is discussed in Section \ref{sec:smootheness}), then we also know the the local flows on manifolds defined above are smooth by definition. 
+If we know that local flows of a $\Cn{k + 1}$ vector field are $\Cn{k}$ in normed spaces (of which a potential proof is discussed in Section \ref{sec:smootheness}), then we also know the the local flows on $\Cn{(k + 1)}$ manifolds defined above are $C^k$ by definition. 
 \end{rem}
 
 We now want to glue these local flows into a maximal flow. 
@@ -573,7 +578,7 @@ Then $\gamma_1 \colon (a, t]$ is an integral curve and thus by Lemma \ref{lem:in
 
 Now we want to prove an analogue for right integral curves: 
 
-\begin{lem}\label{lem:uniqueOnLeftClosedInterval}
+\begin{lem}[Based on \cite{Winston2024}]\label{lem:uniqueOnLeftClosedInterval}
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable vector field. 
 Assume that $M$ is Hausdorff and let $a, b \in \bR$ with $a < b$.  
 Let $\gamma_1, \gamma_2 \colon [a, b) \to M$ be integral curves with $\gamma_1(a) = \gamma_2(a)$. 
@@ -602,7 +607,7 @@ However, this is a contradiction to $b$ being the supremum.
 We now want to show that local induced flows at the same $t_0$ are compatible to then define the maximal flow. 
 Before that, we show that integral curves agree on all types of intervals.
 
-\begin{lem}
+\begin{lem}\label{lem:integralCurvesUnique}
 Assume that $E$ is a complete space and $M$ is Hausdorff.
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field and let $I \subseteq \bR$ be an interval and $t_0 \in I$. 
 If $\gamma_1 \colon I \to M$ and $\gamma_2 \colon I \to M$ be two integral curves with $\gamma_1 (t_0) = \gamma_2 (t_0)$, then $\gamma_1$ and $\gamma_2$ agree on their domains. 
@@ -679,7 +684,7 @@ Some sources such as \cite{Lee2006} define a \emph{global flow} as a local induc
 Here, we are only requiring totality on $M$, not on $\bR$. 
 \end{rem}
 
-\begin{lem}
+\begin{lem}\label{lem:maximalFlowIsFlow}
 Let $E$ be complete and $M$ Hausdorff. 
 Additionally, let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
 Then the maximal induced flow $\fF \colon \fD \to M$ is a total induced flow. 
@@ -726,7 +731,7 @@ Then again
 \end{equation*}
 \end{proof}
 
-\begin{rem}
+\begin{rem}\label{rem:totalFlowSmooth}
 Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally.
 \end{rem}
 
@@ -752,16 +757,15 @@ which finishes the proof.
 
 \section{Collar Neighbourhoods}
 
-\begin{lem}[Rough Collar Neighbourhood Theorem]
+\begin{thm}[Rough Collar Neighbourhood Theorem]
 Assume that $E$ is a complete finite dimensional space and that $n > 1$. 
 We additionally assume that $M$ is Hausdorff and $\sigma$-compact. 
 Then there is an injective map $\varPhi \colon \boundary M \times [0, 1) \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
-\end{lem}
+\end{thm}
 
 \begin{proof}
 Using Section \ref{sec:inwardPointingVectorField}, we may take a continuously differentiable inward pointing vector field $v \colon M \to \tanbun{M}$ on $M$. 
 Then by Lemma \ref{lem:existenceFlowManifold}, for every $p \in \boundary M$ there is a neighbourhood $u_p$ of $p \in M$, an $\varepsilon_p > 0$ and a local flow $\gamma_p \colon u_p \times [0, \varepsilon_p) \to M$. 
-Without loss of generality we may assume that $v$ is non-zero on $u_p$ because $v(p)$ is non-zero by Lemma \ref{lem:nonZeroOfInwardPointingBoundary} and thus $v$ is also non-zero on a neighbourhood by continuity. 
 Fix the families $(u_p)_p$ and $(\varepsilon_p)_p$. 
 Now pick a partition of unity $(\psi_p)_{p \in \boundary M}$ subordinate to $(u_p)_p$. 
 Now we can define 
@@ -772,7 +776,7 @@ this is well defined because a partition of unity is locally finite.
 Using Definition \ref{defi:maximalInducedFlow}, take the maximal induced flow $\fF \colon \fD \to M$ at $0$. 
 We know that this agrees with the $\gamma_p$ locally by Lemma \ref{lem:localFlowsAgree}. 
 
-Then for all $p \in \boundary M$ and $t < \delta (p)$, we get $(p, t) \in \fD$. 
+Then for all $p \in \boundary M$ and $0 \le t < \delta (p)$, we get $(p, t) \in \fD$. 
 Indeed, let $q_1, \mathellipsis, q_m$ be those elements of $\boundary M$ such that $t$ only lies in the supports of $(\psi_{q_i})_{1 \le i \le m}$. 
 Then we get
 \begin{equation*}
@@ -794,5 +798,43 @@ Now let us define
 This map is well-defined since $t \delta(p) < \delta(p)$ for all $t \in [0, 1)$. 
 Additionally, we get $\varPhi (p, 0) = \fF (p, 0\delta(p)) =\fF(p, 0) = p$ by the definition of a flow. 
 
-\todo[inline]{Finish this proof!}
+Last, we need to show that $\varPhi$ is injective. 
+Since $\delta (p) > 0$ for all $p \in \boundary M$, it suffices to show that $\fF$ is injective on $\{(p, t) \in \boundary M \times \bR \mid 0 \le t < \delta(p)\}$. 
+So take $p_1, p_2 \in \boundary M$, $0 \le t_1 < \delta(p_1)$ and $0 \le t_2 < \delta(p_2)$ with $\fF(p_1, t_1) = \fF(p_2, t_2)$. 
+By Lemma \ref{lem:maximalFlowIsFlow}, $\fF_{p_1}$ and $\fF_{p_2}$ are integral curves at $t_0$. 
+Without loss of generality, assume that $t_1 < t_2$. 
+Then by Lemma \ref{lem:integralCurvesUnique}, we get
+
+\begin{equation*}
+p_1 = \fF_{p_1}(0) =\fF_{p_1}(t_1 - t_1) = \fF_{p_2}(t_2 - t_1).
+\end{equation*}
+
+Then we get $t_1 = t_2$. Indeed, otherwise $\fF_{p_2} \colon (0, t_2 - t_1] \to M$ would be a left integral curve which by Lemma \ref{lem:interiorPointOfLeftIntegralCurve}, would mean that $\fF_{p_2} (t_2 - t_1) = p_1$ is an interior point. This is a contradiction. 
+
+Then we also get 
+
+\begin{equation*}
+p_1 = \fF_{p_2}(t_2 - t_1) = \fF_{p_2}(0) = p_2
+\end{equation*}
+
+which finishes the proof. 
 \end{proof}
+
+If we proved the smoothness results in Section \ref{sec:smootheness}, then we could prove Theorem \ref{thm:smoothCollarNeighbourhood}: 
+
+\begin{proof}[Proof of Theorem \ref{thm:smoothCollarNeighbourhood}]
+We go through the proof of the Rough Collar Neighbourhood Theorem and modify it slightly so that all the maps are smooth. 
+Since the chosen continuous vector field $v \colon M \to \tanbun{M}$ is inward pointing and thus non-zero on the boundary by \ref{lem:nonZeroOfInwardPointingBoundary}, we may shrink the neighbourhoods $u_p$, so that $v$ is non-zero on them.
+\todo[inline]{It needs to be nonzero on the image under the flow} 
+First, we can choose a $\Cn{n + 1}$ partition of unity $(\psi_p)_{p \in \boundary M}$ which means that we can assume $\delta$ to be $\Cn{n + 1}$. 
+$\fF$ is $\Cn{n}$ by Remark \ref{rem:totalFlowSmooth}. 
+Thus $\varPhi$ is also $\Cn{n}$. 
+Last, $\varPhi$ is an immersion 
+\todo[inline]{Lee 9.20}
+\end{proof}
+
+\begin{rem}
+Note the drop in regularity in this theorem. 
+One can get a $\Cn{n + 1}$ embedding by approximating the embedding above using e.g.\ Corollary 4.4 in \cite{Munkres1963}. 
+That means that every $\Cn{n}$-manifold for $n \ge 2$ admits a $\Cn{n}$ collar neighbourhood.  
+\end{rem}

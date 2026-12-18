@@ -321,7 +321,7 @@ We show this more generally for partial diffeomorphisms.
 \todo[inline]{Define partial diffeomorphisms in prerequisites section.}
 
 \begin{lem}\label{lem:invariantRealisable}
-Let $M$ and $M'$ be two $n$-manifolds for $n > 0$, potentially over different model spaces. 
+Let $M$ and $M'$ be two $\Cn{n}$ manifolds for $n > 0$, potentially over different model spaces. 
 Take $p \in M$ and $v \in \tanspace{p}{M}$. 
 Let $f \colon M \to M'$ be a partial $n$-diffeomorphism such that $p$ lies in its source.
 Then $v$ is realisable at $p$ if and only if $\derivat{f}{p}(v)$ is realisable at $f (p)$.
@@ -345,7 +345,7 @@ and then apply the forward direction.
 \end{proof}
 
 \begin{cor}\label{cor:invariantUnderChartsRealisable}
-Let $M$ be an $n$-manifold with $n > 0$ over the model space $H$. Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
+Let $M$ be a $\Cn{n}$ manifold with $n > 0$ over the model space $H$. Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
 Then $v$ is realisable at $p$ on $M$ if and only if $\derivat{\varphi}{p}(v)$ is realisable at $\varphi(p)$ on $H$. 
 \end{cor}
 
@@ -356,7 +356,7 @@ The chart $(U, \varphi)$ is a local diffeomorphism at $p$. This means that we ca
 Now we want to connect realisability on manifold with derivability in normed spaces. 
 
 \begin{lem}\label{lem:reduceNormedSpaceDerivable}
-Let $M$ be an $n$-manifold with $n > 0$ with the model with corners $I \colon H \to E$.  
+Let $M$ be a $\Cn{n}$ manifold with $n > 0$ with the model with corners $I \colon H \to E$.  
 Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
 Then $v$ is realisable at $p$ if and only if $\derivat{(I \circ \varphi)}{p}(v)$ is derivable within $I(H)$ at $I(\varphi(p))$.
 \end{lem}
@@ -402,7 +402,7 @@ We get
 Now let us prove these same things about inward pointing vectors: 
 
 \begin{lem}
-Let $M$ and $M'$ be two $n$-manifolds for $n > 0$, potentially over different model spaces. 
+Let $M$ and $M'$ be two $\Cn{n}$ manifolds for $n > 0$, potentially over different model spaces. 
 Take $p \in M$ and $v \in \tanspace{p}{M}$. 
 Let $f \colon M \to M'$ be a partial $n$-diffeomorphism such that $p$ lies in its source.
 Then $v$ is inward pointing at $p$ if and only if $\derivat{f}{p}(v)$ is inward pointing at $f (p)$.
@@ -433,7 +433,7 @@ v \in \derivat{f}{p}(\{v \in \tanspace{p}{M} \mid v \text{ is realisable} \}).
 \end{proof}
 
 \begin{cor}\label{cor:inwardPointingIffChart}
-Let $M$ be an $n$-manifold with $n > 0$ over the model space $H$. Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
+Let $M$ be a $\Cn{n}$ manifold with $n > 0$ over the model space $H$. Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
 Then $v$ is inward pointing at $p$ on $M$ if and only if $\derivat{\varphi}{p}(v)$ is inward pointing at $\varphi(p)$ on $H$. 
 \end{cor}
 
@@ -444,7 +444,7 @@ This is analogous to that of Corollary \ref{cor:invariantUnderChartsRealisable}.
 Again, we want to reduce this to inward pointing vectors in normed spaces: 
 
 \begin{lem}\label{lem:inwardPointingIffNormedSpace}
-Let $M$ be an $n$-manifold with $n > 0$ with the model with corners $I \colon H \to E$.  
+Let $M$ be a $\Cn{n}$ manifold with $n > 0$ with the model with corners $I \colon H \to E$.  
 Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
 Then $v$ is inward pointing at $p$ if and only if $\derivat{(I \circ \varphi)}{p}(v)$ is inward pointing within $I(H)$ at $I(\varphi(p))$.
 \end{lem}
@@ -971,7 +971,7 @@ So $p \in \interior{C}$ which is a contradiction to $p \in \boundary C$.
 \end{proof}
 
 \begin{cor}[Currently not formalised in Lean]\label{cor:notRealisableOfInwardPointing}
-Let $M$ be an $n$-manifold with $n > 0$. Let $p \in \boundary M$ and $v \in \tanspace{p}{M}$ inward pointing. 
+Let $M$ be a $\Cn{n}$ manifold with $n > 0$. Let $p \in \boundary M$ and $v \in \tanspace{p}{M}$ inward pointing. 
 Then $-v$ is not realisable. 
 \end{cor}
 \begin{proof}
