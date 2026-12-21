@@ -185,7 +185,15 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
     · intro p ⟨_, hp, _⟩
       simp_rw [curry_apply, γ, (hα _ hp.1.1 t₀ (mem_of_mem_nhdsWithin (self_mem_Ici) hs)).1,
         PartialEquiv.left_inv (extChartAt I x₀) hp.2]
-    · sorry
+    · apply ContinuousOn.comp' (continuousOn_extChartAt_symm x₀)
+      · intro ⟨x', t'⟩ ⟨hx', ht'⟩
+        refine (hα (extChartAt I x₀ x') hx'.1.1 t' (hεs ht').1).2.2.2.comp₂ ?_
+            ((continuousOn_extChartAt _  _ hx'.2).comp continuous_fst.continuousWithinAt
+            (fun x hx ↦ hx.1.2)) continuous_snd.continuousWithinAt
+        intro ⟨x, t⟩ ⟨hx, ht⟩
+        exact ⟨by simp, Ico_subset_Ici_self ht⟩
+      · intro ⟨x, t⟩ ⟨hx, ht⟩
+        exact hf' (extChartAt I x₀ x) hx.1.2 t (hεs ht).2
 
 @[expose]
 noncomputable def LocalRightFlowAt [CompleteSpace E]

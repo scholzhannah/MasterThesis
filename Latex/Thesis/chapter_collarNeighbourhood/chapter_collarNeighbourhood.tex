@@ -7,11 +7,18 @@ The theorem we want to prove is:
 \begin{thm}[Smooth Collar Neighbourhood Theorem]\label{thm:smoothCollarNeighbourhood}
 Let $E$ be complete and finite dimensional. 
 Let $M$ be a Hausdorff and $\sigma$-compact $\Cn{n + 1}$-manifold. 
-Additionally, assume that $\boundary M$ is a $\Cn{n}$ manifold (e.g.\ that $M$ has no corners).
+Additionally, assume that $\boundary M$ is an embedded $\Cn{n}$ manifold (e.g.\ that $M$ has no corners).
 Then there is a $\Cn{n}$ embedding $\varPhi \colon \boundary M \times [0, 1) \to M$ with $\varPhi (p, 0) = p$ for all $p \in \boundary M$. 
 \end{thm}
 
-\todo[inline]{outline the proof here}
+To do this we first construct an inward pointing vector field on the manifold. 
+Then we define the maximal flow of that vector field and use the flow to construct the desired embedding. 
+
+Like we did in Section \ref{sec:smootheness}, we will mostly sketch the arguments for smoothness in remarks. 
+We do this to clearly differentiate which parts of the proof rely on this section and which parts do not. 
+Everything that is stated as a lemma or theorem (except for Theorem \ref{thm:smoothCollarNeighbourhood} above), can be directly formalised from the work done for this thesis.
+The formalisation of these results was simply not completed for a lack of time. 
+On the contrary, the smoothness results stated in remarks and Theorem \ref{thm:smoothCollarNeighbourhood} rely on Section \ref{sec:smootheness} and thus their formalisation will require considerably more work. 
 
 \section{Inward Pointing Vector Fields}\label{sec:inwardPointingVectorField}
 
@@ -245,6 +252,8 @@ However, in Lean we want to avoid unnecessary side conditions to minimise all th
 
 \section{Existence of Flows}
 
+\todo[inline]{This section is still missing some Lean code. }
+
 In this section, we want to prove the existence of a smooth maximal flow on a manifold with corners with an inward pointing vector field. 
 Not all of the presented mathematics in this section has been formalised for time reasons and we will be careful to indicate when material has not been formalised. 
 Additionally, this means that the Lean definition presented in this section have not been as thoroughly tested for usability as those in other sections. 
@@ -287,7 +296,7 @@ Now let us prove that local right-sided flows exist:
 \begin{lem}[Existence of Right Local Induced Flows, Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
 Let $x_0 \in M$. 
 Assume that $E$ is a complete space, $v \colon M \to \tanbun{M}$ is a vector field that is continuously differentiable at $x_0$ and $v(x_0)$ is inward pointing. 
-Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local induced flow. 
+Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a continuous function $\gamma \colon u \times [t_0, t_0 + \varepsilon) \to M$ such that $\gamma$ is a local induced flow. 
 \end{lem}
 
 \begin{proof}
@@ -371,7 +380,7 @@ For simplicity, set $D \coloneq \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t
 Next let us show that $D$ is a flow domain.
 Take $p \in M$ and assume that $D_p = \{t \in \bR \mid (p, t) \in D\}$ is non-empty. 
 Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
-We also get that $D_p = [t_0, t_0 t \delta)$ which is connected. 
+We also get that $D_p = [t_0, t_0 + \delta)$ which is connected. 
 
 Additionally, for all $p$ such that $D_p$ is non-empty, $\gamma(p, t_0) = p$. 
 Indeed, take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
@@ -385,7 +394,7 @@ We get
 \end{split}
 \end{equation*}
 
-Last, we need to show that $\gamma_p \colon \{t \in \bR \mid (p, t) \in D\} \to M, t \mapsto \gamma (p, t)$ is an integral curve for all $p \in M$. 
+We also need to show that $\gamma_p \colon \{t \in \bR \mid (p, t) \in D\} \to M, t \mapsto \gamma (p, t)$ is an integral curve for all $p \in M$. 
 Let $p \in \inv{(I \circ \varphi_{x_0})} (u)$ and $t \in [t_0, t_0 + \delta)$. 
 
 We fix the name $\tau_{a, b} \coloneq I \circ \varphi_b \circ \inv{(I \circ \varphi_a)}$ for the transition maps. 
@@ -409,14 +418,24 @@ Then we have
 where in (2) we used the derivative condition on $g$. 
 In (3) we unfolded the definition of $f$. 
 In $(4)$ we used the definition of $\psi$ and that $\inv{(I \circ \varphi)}(g(I(\varphi_{x_0}(p)), t)) = \gamma_p(t)$.
-This finishes the proof. 
+
+Last, we need to show that $\gamma$ is continuous. 
+Since $\inv{(I \circ \varphi_{x_0})} \colon (I \circ \varphi_{x_0})(U_{x_0}) \to M$ is continuous, it suffices to show that 
+
+\begin{equation*}
+u \times [t_0, t_0 + \varepsilon) \to E, (x, t) \mapsto g(I(\varphi_{x_0}(x)), t)
+\end{equation*}
+
+is continuous and that the above function sends $u \times [t_0, t_0 + \varepsilon)$ to $(I \circ \varphi_{x_0})(U_{x_0})$. 
+The second fact holds by the definition of $u$. 
+Since $g$ and $I \circ \varphi_{x_0}$ are continuous, this finishes the proof. 
 \end{proof}
 
 A version of the lemma was already in \mathlib for points in the interior: 
 
 \begin{lem}[Existence of Two-Sided Local Induced Flows in the Interior, \cite{Winston2026PR}]\label{lem:existenceTwoSidedLocalFlowManifold}
 Let $x_0 \in \interior{M}$, $E$ be complete and let $v \colon M \to \tanbun{M}$ be a vector field that is continuously differentiable at $x_0$. 
-Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a local induced flow $\gamma \colon u \times (t_0 - \varepsilon, t_0 + \varepsilon) \to M$. 
+Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a continuous local induced flow $\gamma \colon u \times (t_0 - \varepsilon, t_0 + \varepsilon) \to M$. 
 \end{lem}
 \begin{proof}
 Analogous to the lemma above using Lemma \ref{lem:existenceLocalFlowOpenSet}. 
@@ -607,7 +626,7 @@ However, this is a contradiction to $b$ being the supremum.
 We now want to show that local induced flows at the same $t_0$ are compatible to then define the maximal flow. 
 Before that, we show that integral curves agree on all types of intervals.
 
-\begin{lem}\label{lem:integralCurvesUnique}
+\begin{lem}[Currently not formalised in Lean]\label{lem:integralCurvesUnique}
 Assume that $E$ is a complete space and $M$ is Hausdorff.
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field and let $I \subseteq \bR$ be an interval and $t_0 \in I$. 
 If $\gamma_1 \colon I \to M$ and $\gamma_2 \colon I \to M$ be two integral curves with $\gamma_1 (t_0) = \gamma_2 (t_0)$, then $\gamma_1$ and $\gamma_2$ agree on their domains. 
@@ -628,7 +647,7 @@ Then we are back in the case in which $t_0$ lies in the interior of domain.
 This finishes the proof. 
 \end{proof}
 
-\begin{lem}\label{lem:localFlowsAgree}
+\begin{lem}[Currently not formalised in Lean]\label{lem:localFlowsAgree}
 Assume that $E$ is a complete space and that $M$ is Hausdorff. 
 Let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
 Take $t_0 \in \bR$. 
@@ -684,7 +703,7 @@ Some sources such as \cite{Lee2006} define a \emph{global flow} as a local induc
 Here, we are only requiring totality on $M$, not on $\bR$. 
 \end{rem}
 
-\begin{lem}\label{lem:maximalFlowIsFlow}
+\begin{lem}[Currently not formalised in Lean]\label{lem:maximalFlowIsFlow}
 Let $E$ be complete and $M$ Hausdorff. 
 Additionally, let $v \colon M \to \tanbun{M}$ be a continuously differentiable inward pointing vector field. 
 Then the maximal induced flow $\fF \colon \fD \to M$ is a total induced flow. 
@@ -731,13 +750,24 @@ Then again
 \end{equation*}
 \end{proof}
 
+\begin{lem}[Currently not formalised in Lean]\label{lem:continuousTotalFlow}
+Let $E$ be a complete space, $M$ Hausdorff and $v \colon M \to \tanbun{M}$ a continuously differentiable inward pointing vector field. 
+Then the maximal induced flow $\fF \colon \fD \to M$ is continuous. 
+\end{lem}
+
+\begin{proof}
+Let $(p, t) \in \fD$. 
+Then by Lemmas \ref{lem:localFlowsAgree}, \ref{lem:existenceFlowManifold} and \ref{lem:existenceTwoSidedLocalFlowManifold}, there is a continuous flow $f \colon D \to M$ such that $D$ is a neighbourhood of $(p, t)$ in $\fD$ and $\restrict{F}{D} = f$.
+Indeed, if $p \in \interior{M}$, we can use Lemma \ref{lem:existenceTwoSidedLocalFlowManifold} and otherwise we use Lemma \ref{lem:existenceFlowManifold} which gives a neighbourhood by Lemma \ref{lem:interiorPointOfLeftIntegralCurve}. 
+
+$f = \restrict{F}{D}$ is continuous at $(p, t)$ and thus so is $\fF$. 
+\end{proof}
+
 \begin{rem}\label{rem:totalFlowSmooth}
 Since there is a local smooth flow at every point as discussed in Remark \ref{rem:localFlowsManifoldSmooth}, the maximal flow will also be smooth as it agrees with one of these flows locally.
 \end{rem}
 
-Now we can work on deriving the Collar Neighbourhood Theorem from this statement. 
-
-\begin{lem}
+\begin{lem}[Currently not formalised in Lean]
 Let $E$ be complete and $M$ Hausdorff. 
 Take a vector field $v \colon M \to \tanbun{M}$ that is continuously differentiable and inward pointing. 
 Then the range of the maximal induced flow $\fF(\fD)$ at $t_0$ is a neighbourhood of $\boundary M$. 
@@ -756,6 +786,10 @@ which finishes the proof.
 \end{proof}
 
 \section{Collar Neighbourhoods}
+
+Now we can finally prove the Collar Neighbourhood version. Nothing in this section has been formalised. 
+
+We start with a version that does not require smoothness. 
 
 \begin{thm}[Rough Collar Neighbourhood Theorem]
 Assume that $E$ is a complete finite dimensional space and that $n > 1$. 
@@ -824,17 +858,103 @@ If we proved the smoothness results in Section \ref{sec:smootheness}, then we co
 
 \begin{proof}[Proof of Theorem \ref{thm:smoothCollarNeighbourhood}]
 We go through the proof of the Rough Collar Neighbourhood Theorem and modify it slightly so that all the maps are smooth. 
-Since the chosen continuous vector field $v \colon M \to \tanbun{M}$ is inward pointing and thus non-zero on the boundary by \ref{lem:nonZeroOfInwardPointingBoundary}, we may shrink the neighbourhoods $u_p$, so that $v$ is non-zero on them.
-\todo[inline]{It needs to be nonzero on the image under the flow} 
-First, we can choose a $\Cn{n + 1}$ partition of unity $(\psi_p)_{p \in \boundary M}$ which means that we can assume $\delta$ to be $\Cn{n + 1}$. 
-$\fF$ is $\Cn{n}$ by Remark \ref{rem:totalFlowSmooth}. 
-Thus $\varPhi$ is also $\Cn{n}$. 
-Last, $\varPhi$ is an immersion 
-\todo[inline]{Lee 9.20}
+We follow \cite{Lee2006} Theorem 9.20 (Flowout Theorem). 
+
+We first show that $\varPhi$ is an immersion. 
+We start by showing that the derivative of $\fF$ is injective at $(p, 0)$ for all $p \in \boundary M$.
+Since $\boundary M$ is an embedded submanifold, the map 
+
+\begin{equation*}
+\fF \colon \boundary M \times \{0\} \to M 
+\end{equation*}
+
+is also an embedding. 
+Thus the derivative 
+
+\begin{equation*}
+\derivat{\fF}{(p, 0)} \colon \tanspace{D}{(p, 0)} = \tanspace{\boundary M}{p} \oplus \tanspace{D_p}{0} \to \tanspace{M}{(p, 0)}
+\end{equation*}
+ 
+is the identity on the component $\tanspace{\boundary M}{p}$. 
+By definition of the flow the component on $\tanspace{D_p}{0}$ is $v(\fF(p, 0)) = v(p)$ which by assumption is inward pointing and thus not tangent to $\boundary M$. 
+Therefore, the component vectors of $\derivat{\fF}{(p, 0)}$ are linearly independent and it is injective. 
+Now we show that the derivative is also injective at other points.
+So let $(p, t) \in \fD$. 
+Let $s \times I \subseteq \fD$ be a neighbourhood of $(p, 0)$ such that for all $(q, s) \in s \times I$, we get that $(q, s + t)$ is still in $\fD$. 
+This exists because of Lemma \ref{lem:existenceFlowManifold}. 
+Then the following diagram commutes
+
+\begin{equation*}
+\begin{tikzcd}
+s \times I \arrow[r, "\tau_{t_0}"] \arrow[d, "\fF"] & s \times (I + t_0) \arrow[d, "\fF"] \\
+\fF(s \times I) \arrow[r, "\fF_{t_0}"] & M 
+\end{tikzcd}
+\end{equation*}
+
+by Lemma \ref{lem:integralCurvesUnique}. Here, $\tau_{t_0} \colon s \times I \to s \times (I + t_0), (q, s) \mapsto (q, s + t_0)$ is a translation. 
+Here, $\tau_{t_0}$ and $\fF_{t_0}$ are diffeomorphisms onto their images, so in the commutative diagram 
+
+\begin{equation*}
+\begin{tikzcd}
+\tanspace{(p, 0)}{(s \times I)} \arrow[r, "\derivat{\tau_{t_0}}{(p, 0)}"] \arrow[d, "\derivat{\fF}{(p, 0)}"] & \tanspace{(p, t)}{(s \times (I + t_0))} \arrow[d, "\derivat{\fF}{(p, t)}"] \\
+\tanspace{p}{\fF(s \times I)} \arrow[r, "\fF_{t_0}"] & \tanspace{p}{M} 
+\end{tikzcd}
+\end{equation*}
+
+both horizontal maps are isomorphisms. 
+We showed above that the left map is injective, therefore so is the right map. 
+Thus $\fF$ is an immersion and therefore a $\Cn{n}$-diffeomorphism onto its image.
+
+Next, we can choose a $\Cn{n + 1}$ partition of unity $(\psi_p)_{p \in \boundary M}$ which means that we can assume $\delta$ to be $\Cn{n + 1}$. 
+Since $\fF$ is a $\Cn{n}$-diffeomorphism onto its image, so is $\varPhi$ since the existence of a smooth inverse is easy to see. 
+This finishes the proof. 
+\begin{comment}
+Last, we need to show that $\varPhi$ is an immersion.
+We first show this for $t = 0$. 
+Let $p \in \boundary M$, then
+\begin{equation*}
+\begin{split}
+\derivat{\varPhi}{(p, 0)} &= \derivat{((q, t) \mapsto \fF(q, t \delta(q)))}{(p, 0)} \\
+&= \restrict{\partial_q}{(p, 0)} (\fF(q, t \delta(q))) \oplus \restrict{\partial_t}{(p, 0)} (\fF(q, t \delta(q))) \\
+&= \left( (\partial_1 \fF) (p, 0 \delta (p)) + (\partial_2 \fF)(p, 0 \delta(p))(0 \delta'(p))\right) \oplus (\partial_2 \fF) (p, 0 \delta(p)) \delta (p) \\
+&\stackrel{(1)}{=} \left( (\partial_1 \fF) (p, 0) + 0 \right) \oplus v(\fF(p, 0)) \\
+&= (\partial_1 \fF) (p, 0) \oplus v(p)
+\end{split}
+\end{equation*}
+
+where in (1) we used that the derivative of $\fF$ in the second variable agrees with the vector field. 
+Since $\boundary M$ is an embedded submanifold, the map 
+
+\begin{equation*}
+\fF \colon \boundary M \times \{0\} \to M 
+\end{equation*}
+
+is also an embedding. 
+Thus the derivative 
+
+\begin{equation*}
+\partial_1 \fF \colon \boundary M \times \{0\} \to M 
+\end{equation*}
+
+is also an embedding. 
+Therefore we have that 
+
+\begin{equation*}
+\derivat{\varPhi}{(p, 0)} \colon \tanspace{(\boundary M \times [0, 1))}{(p, 0)} = \tanspace{\boundary M}{p} \oplus \tanspace{[0, 1)}{0} \to \tanspace{M}{(p, 0)}
+\end{equation*}
+
+is an embedding on the first component and $v$ on the second component. 
+The vector field $v$ is inward pointing and thus not tangent to $\boundary M$. 
+Therefore, the component vectors of $\derivat{\varPhi}{(p, 0)}$ are linearly independent and it is injective.
+
+Now we need to show the same for $t$ not equal to zero. 
+So let $p \in \boundary M$ and $0 \le t < \delta(p)$. 
+Then the square 
+\end{comment}
 \end{proof}
 
 \begin{rem}
 Note the drop in regularity in this theorem. 
 One can get a $\Cn{n + 1}$ embedding by approximating the embedding above using e.g.\ Corollary 4.4 in \cite{Munkres1963}. 
-That means that every $\Cn{n}$-manifold for $n \ge 2$ admits a $\Cn{n}$ collar neighbourhood.  
+That then proves that every $\Cn{n}$-manifold for $n \ge 2$ admits a $\Cn{n}$ collar neighbourhood.  
 \end{rem}
