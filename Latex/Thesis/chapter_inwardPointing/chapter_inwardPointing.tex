@@ -4,7 +4,7 @@ Defining the notion of inward pointing vectors in manifolds with corners is subs
 
 Here is a common definition for manifolds with boundary without corners:
 
-\begin{defi}[Inward Pointing, \cite{Lee2006} p.\ 136]\label{defi:InwLee1}
+\begin{defi}[Inward Pointing, {\cite[p.\ 136]{Lee2006}}]\label{defi:InwLee1}
     Let $M$ be a smooth manifold with boundary without corners. Let $p \in M$. Then $v \in \tanspace{p}{M} \setminus \tanspace{p}{\boundary M}$ is inward pointing if and only if there is an $\varepsilon > 0$ and a smooth curve $\gamma \colon [0, \varepsilon) \to M$ such that $\gamma (0) = p$ and $\gamma' (0) = v$.
 \end{defi}
 
@@ -14,7 +14,7 @@ The existence of the $\gamma \colon [0, \varepsilon) \to M$ by itself characteri
 
 So for manifolds with corners we either need a completely new definition that intrinsically excludes the vectors tangent to the boundary or we need a definition of realisability and a way to exclude the tangent vectors. 
 
-\section{Definitions intrinsically excluding vectors tangent to boundary}
+\section{Definitions Intrinsically Excluding Vectors Tangent to Boundary}
 
 We first tried the first option and considered these candidates for definitions which we either came up with ourselves or found in the literature: 
 
@@ -49,7 +49,7 @@ Unfortunately, this definition doesn't exclude vectors tangent to the boundary:
 
 Then we found a definition by \citeauthor{Melrose1996} of inward pointing vector fields. Here is an adapted version for individual vectors:  
 
-\begin{defi}[Inward Pointing, adapted from \cite{Melrose1996} Definition 1.13.10]\label{defi:InwMelrose}
+\begin{defi}[Inward Pointing, adapted from {\cite[Definition 1.13.10]{Melrose1996}}]\label{defi:InwMelrose}
     Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if $\direcderiv{v}f (p) \ge 0$ for every non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$. 
 \end{defi}
 
@@ -86,7 +86,7 @@ This definition however does give the correct notion for smooth vector fields wh
 
 Lastly, here is another popular definition that falls into this category: 
 
-\begin{defi}[Inward Pointing, e.g.\ \cite{Joyce2009} Definition 2.2]
+\begin{defi}[Inward Pointing, e.g.\ {\cite[Definition 2.2]{Joyce2009}}]
     Let $M$ be a smooth manifold with corners. 
     Let $p \in M$ be a corner point of codimension $k$, i.e.\ let there be a chart $(U, \varphi)$ with $U \subseteq \bR^n_k = [0, \infty)^k \times \bR^{n - k}$ such that $0 \in U$ and $\varphi(U) = p$. 
     Then a vector $v \in \tanspace{p}{M}$ is inward pointing if and only if it is in $\derivat{\varphi}{0} ((0, \infty)^k \times \bR^{n - k})$ where $\derivat{\varphi}{0} \colon \bR^n = \tanspace{0}{\bR^n_k} \to \tanspace{p}{M}$.
@@ -95,7 +95,7 @@ Lastly, here is another popular definition that falls into this category:
 This definition is of course correct, however it depends on a choice of chart. 
 In \mathlib definitions are generally preferred to not depend on choices. \todo{Why exactly? Reference?} Additionally, it only work for models with corners of the form $\bR^n_k$. For \mathlib we would need to characterise inward pointing vector in general model spaces. We will come back to this later. 
 
-\section{Definitions through realisability}
+\section{Definitions Through Realisability}
 
 After failing to find a usable definition intrinsically excluding vectors tangent to the boundary, we moved on to defining realisable vectors.
 Where, as mentioned above, we want a realisable vector to be one that is either inward pointing or tangent to the boundary. 
@@ -138,7 +138,7 @@ Motivated by discussions of cones in convex sets in \cite{Rockafellar1998}, we d
 
 We first need the following definition:
 
-\begin{defi}[Contingent Tangent Cone, \cite{Aubin1990} after Definition 4.1.1]
+\begin{defi}[Contingent Tangent Cone, {\cite[after Definition 4.1.1]{Aubin1990}}]
     Let $E$ be a normed vector space, $K \subset E$ and $x \in \closure{E}$. 
     Then the \emph{contingent tangent cone} to $K$ at $x$ is the set of all $v \in E$ such that there is a sequence of scalars $c \colon \bN \to \bR_\ge$ and a sequence of vectors $d \colon \bN \to E$ such that 
     \begin{enumerate}
@@ -150,7 +150,7 @@ We first need the following definition:
 \end{defi}
 
 In \mathlib this is referred to as \lstinline|posTangentConeAt|.
-In the following we will only consider contingent tangent cones to convex sets for which the contingent tangent cone agrees with other notions of tangent cones such as the Clarke tangent cone (\cite{Aubin1990} Proposition 4.2.1). \todo{Is convexity enough?}
+In the following we will only consider contingent tangent cones to convex sets for which the contingent tangent cone agrees with other notions of tangent cones such as the Clarke tangent cone (\cite[Proposition 4.2.1]{Aubin1990}). \todo{Is convexity enough?}
 Thus we will refer to it simply as the tangent cone. 
 
 This captures exactly our notion of realisable: intuitively, the tangent cone $\tancone{K}{x}$ is composed of all vectors at $x$ that are either inward pointing or tangent to $K$. 
@@ -187,7 +187,7 @@ So we can take the ``sensible notion'' in Remark \ref{rem:realcond2} to mean tha
 Now let us consider possibilities for the definition of realisability.
 The first was already provided to us in Definition \ref{defi:InwLee1}: 
 
-\begin{defi}[Realisability, \cite{Lee2006} p.\ 136]
+\begin{defi}[Realisability, {\cite[p.\ 136]{Lee2006}}]
     Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is \emph{realisable} if and only if there is an $\varepsilon > 0$ and a smooth curve $\gamma \colon [0, \varepsilon) \to M$ such that $\gamma (0) = p$ and $\gamma' (0) = v$.
 \end{defi}
 
@@ -314,7 +314,7 @@ def inwardPointing {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   v ∈ interior {w | derivableWithinAt s p w}
 \end{lstlisting}
 
-\section{Preservation under charts}
+\section{Preservation Under Charts}
 
 First, we want to show that realisability is preserved under charts. 
 We show this more generally for partial diffeomorphisms. 
@@ -473,7 +473,7 @@ v \in \{w \in E \mid w \text{ is derivable within } I(H) \text{ at } I(p)\}
 by Lemma \ref{lem:reduceNormedSpaceDerivable}.
 \end{proof}
 
-\section{Equivalence with tangent cone on model space}
+\section{Equivalence with Tangent Cone on Model Space}
 
 We now need to show that this definition of realisability does indeed equal our desired notion of being in the tangent cone. 
 
@@ -803,7 +803,7 @@ Then $\derivCone{p}{C} = \tancone{p}{C}$.
 This is a combination of the two previous lemmas. 
 \end{proof}
 
-\section{More on cones}
+\section{More on Cones}
 
 There are some additional statements about cones which we will need later on. 
 

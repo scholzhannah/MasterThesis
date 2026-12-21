@@ -25,7 +25,7 @@ More topics:
 To define $\Cn{n}$ functions on manifolds with corners, we will need a definition of continuous differentiability on non-open sets. 
 For example, \cite{Lee2006} does this as follows: 
 
-\begin{defi}[Continuous Differentiability, \cite{Lee2006} p.\ 645]
+\begin{defi}[Continuous Differentiability, {\cite[p.\ 645]{Lee2006}}]
 Let $A \subseteq \bR^n$ be an arbitrary subset and let $f \colon A \to \bR$ be a function. Let $m \in \bN \cup {\infty}$. 
 We say that $f$ is \emph{$m$-times continuously differentiable} on $A$ if for every $x \in A$ there is a neighbourhood $U_x \subseteq \bR^n$ of $x$ and an $m$-times continuously differentiable function $f_x \colon U_x \to \bR$ such that $f_x$ and $f$ agree on $U_x \cap A$. 
 \end{defi}
@@ -131,3 +131,5 @@ We say that $f$ is \emph{$n$-times continuously differentiable on $s$} if it is 
 In \mathlib we express that $f$ is $n$-times continuously differentiable within $s$ at $x$ by writing \lstinline|ContDiffWithinAt n f s x|. 
 
 When talking about continuous differentiability of a function $f \colon E \to F$ on a set $s$, we will often be talking about continuously differentiability of $f \colon s \to F$ instead. 
+
+\section{Differential Geometry}\label{sec:prereqsDifferentialGeometry}

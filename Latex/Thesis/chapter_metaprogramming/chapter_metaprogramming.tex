@@ -1,1 +1,179 @@
-\chapter{Metaprogramming}
+\chapter{Elaborators and Delaborators for Differential Geometry}
+
+\emph{Elaboration} refers to the process of turning syntax that the users writing code see into a representation that is internally useful to the compiler
+\parencites[Chapter 7]{MetaprogrammingInLean}{deMoura2015}. 
+An \emph{elaborator} is then a piece of code that adds new such syntax.
+Here, we want to discuss term elaboration, i.e.\ elaboration of syntax for terms as opposed to commands.
+
+A \emph{delaborator} is essentially the opposite of an elaborator: it turns an internal representation into syntax that is easy to read for the user. 
+This is a part of a process called \emph{pretty-printing} which encompasses all parts of outputting information to the user in a readable way including delaboration but also for example formatting \cite[Chapter 12]{MetaprogrammingInLean}.
+
+Let us first discuss why we want to use elaborators for differential geometry. 
+
+\section{Use Case in Differential Geometry}
+
+As discussed in Section \ref{sec:prereqsDifferentialGeometry}, \mathlib uses models with corners $I \colon H \to E$ to make the map from the model space $H$ into the normed space $E$ explicit. 
+In textbooks, $H$ is normally just a subset of the normed space $E$ and thus the corresponding model with corners is just the inclusion. 
+\mathlib's model with corner generalises this and thus gives more flexibility. 
+Similarly as in the textbook, the model with corners is often clear from the context. 
+
+For example, in normed spaces, the model with corners is just the identity and in the euclidean half space or quadrant it is the inclusion. 
+Additionally, a lot of lemmas simply have one model with corners present in the context which is to be used. 
+
+Thus, we want to avoid having to specify the model with corners all the time. 
+Lean has multiple ways to avoid excessive writing of variables. 
+Let us consider an example: in Lean, the definition of continuity has the following form: 
+
+\begin{lstlisting}
+structure Continuous {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] (f : X → Y) : Prop := 
+  /- Definition omitted.-/
+\end{lstlisting}
+
+We see that continuity has as variables the spaces $X$ and $Y$, a topology on them respectively and the function $f$. 
+Of course, on paper we simply write ``$f$ is continuous''. 
+Lean also facilitates this: in Lean we can simply write \lstinline|Continuous f|. 
+This is realised in two ways: first, \lstinline|X| and \lstinline|Y| are \emph{implicit variables} which is denoted with the curly brackets. 
+Implicit variables are determined from the other variables. 
+In this case, \lstinline|X| and \lstinline|Y| can be figured out from the type \lstinline|X → Y| of \lstinline|f|. 
+So if we specify \lstinline|f|, we can omit \lstinline|X| and \lstinline|Y|. 
+
+Second, \lstinline|TopologicalSpace X| and \lstinline|TopologicalSpace Y| are \emph{instance implicit parameters}.
+This is expressed with the square brackets.  
+Here, Lean uses \emph{typeclass inference}, a search algorithm, to determine these parameters \cite{Baanen2022, Ulrich2020}. 
+If we already know that we should be looking for topologies on \lstinline|X| and \lstinline|Y|, these can be found quickly. 
+
+Now, let us look at possible applications in differential geometry in \mathlib. 
+For example, let us look at the definition of differentiability: 
+
+\begin{lstlisting}
+def MDifferentiable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) {M : Type*} [TopologicalSpace M]
+    [ChartedSpace H M] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+    {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners 𝕜 E' H') {M' : Type*}
+    [TopologicalSpace M'] [ChartedSpace H' M'] (f : M → M') : Prop := 
+  /- Definition omitted.-/
+\end{lstlisting}
+
+This definition has a lot of variables, so it is important that we do not have to write all of them. 
+We see that it already makes use of implicit and instance implicit variables. 
+However, when we say that a function $f$ between manifolds $M$ and $M'$ over models with corners $I$ and $I'$, we have to write \lstinline|MDifferentiable I I' f| specifying the models with corners explicitly. 
+Since on paper we would simply write ``$f$ is differentiable'', we also want to be able to do this in Lean. 
+
+Let us now discuss why making the models with corners implicit or instance implicit does not work.
+First, we see that the variables \lstinline|I| and \lstinline|I'| do not appear in any of the parameters of the definition or their types.
+Thus there would be no way to determine the models with corners as implicit parameters. 
+
+Next let us consider what would happen if we were to make them instance implicit. 
+Then in particular no explicit parameter (i.e.\ a parameter in round brackets) makes reference to the variables \lstinline|𝕜|, \lstinline|E|, \lstinline|E'|, \lstinline|H| and \lstinline|H'| any more. 
+They are however still references in the instance implicit parameters. 
+So in theory, we could figure out these parameters using typeclass inference and then get the implicit variables from this. 
+In practice, trying to find these instances when some or all of the involved variables are not known is very inefficient.
+So, by default typeclass inference only runs when all variables are known which is not the case here. 
+
+We could overwrite this default and let typeclass inference run without the unknown parameters. 
+However, in this case this would affect all of \lstinline|𝕜|, \lstinline|E|, \lstinline|E'|, \lstinline|H| and \lstinline|H'| and thus typeclass inference would have no information use and thus would be very slow. 
+Another option would be to make all of these variables explicit but in this case we would fail our goal of reducing the amount of explicit variables. 
+
+The solution in \mathlib is that \citeauthor{Massot2026} have written an algorithm \lstinline|findModel| which determines the model with corners \cite{Massot2026}. 
+This algorithm covers all instances of models with corners that are currently defined in \mathlib. 
+There are some ambiguous cases: for example, for the product of two normed spaces $E \times F$ the options for a model of corners are the identity $\id_{E \times F} \colon E \times F \to E \times F$ or the product of the identities on both components $\id_E \times \id_F \colon E \times F \to E \times F$. 
+One of these would be implemented as a trivial model of corners and the other as the product model of corners and so they do not agree by definition.
+The algorithm does not cover these ambiguity. 
+
+Using this algorithm, we can then define elaborators for shorter notation. 
+For example, \mathlib has the elaborator \lstinline|MDiff| for \lstinline|MDifferentiable| which allows us to write \lstinline|MDiff f| instead of \lstinline|MDifferentiable I I' f|. 
+There is a corresponding delaborator which allows Lean to also use \lstinline|MDiff| in its output for example in the infoview. 
+
+We will now discuss the concrete implementation of the elaborators and delaborators that were written for this thesis. 
+
+\section{Elaborators}
+
+At the start of writing this thesis \mathlib was still missing elaborators for \lstinline|UniqueMDiffOn| and \lstinline|UniqueMDiffWithinAt|. 
+Both of them are similar. 
+We discuss \lstinline|UniqueMDiffOn| in detail. 
+
+The predicate \lstinline|UniqueMDiffOn| expresses that a set $s$ in a manifold $M$ admits unique derivatives, i.e.\ that a function on the set $s$ cannot have two different derivatives. 
+In Lean, it is given like this: 
+
+\begin{lstlisting}
+def UniqueMDiffOn {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) {M : Type*} [TopologicalSpace M]
+    [ChartedSpace H M] (s : Set M) : Prop := 
+  /- Definition omitted.-/ 
+\end{lstlisting}
+
+Again, we see that to say that a set $s$ admits unique derivatives, we need to write \lstinline|UniqueMDiffOn I s| and we again would like to omit the model with corners \lstinline|I|. 
+
+We want to implement the algorithm as follows: 
+
+\begin{algorithm}
+\DontPrintSemicolon
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}\SetKwFunction{Elaborate}{Elaborate}\SetKwFunction{FindModel}{FindModel}\SetKwFunction{InferType}{InferType}\SetKw{ThrowError}{throw error}
+\Input{Code of the form \lstinline|UniqueMDiff[s]|}
+\Output{A representation using \lstinline|UniqueMDiffOn|}
+\lstinline|es| $\gets$ \Elaborate{\lstinline|s|}\;
+\lstinline|estype| $\gets$ \InferType{\lstinline|es|}\;
+\eIf{\textup{\texttt{estype}} is of the form \textup{\texttt{Set $\alpha$}}}{
+    \textup{\texttt{I}} $\gets$ \FindModel{\textup{\texttt{$\alpha$}}}\;
+    \Return \textup{\texttt{UniqueMDiffOn I es}}\;
+    }{
+    \ThrowError ``\{es\} has type \{estype\} which is not of the form \textup{\texttt{Set $\alpha$}} for some \textup{\texttt{$\alpha$}}.''\;}
+\caption{Elaborator for \texttt{UniqueMDiffOn}}
+\end{algorithm}
+
+where \texttt{Elaborate} denotes the function elaborating terms using all previously defined elaborators. 
+\texttt{InferType} is the function that gives the type of a given term. 
+\texttt{FindModel} is the function \lstinline|findModel| described above which finds a model of corners for a given space. 
+
+Let us now look at the implementation in Lean: 
+
+\begin{lstlisting}[numbers=left]
+scoped elab:max "UniqueMDiff[" s:term "]" : term => do
+  let es ← Term.elabTerm s none
+  let estype : Expr ← inferType es
+  match_expr estype with
+  | Set α =>
+    let I ← findModel α
+    mkAppM ``UniqueMDiffOn #[I, es]
+  | _ => throwError "`{es}` has type `{estype}` which is not of the form `Set α`
+      for some `α`."
+\end{lstlisting}
+
+We go through this line by line. 
+On the first line, we use the keyword \lstinline|elab| to say that we are defining an elaborator.
+Here, \lstinline|scoped| decides that the elaborator (and thus the notation) is only available in the \lstinline|Manifold| namespace, which this elaborator is defined in.
+The \lstinline|max| means that the final notation will be maximally binding, i.e.\ that brackets will never be needed. 
+Then we define what the syntax should look like. 
+It should consist of the strings ``\lstinline|UniqueMDiff[|'' and ``\lstinline|]|'' with a term in the middle which we give the name \lstinline|s| here. 
+Then towards the end of the line we again write \lstinline|term|, to say that the elaborator should output a term. 
+Then we end the line with \lstinline|do| which allows us to easily define a program in a monad \cite{UlrichDoNotation}. 
+The details of this are not important here. 
+
+The next two lines correspond closely to the lines 1 and 2 in the pseudocode. 
+The function \lstinline|Term.elabTerm| corresponds to \texttt{Elaborate}. 
+This function takes an additional argument where we could specify an expected type. 
+We do not want to do that here so we give \lstinline|none|. 
+On the next line we set \lstinline|estype| to be the expression which is the type of \lstinline|es|. 
+Here, \lstinline|inferType| corresponds to the function \texttt{FindModel} in the pseudocode. 
+
+On the next line we do a case distinction. 
+We use \lstinline|match_expr| to match on the shape of an expression. 
+Starting on line 5, we consider the case in which \lstinline|estype| is of the form \lstinline|Set α|. 
+We first set the variable \lstinline|I| to be the result of the function \lstinline|findModel| applied to \lstinline|α| which we discussed above. 
+Then on line 7, we give the output. 
+The function \lstinline|mkAppM| applies the name of a function to an array of variables while trying to fill the implicit variables itself. 
+This is why we only provide the explicit variables \lstinline|I| and \lstinline|es| here. 
+An array is denote using the notation \lstinline|#[...]| in Lean. 
+The two accents \lstinline|``| turns the definition \lstinline|UniqueMDiffOn| into its full name. 
+
+Then on lines $8$ and $9$, we treat the case in which \lstinline|s| is not a set in a type. 
+Then we give out an error message explaining this using \lstinline|throwError|.
+The parts in curly brackets are replaced by the values of the variables. 
+The accents \lstinline|`...`| typeset the enclosed text as code. 
+
+This elaborator now allows us to write \lstinline|UniqueMDiff[s]| instead of \lstinline|UniqueMDiffOn I s|. 
+
+\section{Delaborators}

@@ -1,4 +1,4 @@
-\chapter{Picard-Lindelöf in Closed Sets}
+\chapter{Picard-Lindelöf in Closed Convex Sets}
 
 To prove the existence of integral curve, one needs to solve an ODE in the model space.\todo{expand on this}
 The typical way to do this is via the \emph{Picard-Lindelöf} theorem (also called the \emph{Cauchy-Lipschitz} theorem). 
@@ -21,7 +21,7 @@ However, \mathlib has chosen to not do this as discussed in the referenced secti
 So, if we wanted to extend our functions, we would need to have a theorem that permits this. That theorem is the \emph{Whitney extension theorem}. 
 Here is a shortened version with just the part that we would need: 
 
-\begin{thm}[Whitney Extension Theorem, \cite{Whitney1934} Theorem I]\label{thm:whitneyExtension}
+\begin{thm}[Whitney Extension Theorem, {\cite[Theorem I]{Whitney1934}}]\label{thm:whitneyExtension}
 Let $A \subseteq \bR^n$ be a closed subset, let $m \in \bN \cup \{\infty\}$ and let $f \colon A \to \bR$ \todo{I assume this goes to R???} be an $m$-times continuously differentiable function in the sense of Definition \ref{defi:contDiff}.\todo{Is that acutally the correct sense???}
 Then there is an $m$-times continuously differentiable function $F \colon \bR^n \to \bR$ which agrees with $f$ on $A$. 
 \end{thm}
@@ -36,7 +36,7 @@ The proof consists of two parts: first, we prove the Picard-Lindelöf theorem fo
 Second, we verify that this setting is present in our use case. 
 The following proof is based on the implementation of Picard-Lindelöf for open sets in \mathlib by \citeauthor{Winston2026}. 
 
-\section{Proof from abstract setting}
+\section{Proof from Abstract Setting}
 
 We first collect the conditions in this setting. 
 
@@ -494,7 +494,7 @@ where in (1) we used the property defining $D$.
 This finishes the proof. 
 \end{proof}
 
-\section{Verifying the abstract setting}
+\section{Verifying the Abstract Setting}
 
 \begin{cor}[Picard-Lindelöf for the existence of local flows in closed convex sets, based on \cite{Winston2026}]\label{cor:existenceLocalFlows}
 Let $f \colon s \to E$ be a time-independent vector field that is continuously differentiable at $x_0$ and let $t_0 \in \bR$. 
@@ -1029,7 +1029,7 @@ Then by Grönwall's inequality, we get that for all $t \in [t_1, t_2]$,
 Of course, we do not only want to know that local flows exist, we would also like them to be smooth. 
 For open sets one can prove this using the following theorem: 
 
-\begin{lem}[Smoothness of Local Flows, \cite{Lee2006} Theorem D.5]
+\begin{lem}[Smoothness of Local Flows, {\cite[Theorem D.5]{Lee2006}}]
 Let $s \subseteq \bR^n$ be an open subset, let $k \ge 0$ and $f \colon s \to \bR^n$ be a $\Cn{k}$-vector field and locally Lipschitz continuous. 
 Assume that there is an open subset $s' \subseteq s$ and an open interval $J$ containing an element $t_0$ and $g \colon s \times J \to \bR^n$ such that 
 \begin{enumerate}
