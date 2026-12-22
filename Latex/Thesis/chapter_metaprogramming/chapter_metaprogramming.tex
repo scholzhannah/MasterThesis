@@ -102,7 +102,7 @@ def UniqueMDiffOn {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
     (I : ModelWithCorners 𝕜 E H) {M : Type*} [TopologicalSpace M]
     [ChartedSpace H M] (s : Set M) : Prop := 
-  /- Definition omitted.-/ 
+  ∀ x ∈ s, UniqueMDiffWithinAt I s x
 \end{lstlisting}
 
 Again, we see that to say that a set $s$ admits unique derivatives, we need to write \lstinline|UniqueMDiffOn I s| and we again would like to omit the model with corners \lstinline|I|. 
@@ -167,13 +167,86 @@ Then on line 7, we give the output.
 The function \lstinline|mkAppM| applies the name of a function to an array of variables while trying to fill the implicit variables itself. 
 This is why we only provide the explicit variables \lstinline|I| and \lstinline|es| here. 
 An array is denote using the notation \lstinline|#[...]| in Lean. 
-The two accents \lstinline|``| turns the definition \lstinline|UniqueMDiffOn| into its full name. 
+The two accents \lstinline|``| turn the definition \lstinline|UniqueMDiffOn| into its full name. 
 
 Then on lines $8$ and $9$, we treat the case in which \lstinline|s| is not a set in a type. 
 Then we give out an error message explaining this using \lstinline|throwError|.
 The parts in curly brackets are replaced by the values of the variables. 
 The accents \lstinline|`...`| typeset the enclosed text as code. 
-
 This elaborator now allows us to write \lstinline|UniqueMDiff[s]| instead of \lstinline|UniqueMDiffOn I s|. 
 
 \section{Delaborators}
+
+We also want to have corresponding delaborators for these definitions. 
+For, example we want that \lstinline|UniqueMDiffOn I s| is also displayed as \lstinline|UniqueMDiff[s]| in the infoview. 
+Or plan is to implement it as follows: 
+
+\begin{algorithm}
+\DontPrintSemicolon
+\SetKwInOut{Input}{Input}\SetKwInOut{Output}{Output}\SetKwFunction{OverApp}{OverApp}\SetKwFunction{Delab}{Delab}\SetKwFunction{InferType}{InferType}\SetKw{fail}{fail}
+\SetKw{do}{do}\SetKw{return}{return}
+\Input{Code of the form \lstinline|UniqueMDiffOn I s|}
+\Output{A representation using \lstinline|UniqueMDiff[]|}
+\eIf{pretty printing option is set to true}{
+  delaborate any additional arguments using \OverApp and for the first 12 \do\;
+  \textup{\texttt{ss}} $\gets$ \Delab{\textup{\texttt{s}}}\;
+  \return \textup{\texttt{UniqueMDiff[\$ss]}}\;
+  }{
+  \fail\;}
+\caption{Delaborator for \texttt{UniqueMDiffOn}}
+\end{algorithm}
+
+Here, \texttt{OverApp} is a function that handles delaboration for over-application of functions.
+As we saw above, the definition \lstinline|UniqueMDiffOn| has 12 arguments. 
+However, we can see that it is defined to mean that for all $x \in s$, derivatives at $x$ within $s$ are unique. 
+This means, that through this definitional equality, we can also apply the definition \lstinline|UniqueMDiffOn| to two additional arguments of the form \lstinline|x : M| and \lstinline|hx : x ∈ s|. 
+Thus, even though the definition technically has 12 arguments, we could apply it to 14. 
+The dollar sign in front of \texttt{ss} denotes that we mean the value of \texttt{ss}. 
+
+We implement it like this: 
+
+\begin{lstlisting}[numbers=left]
+@[app_delab UniqueMDiffOn] meta def delabUniqueMDiffOn : Delab := do
+  whenPPOption getPPNotation do
+  withOverApp 12 do
+  let ss ← withAppArg delab
+  `(UniqueMDiff[$ss]) >>= annotateGoToSyntaxDef
+\end{lstlisting}
+
+Again, let us go through this line by line. 
+The first line starts with \lstinline|@[app_delab UniqueMDiffOn]| which expresses that this defines a delaborator for the definition \lstinline|UniqueMDiffOn|. 
+After, \lstinline|meta def| denotes that this code defines meta code. 
+This line ends by giving a name \lstinline|delabUniqueMDiffOn| to the delaborator and specifying its type as \lstinline|Delab|. 
+
+The second line checks whether the the option for pretty-printing is set to true and in this case runs the rest of the code. 
+Otherwise, it produces a failure.  
+
+On line $3$, \lstinline|withOverApp| handles over-application of the definition as \texttt{OverApp} in the pseudocode. 
+It takes care of delaborating the additional application and we provide it with the expected number of arguments.
+\lstinline|withAppArg| takes the last argument of current expression, so here the argument \lstinline|s| of \lstinline|UniqueMDiffOn I s|, and runs the given code, which here is \lstinline|delab|, on it.
+Thus, in line $5$, we delaborate \lstinline|s| and save it in the variable \lstinline|ss|. 
+
+Then on the last line, we form the term \lstinline|UniqueMDiff[$ss]| where as above, the \lstinline|$ss| refers to the value of \lstinline|ss|. 
+Then afterwards we pass the result to \lstinline|annotateGoToSyntaxDef| using the notation \lstinline|>>=| which then links it to the correct definition so that when we control click on this term, we are sent to the definition. 
+(Which in this case is the definition of the elaborator since that is where the meaning of the syntax is defined.)
+
+We also defined delaborators for \lstinline|UniqueMDiffWithinAt|, \lstinline|ContMDiffWithinAt|, \lstinline|ContMDiffAt|, \lstinline|ContMDiffOn| and \lstinline|ContMDiff|. 
+These have more variables than \lstinline|UniqueMDiffOn|, so let us also look at an example here: 
+
+\begin{lstlisting}[numbers=left]
+@[app_delab ContMDiffOn] meta def delabContMDiffOn : Delab := do
+  whenPPOption getPPNotation do
+  withOverApp 23 do
+  let ss ← withAppArg delab
+  let m ← withNaryArg 20 delab
+  let fs ← withNaryArg 21 delab
+  `(CMDiff[$ss] $m $fs) >>= annotateGoToSyntaxDef
+\end{lstlisting}
+
+This delaborator is defined in much the same way. 
+On line $3$, we change the number of arguments to $23$ because \lstinline|ContMDiffOn| has 23 arguments. 
+Then on the next lines, we again want to take the relevant variables and delaborate them. 
+For the last argument \lstinline|s| of \lstinline|ContMDiffOn I I' n f s|, we proceed the same way as before. 
+For the arguments \lstinline|n| and \lstinline|f| we need to use \lstinline|withNaryArg| instead of \lstinline|withAppArg| to be able to specify their position. 
+Note that the second to last argument \lstinline|f| is argument number $21$ because we start counting at $0$. 
+This delaborator allows the pretty-printer to display \lstinline|CMDiff[s] n f| instead of \lstinline|ContMDiffOn I I' n f s|. 
