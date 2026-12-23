@@ -907,8 +907,8 @@ lemma IsPicardLindelofWithin.of_contDiffWithinAt_one_not_mem_interior {E : Type*
     (hf : ContDiffWithinAt ℝ 1 f s x₀) :
     letI r' := coneLength hs₁ hs₃ hx₀.1 hfx₀
     letI ε' := coneWidth hs₁ hs₃ hx₀.1 hfx₀
-    ∃ (ε : ℝ) (_ : 0 < ε) (a r L K : ℝ≥0) (_ : 0 < r), ∀ (t₀ : ℝ), IsPicardLindelofWithin
-      (fun _ ↦ f) s (fun x ↦ (coneNhd f x r' ε')) t₀ (t₀ + ε) x₀ a r L K := by
+    ∃ (ε : ℝ) (_ : 0 < ε) (a r L K : ℝ≥0) (_ : 0 < r), ∀ (t₀ : ℝ), 
+      IsPicardLindelofWithin (fun _ ↦ f) s (fun x ↦ (coneNhd f x r' ε')) t₀ (t₀ + ε) x₀ a r L K := by
   /- Proof omitted.-/
 \end{lstlisting}
 

@@ -135,8 +135,8 @@ When talking about continuous differentiability of a function $f \colon E \to F$
 
 Let us now get into how differential geometry is set up in Lean. 
 As said at the beginning of the chapter, this section will not give a complete introduction to the basics of differential geometry. 
-Instead it focuses on the implementation in Lean, discussing the underlying mathematics where they differ from textbooks. 
-For this section let $\bk$ be a non-trivially normed field, $E$ a normed commutative additive group and a normed space over $\bK$ and $H$ a topological space. 
+Instead it focuses on the implementation in Lean, discussing the underlying mathematics where they differ from textbooks and are relevant to the following text. 
+For this section let $\bk$ be a non-trivially normed field, $E$ a normed commutative additive group \todo{I think I can delete this everywhere, in maths this is already included in normed space} and a normed space over $\bK$ and $H$ a topological space. 
 
 Before we can define a manifold, we first have to define what a model with corners is. 
 Here is the definition: 
@@ -200,3 +200,49 @@ Then we call the composition $I \circ \varphi$ the \emph{extended chart} and den
 \end{defi}
 
 In Lean, we denote the extended chart at a point \lstinline|x : M| as \lstinline|extChartAt I x|. 
+Now we define $\Cn{n}$ manifold: 
+
+\begin{defi}[$\Cn{n}$ manifold]
+Let $I \colon H \to E$ be a model with corners and $M$ be a charted space over $H$ with atlas $\fA$.
+Let $n \in \bN \cup \{\infty\}$. 
+Then $M$ is a \emph{$\Cn{n}$ manifold} if for all $(U, \varphi), (V, \psi) \in \fA$, we have that
+\begin{equation*}
+(\tilde{\varphi} \circ \inv{\tilde{\psi}}) \colon \preim{\tilde{\psi}}{U} \to \preim{\tilde{\varphi}}{V}
+\end{equation*}
+is a $\Cn{n}$ diffeomorphism. 
+\end{defi}
+
+In Lean, we express this as \lstinline|IsManifold I n M|. 
+So in total, if we want to say ``Let $M$ be a $\Cn{n}$ manifold'' we express it like this in Lean:
+
+\begin{lstlisting}
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} 
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] 
+  {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω} {M : Type*} [TopologicalSpace M] 
+  [ChartedSpace H M] [IsManifold I n M]
+\end{lstlisting}
+
+Notice that we do not require $M$ to be Hausdorff or second countable. 
+In general, \mathlib typically avoids adding not strictly necessary instances to definitions, instead opting to add them to the theorems where they are required. 
+Since these extra conditions are instances, they will automatically be inferred and therefore cause no extra work whether they are added to the theorem or definition. 
+Often, we will want to say that $n$ needs to be at least $1$ to get a differentiable manifold. 
+Then we add \lstinline|[NeZero n]|. 
+
+Now we want to introduce the Lean names of a few more concepts from differential geometry without going into their implementation as the precise implementation will not be relevant. 
+
+\todo[inline]{Go through the thesis and add things that are missing. }
+
+Let $f \colon M \to N$ be a map between manifold over models with corners $I$ and $J$ respectively. 
+In order to say that $f$ is differentiable, Lean has these notions to describe differentiability globally, on a set $s$ and at a point $x$: \lstinline|MDifferMDifferentiable I J f|, \lstinline|MDifferentiableAt I J f x| and \lstinline|MDifferentiableOn I J f s|. 
+All of these include the letter ``M'' in their names to differentiate them from their calculus counterparts.
+A shorter way to write them is \lstinline|MDiff f|, \lstinline|MDiff[s] f| and \lstinline|MDiffAt f x| (see Chapter \ref{chap:metaprogramming} for a discussion of these shorter notations). 
+As discussed before, in Lean total functions are generally preferred which often requires us to discuss differentiability within a set instead of differentiability of a restricted function. 
+In Lean, we write this as \lstinline|MDifferentiableWithinAt I J f s x|, which can be shortened to \lstinline|MDiffAt[s] f x|. 
+
+For $n \in \bN \cup \{\infty\}$ there are analogous definitions for $n$-times continuous differentiability: \lstinline|ContMDiff I J n f| for global $\Cn{n}$ function, \lstinline|ContMDiffOn I J n f s| for functions that are $\Cn{n}$ on a set, \lstinline|ContMDiffAt I J n f x| for functions $\Cn{n}$ at a point and \lstinline|ContMDiffWithinAt I J n f s x| for $\Cn{n}$ functions within a set at a point. 
+Their shortened versions are: \lstinline|CMDiff n f|, \lstinline|CMDiff[s] n f|, \lstinline|CMDiffAt n f x| and \lstinline|CMDiffAt[s] n f x|. 
+
+Let $I \colon H \to E$ be a model with corners and $M$ a $\Cn{n}$ manifold for $n \in \bN \cup \{\infty, \omega\}$. 
+We denote the tangent space $\tanspace{p}{M}$ to $M$ at $p$ as \lstinline|TangentSpace I p|. 
+
+\todo[inline]{Now mfderiv and friends}
