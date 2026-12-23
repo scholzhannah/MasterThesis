@@ -2,15 +2,14 @@
 
 In this chapter we first want to discuss any mathematical or Lean prerequisites.
 This thesis will assume basic familiarity with differential geometry and will thus only provide mathematical definitions where their realisations in \mathlib differ from conventions. 
-Otherwise we will mostly focus on discussing the formalised concepts. 
-We will start by giving a short disclaimer on style and afterward go into discussing differential calculus and differential geometry in \mathlib. 
+In particular, mathematics that is already part of \mathlib will usually be assumed.  
 
 You will notice that throughout this thesis, the style might be slightly different than conventional. 
 There is always a conflict between staying close to the Lean code to enable easy cross-referencing and adhering to convention to ease understanding for readers not familiar with Lean. 
 Often, the mathematical presentation will differ slightly, as we will discuss below. 
 Other times, for example in the naming of variables, we will stay close to the code. 
 
-Now let us start discussing differential calculus in Lean. 
+Now let us look at a brief introduction of how to read Lean code. 
 
 \section{Reading Lean Code}
 
@@ -133,3 +132,71 @@ In \mathlib we express that $f$ is $n$-times continuously differentiable within 
 When talking about continuous differentiability of a function $f \colon E \to F$ on a set $s$, we will often be talking about continuously differentiability of $f \colon s \to F$ instead. 
 
 \section{Differential Geometry}\label{sec:prereqsDifferentialGeometry}
+
+Let us now get into how differential geometry is set up in Lean. 
+As said at the beginning of the chapter, this section will not give a complete introduction to the basics of differential geometry. 
+Instead it focuses on the implementation in Lean, discussing the underlying mathematics where they differ from textbooks. 
+For this section let $\bk$ be a non-trivially normed field, $E$ a normed commutative additive group and a normed space over $\bK$ and $H$ a topological space. 
+
+Before we can define a manifold, we first have to define what a model with corners is. 
+Here is the definition: 
+
+\begin{defi}[Model with Corners, \cite{Gouezel2026Manifolds}]
+A \emph{model with corners} from $H$ to $E$ is a continuous injection $I \colon H \to E$ together with a continuous retraction $r \colon E \to H$, i.e.\ $r \circ I = \id_{H}$. 
+Additionally, we require that the range $I(H)$ of $H$ is convex and has non-empty interior. 
+
+We call $H$ the \emph{model space}. 
+\end{defi}
+
+In practice, we will refer to the map $I \colon H \to E$ as the model with corners and just assume the existence of the retraction $r$. 
+In \mathlib, a model with corners from $H$ to $E$ is an element \lstinline|I| of type \lstinline|ModelWithCorners 𝕜 E H|. 
+
+In textbooks the inclusion of the model space into the corresponding normed space (for example that of the half plane into $\bR^n$) is usually used implicitly. 
+In \mathlib this is made explicit using the model with corners. 
+It would theoretically be possible to define a model space as a subset of the normed space and then use the inclusion implicitly as we do on paper. 
+However, in \mathlib the normed space $E$ is a type and so is not a subset of itself. 
+So instead one would have to consider the set consisting of all elements of the type. 
+The above definition generalises the inclusion to avoid this problem.
+
+Additionally, it requires the range $I(H)$ to be convex and with non-empty interior to make sure that the resulting manifold are reasonable well behaved. 
+We can also infer the following additional condition on $I(H)$: 
+
+\begin{lem}
+Let $I \colon H \to E$ be a model with corners. 
+Then $I(H)$ is closed.
+\end{lem}
+
+\begin{proof}
+Since the corresponding retraction $r \colon E \to H$ is a map from a Hausdorff space, we also know $I \circ \restrict{r}{\closure{I(H)}} = \id_{\closure{I(H)}}$ and thus $\closure{I(H)} \subset I(H)$. 
+This finishes the proof. 
+\end{proof}
+
+A model space can cover all of the typical examples: the whole normed space and the upper half plane and quadrant in euclidean space. 
+However, it also allows other shapes. 
+The model space can also be bounded set in the normed space (e.g.\ a polygon) or its boundary can even be curved in $E$ (e.g.\ a circle). 
+This can require generalising results when formalising to also accommodate for these model spaces. 
+
+\todo[inline]{Add pictures of different model spaces here. }
+
+Now we can define what it means for a space to be charted. 
+For the rest of the section take a topological space $M$. 
+
+\begin{defi}[Charted Space, \cite{Gouezel2026ChartedSpace}]
+A \emph{space charted by $H$} consists of the space $M$ and a collection $\fA$, called an \emph{atlas}, of \emph{charts} $(\varphi, U)$ where $U$ is an open subset of $M$ and $\varphi \colon U \to H$ is an injection. Additionally these atlas needs to fulfil:  
+\begin{enumerate}
+  \item for all charts $(\varphi, U) \in \fA$, the forward map $\varphi \colon U \to H$ and the backward map $\inv{\varphi} \colon \varphi(U) \to U$ are continuous and 
+  \item for every $x \in M$ there is a chart $(U_x, \varphi_x) \in \fA$ such that $x \in U_x$ we call this the \emph{chart at $x$}. 
+\end{enumerate}
+\end{defi}
+
+Using \mathlib, one can express this in Lean as \lstinline|ChartedSpace H M|. 
+When such an instance is present, one can refer to the corresponding atlas simply as \lstinline|atlas H M| and to the chart at a point \lstinline|x : M| as \lstinline|chartAt H x|. 
+
+Since charts go into the model space and not the normed space, it will often be convenient to compose them with the model with corners: 
+
+\begin{defi}[Extended Chart]
+Let $I \colon H \to E$ be a model with corners and let $M$ be a charted space over $H$ and $(\varphi, U)$ a chart. 
+Then we call the composition $I \circ \varphi$ the \emph{extended chart} and denote it by $\tilde{\varphi}$. \todo{use this notation everywhere}
+\end{defi}
+
+In Lean, we denote the extended chart at a point \lstinline|x : M| as \lstinline|extChartAt I x|. 

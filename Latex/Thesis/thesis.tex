@@ -44,6 +44,7 @@
 \usepackage{tikz-cd}                    % commutative diagram
 \usepackage{comment}                    % Multiline comments
 \usepackage{esint}                      % For the average integral symbol
+\usepackage{xurl}                       % for better breaking of urls
 
 \graphicspath{{pictures/}}              % where to find pictures
 
@@ -80,6 +81,36 @@
 \def\lstlanguagefiles{lstlean.tex}
 % set default language
 \lstset{language=lean, extendedchars=true}
+
+%display dates with dots in bibtex
+\DefineBibliographyExtras{british}{%
+\protected\def\mkbibdatelong#1#2#3{%
+    \iffieldundef{#3}
+      {}
+      {\mkbibordinal{\thefield{#3}}%
+       \iffieldundef{#2}{}{\nobreakspace}}%
+    \iffieldundef{#2}
+      {}
+      {\mkbibmonth{\thefield{#2}}%
+       \iffieldundef{#1}{}{\space}}%
+    \iffieldbibstring{#1}
+      {\bibstring{\thefield{#1}}}
+      {\dateeraprintpre{#1}\stripzeros{\thefield{#1}}}}%
+  \protected\def\mkbibdateshort#1#2#3{%
+    \iffieldundef{#3}
+      {}
+      {\mkdayzeros{\thefield{#3}}\adddot
+       \iffieldundef{#2}{}{\thinspace}}%
+    \iffieldundef{#2}
+      {}
+      {\mkmonthzeros{\thefield{#2}}%
+       \iffieldundef{#1}
+         {}
+         {\iffieldundef{#3}{/}{\adddot\thinspace}}}%
+    \iffieldbibstring{#1}
+      {\bibstring{\thefield{#1}}}
+      {\dateeraprintpre{#1}\mkyearzeros{\thefield{#1}}}}%
+}
 
 %Todo notes setting
 \todostyle{plan}{color=yellow, inline, caption={}}
