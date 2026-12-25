@@ -1,1 +1,22 @@
 \chapter{Introduction}
+
+A \emph{theorem prover} is a program that can verify formally specified proofs and thus certify their correctness.
+Their importance has grown significantly in the last years with the rise of artificial intelligence (AI) for maths. 
+Proofs produced by generative AI have gotten longer and their presentation is still lesser than that of the typical academic paper. 
+This makes it so that understanding and verifying an AI-generated proof could take an expert years. 
+When such a proof has been formally verified in a theorem prover, this can suggest that it might be worthwhile to pursue this work. 
+For this reason, companies such as OpenAI and Anthropic as well as individual mathematicians have started to provide formal verification of their AI-generated proofs \cite{OpenAIBlog, Anthropic, Palomar}. 
+
+The theorem prover of choice for this is usually \emph{Lean}. 
+Lean \cite{Lean} is both a functional programming language and a \emph{proof assistant}, i.e.\ a theorem prover in which the user can interactively develop a formal proof with feedback from the program. 
+Lean was created by Leonardo de Moura and its current version Lean 4 is now maintained by the Lean Focused Research Organisation (Lean FRO) which he co-founded \cite{LeanWebsite}. 
+Its popularity grew in part because of its unified community-written library for mathematics called \emph{Mathlib} \cite{Mathlib} of which the development is currently supported by the Mathlib Initiative \cite{MathlibInitiative}.
+Since its creation over 700 people have contributed to the repository and in 2026 alone, over \num{10000} commits have been made to it \cite{MathlibWebsite}. 
+
+In the same way that mathematicians still need to come to a common understanding and language about new mathematics, a unified library with high quality and agreed-upon definitions is invaluable. 
+Mathlib has continued to be mostly human written with very strict guidelines on AI usage \cite{MathlibWebsite}. 
+The Lean FRO also maintains the unified library \emph{Tau Ceti} on top of \mathlib which embraces AI-generated content \cite{LeanWebsite}. 
+Nevertheless, formalisation by humans is still valuable as a lot of design decisions concern convenient usability by humans and need to carefully weigh faithfulness to mathematical texts with generality and convenience in Lean. 
+For this reason and to facilitate my own learning, the formalisation that this thesis is about was entirely written by hand (see the \hyperref[chap:aiDisclosure]{AI Disclosure}). 
+
+The main focus of this thesis is the formalisation of the \emph{Collar Neighbourhood Theorem}. 
