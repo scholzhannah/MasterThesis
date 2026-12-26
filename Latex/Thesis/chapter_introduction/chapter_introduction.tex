@@ -20,3 +20,41 @@ Nevertheless, formalisation by humans is still valuable as a lot of design decis
 For this reason and to facilitate my own learning, the formalisation that this thesis is about was entirely written by hand (see the \hyperref[chap:aiDisclosure]{AI Disclosure}). 
 
 The main focus of this thesis is the formalisation of the \emph{Collar Neighbourhood Theorem}. 
+It roughly states that for any smooth manifold with boundary $M$ there is a smooth embedding $\boundary M \times [0, 1) \to M$. 
+This result is a well-known consequence of the theory of flows on smooth manifolds and is of particular importance in cobordism theory.
+Broadly speaking, cobordism theory studies when the disjoint union of two manifolds $N_1$ and $N_2$ an be expressed as the boundary of a compact smooth  manifold $M$, i.e.\ whether there is an $M$ such that $N_1 \sqcup N_2 \cong \boundary M$. 
+The Collar Neighbourhood Theorem provides a way to define a smooth structure on two the topological glueing of two manifolds along a common boundary. 
+It is therefore a necessary step in proving the transitivity of the cobordism relation \cite[Lemma 17.2]{Milnor1974}. 
+
+\citeauthor{Rothgang2026} has been working on formalising cobordism theory and adding it to \mathlib \cite{Rothgang2026}. 
+The aforementioned transitivity of the cobordism relation is still missing from this work. 
+This thesis aims to start filling this whole by describing the path towards formalising the Collar Neighbourhood Theorem and realising a significant part of the formalisation. 
+
+There is also a version of the Collar Neighbourhood Theorem for topological manifolds due to \citeauthor{Brown1962} with later improvements by \citeauthor{Connelly1971} \cite{Brown1962,Connelly1971}. 
+The proof strategies for the smooth and topological version are completely different which is why this thesis will exclusively discuss the former. 
+
+In addition to the Collar Neighbourhood Theorem, this thesis also discusses an application of metaprogramming in the differential geometry library in \mathlib. 
+\emph{Metaprogramming} refers to writing code that can modify other code. 
+In Lean, metaprogramming is used for example to define notation and tactics \cite{MetaprogrammingInLean}. 
+These increase the comfort of formalising mathematics in Lean. 
+In differential geometry in \mathlib, so-called \emph{elaborators} and \emph{delaborators} are used to provide shorter notation to the user. 
+In this thesis, we discuss why and how this is done and add more elaborators and delaborators. 
+
+The overarching structure of the proof of the Collar Neighbourhood Theorem is standard material in differential geometry and can for example be found in \cite{Lee2006}. 
+We will start this thesis by giving discussing some prerequisites in Chapter \ref{chap:prerequisites} focusing on the differences between the presentation in textbooks and the realisation in Lean. 
+
+In Chapter \ref{chap:inwardPointing}, we will discuss how to implement inward pointing vectors on manifolds with corners and prove basic results about them. 
+Then in Chapter \ref{chap:picardLindelof} we will prove a version of the Picard-Lindelöf Theorem for closed convex sets with non-empty interior.
+In particular, Section \ref{sec:smootheness} discusses a significant limitation of this thesis: we do not prove smoothness of flows as this would entail a lot of additional work both in the mathematical theory and formalisation. 
+This means that we only provide a full prove of the existence of rough collar neighbourhoods. 
+The content of Chapters \ref{chap:inwardPointing} and \ref{chap:picardLindelof} has fully been formalised in Lean (with two exceptions in Section \ref{sec:moreOnCones}). 
+
+In Chapter \ref{chap:collarNeighbourhood}, we explain how to derive the rough Collar Neighbourhood Theorem from the Picard-Lindelöf theorem. 
+We also discuss how one proves the smooth Collar Neighbourhood Theorem assuming the existence of smooth local flows in normed spaces.  
+For a lack of time, the results in this chapter have mostly not been formalised in Lean. 
+However, taking this chapter as a blueprint, it should be straightforward to finish the formalisation of the rough Collar Neighbourhood Theorem. 
+Last, in Chapter \ref{chap:metaprogramming} we will discuss elaborators and delaborators for differential geometry in \mathlib. 
+
+The Lean code corresponding to this thesis can be found at \url{https://github.com/scholzhannah/MasterThesis}. \todo{rename? link to release?}
+
+\todo[inline]{At the very end of writing this thesis, add links to the formalisation everywhere. }

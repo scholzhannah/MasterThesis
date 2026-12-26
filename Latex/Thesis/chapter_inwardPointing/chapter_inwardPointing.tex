@@ -1,4 +1,4 @@
-\chapter{Inward Pointing Vectors in Manifolds with Corners}
+\chapter{Inward Pointing Vectors in Manifolds with Corners}\label{chap:inwardPointing}
 
 A notion of inward pointing vectors is crucial to the collar neighbourhood theorem. 
 So we will first develop this theory. 
@@ -98,7 +98,7 @@ Lastly, here is another popular definition that falls into this category:
 This definition is of course correct, however it depends on a choice of chart. 
 In \mathlib definitions are generally preferred to not depend on choices. \todo{Why exactly? Reference?} Additionally, it only work for models with corners of the form $\bR^n_k$. For \mathlib we would need to characterise inward pointing vector in general model spaces. We will come back to this later. 
 
-\section{Definitions Through Realisability}
+\section{Definitions through Realisability}
 
 After failing to find a usable definition intrinsically excluding vectors tangent to the boundary, we moved on to defining realisable vectors.
 Where, as mentioned above, we want a realisable vector to be one that is either inward pointing or tangent to the boundary. 
@@ -317,7 +317,7 @@ def inwardPointing {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   v ∈ interior {w | derivableWithinAt s p w}
 \end{lstlisting}
 
-\section{Preservation Under Charts}
+\section{Preservation under Charts}
 
 First, we want to show that realisability is preserved under charts. 
 We show this more generally for partial diffeomorphisms. 
@@ -806,7 +806,7 @@ Then $\derivCone{p}{C} = \tancone{p}{C}$.
 This is a combination of the two previous lemmas. 
 \end{proof}
 
-\section{More on Cones}
+\section{More on Cones}\label{sec:moreOnCones}
 
 There are some additional statements about cones which we will need later on. 
 
