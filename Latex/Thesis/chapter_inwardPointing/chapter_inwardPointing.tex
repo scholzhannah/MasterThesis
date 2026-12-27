@@ -321,7 +321,7 @@ def inwardPointing {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 First, we want to show that realisability is preserved under charts. 
 We show this more generally for partial diffeomorphisms. 
-\todo[inline]{Define partial diffeomorphisms in prerequisites section.}
+\todo[inline]{Define partial diffeomorphisms here.}
 
 \begin{lem}\label{lem:invariantRealisable}
 Let $M$ and $M'$ be two $\Cn{n}$ manifolds for $n > 0$, potentially over different model spaces. 
@@ -376,7 +376,7 @@ witnesses that $\derivat{I}{p}(v)$ is derivable at $I(p)$ within $I(H)$.
 Clearly, $I \circ \restrict{\gamma}{[0, 1)}$ is differentiable at $0$, $I (\restrict{\gamma}{[0, 1)}(0)) = I(p)$ and $I(\restrict{\gamma}{[0, 1)}([0, 1))) \subseteq I(H)$. 
 Lastly, 
 \begin{equation*}
-\derivat{\left(I \circ \restrict{\gamma}{[0, 1)}\right)}{p}(0) = (\derivat{I}{\gamma (0)} \circ \gamma') (0) = \derivat{I}{p}(v)
+\derivat{(I \circ \restrict{\gamma}{[0, 1)})}{p}(0) = (\derivat{I}{\gamma (0)} \circ \gamma') (0) = \derivat{I}{p}(v)
 \end{equation*}
 
 For the backward direction, take $\varepsilon > 0$ and $\gamma \colon [0, \varepsilon) \to E$ that is differentiable at $0$ and fulfils $\gamma (0) = I(p)$, $\gamma' (0) = \derivat{I}{p}(v)$ and $\gamma([0, \infty)) \subseteq I(H)$. 
@@ -449,7 +449,7 @@ Again, we want to reduce this to inward pointing vectors in normed spaces:
 \begin{lem}\label{lem:inwardPointingIffNormedSpace}
 Let $M$ be a $\Cn{n}$ manifold with $n > 0$ with the model with corners $I \colon H \to E$.  
 Let $p \in M$, $v \in \tanspace{p}{M}$ and $(U, \varphi)$ a chart at $p$. 
-Then $v$ is inward pointing at $p$ if and only if $\derivat{(I \circ \varphi)}{p}(v)$ is inward pointing within $I(H)$ at $I(\varphi(p))$.
+Then $v$ is inward pointing at $p$ if and only if $\derivat{\tilde{\varphi}}{p}(v)$ is inward pointing within $I(H)$ at $\tilde{\varphi}(p)$.
 \end{lem}
 
 \begin{proof}
@@ -557,9 +557,6 @@ Thus $c \cdot v$ is derivable.
 \end{proof}
 
 The next lemma we need is the following of which the proof is inspired by Theorem 1 in \cite{Rios2018}: 
-
-\todo[inline]{I expect this also holds for elements of the closure. 
-Verify this if I find the time.}
 
 \begin{lem}\label{lem:derivableConeClosed}
 Let $p \in C$. 
@@ -980,5 +977,3 @@ Then $-v$ is not realisable.
 \begin{proof}
 This follows directly from the above lemma through Lemmas \ref{lem:reduceNormedSpaceDerivable} and \ref{lem:inwardPointingIffNormedSpace}. 
 \end{proof}
-
-\todo[inline]{There is more code on cones, investigate what of that I actually need and posiibly add a section here.}

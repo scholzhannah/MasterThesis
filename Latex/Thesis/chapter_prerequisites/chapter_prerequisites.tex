@@ -13,6 +13,59 @@ Now let us look at a brief introduction of how to read Lean code.
 
 \section{Reading Lean Code}
 
+We will do this using a simple example: the definition of continuity on a set. 
+
+\begin{lstlisting}
+def ContinuousOn {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] 
+    (f : X → Y) (s : Set X) : Prop :=
+  ∀ x ∈ s, ContinuousWithinAt f s x
+\end{lstlisting}
+
+We start with the basic structure. 
+The word \lstinline|def| on the left denotes that this is a definition. 
+Another way to specify a definition which has a slightly different use is \lstinline|structure|. 
+The word \lstinline|lemma| or \lstinline|theorem| would indicate that we are stating a mathematical result. 
+Both of these are just different names for the same thing. 
+
+To the left of the colon we write all the assumptions of the definition or lemma. 
+To the right of the colon before the colon-equals we write the type of what we are defining or proving. 
+In this case it is \lstinline|Prop| which is the type of propositions. 
+If we were defining an element of \lstinline|Y|, then the type would be \lstinline|Y| and in the case of a lemma it would be the result to be proven. 
+Then after the colon-equals we provide the definition or the proof respectively. 
+
+Now let us examine the assumptions. 
+Lean is based on dependent type theory instead of set theory \cite{Carneiro2019}.
+The details and implications of this are not relevant to this thesis so we will not discuss them. 
+You can simple take ``Type'' to mean ``Set'' or ``Space''. 
+There are different type universes to avoid a logical paradox. 
+Again, these are of no relevance here. 
+We will always take types of an arbitrary type universe. 
+This is denoted by \lstinline|Type*|. 
+
+An assumption to a definition or lemma consists of a name before the colon and then the type after. 
+So, here we take two types of type \lstinline|Type*| which we call \lstinline|X| and \lstinline|Y|. 
+Then we take topologies on \lstinline|X| and \lstinline|Y| of which the types are \lstinline|TopologicalSpace X| and \lstinline|TopologicalSpace Y|. 
+We do not need to refer to the topologies explicitly later, so we do not give them names. 
+Then, we take a function \lstinline|f| of type \lstinline|X → Y| and last a set \lstinline|s| in \lstinline|X|. 
+The type of subsets of \lstinline|X| is denoted by \lstinline|Set X|. 
+We could also add an assumption the same way. 
+The assumption that \lstinline|f| is continuous would be written like this: \lstinline|Continuous f|. 
+
+Now we discuss the meaning of the different brackets. 
+The round brackets denote \emph{explicit parameters}, i.e.\ those that need to be explicitly provided when the definition or lemma is used.
+We usually want to keep the amount of explicit variables as small as possible to make using a declaration convenient. 
+The curly brackets denote \emph{implicit parameters}. 
+These do not need to be provided when using the declaration and are inferred from the explicit parameters.
+Here, \lstinline|X| and \lstinline|Y| appear in the type of \lstinline|f| and can therefore be determined when \lstinline|f| is specified. 
+Since \lstinline|f| and \lstinline|s| do not appear in any of the other assumptions, we should not make them implicit. 
+
+We use the square brackets for \emph{instance implicit parameters}. 
+These are also determined automatically through a search algorithm called \emph{typeclass inference} \cite{Baanen2022, Ulrich2020}.
+This is mostly used for basic properties of types. 
+Here, we use them to automatically find topologies when applying this theorem.
+We also do not need to specify them explicitly when using the definition. 
+So when we want to express in Lean, that a function \lstinline|f| is continuous on a set \lstinline|s|, we can simply write \lstinline|ContinuousOn f s| and the rest of the variables are determined automatically. 
+
 \todo[inline]{Here I shortly explain how to read the code snippets, i.e.\ types, assumptions, add this to the summary above}
 
 More topics: 
@@ -38,7 +91,7 @@ To start, we need to define what it means for a function to be a derivative.
 
 \begin{defi}{Derivatives and Differentiability}
 Let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
-Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Let $E$ and $F$ be normed spaces over $\bk$. 
 Let $f \colon E \to F$ be a function and $f' \colon E \to F$ be continuous and $\bk$-linear.
 Additionally, let $s \subseteq E$ be a set and let $x \in E$. 
 Then \emph{$f$ has derivative $f'$ within $s$ at $x$} if 
@@ -55,7 +108,7 @@ The \lstinline|F| in \lstinline|HasFDerivWithinAt f f' s x| stands for ``Fréche
 Before defining continuous differentiability, we first define formal multilinear series: 
 
 \begin{defi}[Formal Mulilinear Series]
-Let $\bk$ be a non-trivially normed field, $E$ and $F$ normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Let $\bk$ be a non-trivially normed field, $E$ and $F$ be normed spaces over $\bk$. 
 Then a \emph{formal multilinear series} from $E$ to $F$ over $\bk$ is a family $(p_n)_{n \in \bN}$ of continuous $\bk$-linear maps $p_n \colon E^n \to F$. 
 \end{defi}
 
@@ -80,7 +133,7 @@ Next, we define, what is means for a formal multilinear series to be the Taylor 
 
 \begin{defi}[Taylor series on a set]
 Again, let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
-Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Let $E$ and $F$ be normed spaces over $\bk$. 
 Additionally, let $n \in \bN$, $f \colon E \to F$, $s \subseteq E$, and $(p^x)_{x \in s}$ a family of formal multilinear series from $E$ to $F$. 
 Then we say that $f$ \emph{has Taylor series $(p_x)_{x \in s}$ on $s$ up to $n$} if 
 \begin{enumerate}
@@ -120,7 +173,7 @@ Now we can use this to define continuous differentiability at a point within a s
 
 \begin{defi}[Continuous Differentiability, \cite{Gouezel2026}] \label{defi:contDiff}
 Let $\bk$ be a non-trivially normed field. 
-Let $E$ and $F$ be normed commutative groups with respect to addition and let them be normed spaces over $\bk$. 
+Let $E$ and $F$ be normed spaces over $\bk$. 
 Additionally, let $n \in \bN \cup \{\infty\}$, $f \colon E \to F$ a function, $s \subseteq E$ and $x \in E$.
 Then $f$ is \emph{$n$-times continuously differentiable at $x$ within $s$} if for all $m \le n$, there is a neighbourhood $u$ of $x$ and a family of formal power series $(p^x)_{x \in s \cap u}$ such that $f$ has Taylor series $(p^x)_x$ on $s \cap u$ up to $m$. 
 
@@ -136,7 +189,7 @@ When talking about continuous differentiability of a function $f \colon E \to F$
 Let us now get into how differential geometry is set up in Lean. 
 As said at the beginning of the chapter, this section will not give a complete introduction to the basics of differential geometry. 
 Instead it focuses on the implementation in Lean, discussing the underlying mathematics where they differ from textbooks and are relevant to the following text. 
-For this section let $\bk$ be a non-trivially normed field, $E$ a normed commutative additive group \todo{I think I can delete this everywhere, in maths this is already included in normed space} and a normed space over $\bK$ and $H$ a topological space. 
+For this section let $\bk$ be a non-trivially normed field, $E$ a normed space over $\bK$ and $H$ a topological space. 
 
 Before we can define a manifold, we first have to define what a model with corners is. 
 Here is the definition: 
@@ -196,7 +249,7 @@ Since charts go into the model space and not the normed space, it will often be 
 
 \begin{defi}[Extended Chart]
 Let $I \colon H \to E$ be a model with corners and let $M$ be a charted space over $H$ and $(\varphi, U)$ a chart. 
-Then we call the composition $I \circ \varphi$ the \emph{extended chart} and denote it by $\tilde{\varphi}$. \todo{use this notation everywhere}
+Then we call the composition $I \circ \varphi$ the \emph{extended chart} and denote it by $\tilde{\varphi}$.
 \end{defi}
 
 In Lean, we denote the extended chart at a point \lstinline|x : M| as \lstinline|extChartAt I x|. 

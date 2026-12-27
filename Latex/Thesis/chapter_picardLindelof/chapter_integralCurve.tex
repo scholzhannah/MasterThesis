@@ -5,7 +5,7 @@ The typical way to do this is via the \emph{Picard-Lindelöf} theorem (also call
 One version of this theorem in \mathlib formalised by Winston Yin is the following:
 
 \begin{lem}[Picard-Lindelöf for the existence of local flows]
-Let $E$ be a normed commutative group with respect to addition and additionally a complete normed space over $\bR$.
+Let $E$ be a complete normed space over $\bR$.
 Let $x_0 \in E$ and $f \colon E \to E$ be a vector field that is continuously differentiable at $x_0$. 
 Then for every $t_0 \in \bR$ there are $\varepsilon > 0$, $r > 0$ and $\alpha \colon \closedBall{r}{x_0} \times (t_0 - \varepsilon, t_0 + \varepsilon) \to E$ such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0 + \varepsilon)$ we have $\alpha(x, t_0) = x$ and that $\alpha$ is differentiable in the second variable at $(x, t)$ with $\partial_2 \alpha(x, t) = f (\alpha(x, t))$. 
 \end{lem}
@@ -22,7 +22,7 @@ So, if we wanted to extend our functions, we would need to have a theorem that p
 Here is a shortened version with just the part that we would need: 
 
 \begin{thm}[Whitney Extension Theorem, {\cite[Theorem I]{Whitney1934}}]\label{thm:whitneyExtension}
-Let $A \subseteq \bR^n$ be a closed subset that admits unique derivatives, let $m \in \bN \cup \{\infty\}$ and let $f \colon A \to \bR$ \todo{I assume this goes to R???} be an $m$-times continuously differentiable function in the sense of Definition \ref{defi:contDiff}.\todo{Is that acutally the correct sense???}
+Let $A \subseteq \bR^n$ be a closed subset that admits unique derivatives, let $m \in \bN \cup \{\infty\}$ and let $f \colon A \to \bR$ be an $m$-times continuously differentiable function in the sense of Definition \ref{defi:contDiff}.
 Then there is an $m$-times continuously differentiable function $F \colon \bR^n \to \bR$ which agrees with $f$ on $A$. 
 \end{thm}
 
@@ -41,7 +41,7 @@ The following proof is based on the implementation of Picard-Lindelöf for open 
 We first collect the conditions in this setting. 
 
 \begin{defi}[Picard-Lindelöf conditions, based on \cite{Winston2026}] \label{defi:PicardLindelofConditions}
-Let $E$ be a normed commutative group under addition and a normed space over $\bR$. 
+Let $E$ be a normed space over $\bR$. 
 Let $s \subseteq E$ a set, $\minsub{t}, \maxsub{t} \in \bR$, $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$ a function, $x_0 \in E$ and $a, r, L, K \in \bR_{\ge 0}$. 
 Additionally, let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
 Then we say that $f$ is \emph{Picard-Lindelöf} with respect to these variables if the following conditions hold: 
@@ -85,7 +85,7 @@ Curried functions can more easily be applied to only the first argument as you c
 \lstinline|Icc a b| refers to the closed interval $[a, b]$. 
 \todo[inline]{is the rest of this readable enough?}
 
-For the rest of the section let us fix a normed commutative additive group $E$ which is also a normed space over $\bR$ and a complete space. Additionally fix $\minsub{t} \le \maxsub{t}$ in $\bR$, $s \subseteq E$, a vector field $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$, constants $x_0 \in s$ and $a, r, L, K \in \bR_{\ge}$ and a family of sets $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$. 
+For the rest of the section let us fix a normed space $E$ over $\bR$ and a complete space. Additionally fix $\minsub{t} \le \maxsub{t}$ in $\bR$, $s \subseteq E$, a vector field $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$, constants $x_0 \in s$ and $a, r, L, K \in \bR_{\ge}$ and a family of sets $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$. 
 When we say that $f$ is Picard-Lindelöf we are referring to these variables. 
 
 The theorem that we want to prove is the following: 
@@ -533,7 +533,7 @@ theorem ContDiffWithinAt.exists_forall_mem_closedBall_eq_hasDerivWithinAt
 We want to prove this corollary by using Theorem \ref{thm:PicardLindelofAbstract}. 
 So we need to verify that there are constants such that $f$ is Picard-Lindelöf with respect to them. 
 
-For the rest of the section, let $E$ be a normed commutative additive group which is also a normed space over $\bR$ and a complete space. 
+For the rest of the section, let $E$ be a normed space over $\bR$ and a complete space. 
 Let $s \subseteq E$ be a closed convex set with non-empty interior and $x_0 \in s$. 
 Fix a vector field $f \colon s \to E$ that is continuously differentiable at $x_0$ and for which $f(x_0)$ is inward pointing within $s$ at $x_0$. 
 
@@ -1000,7 +1000,7 @@ such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0
 \section{Uniqueness}
 
 We want to show that these solutions are unique. 
-Let $E$ be a normed commutative group with respect to addition and let $E$ be a normed space over $\bR$. 
+Let $E$ be a normed space over $\bR$. 
 Let $v \colon \bR \times E \to E$ be a vector field and $s \colon \bR \to \powset{E}$ a family of sets. 
 No modification for open sets is necessary. 
 

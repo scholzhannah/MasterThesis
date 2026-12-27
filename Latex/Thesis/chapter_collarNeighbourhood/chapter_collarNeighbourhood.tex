@@ -22,7 +22,7 @@ On the contrary, the smoothness results stated in remarks and Theorem \ref{thm:s
 
 \section{Inward Pointing Vector Fields}\label{sec:inwardPointingVectorField}
 
-For this section, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
+For this section, let $E$ be a normed space over $\bR$. 
 Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
 Let $M$ be a $\Cn{n}$ manifold with corners over the model with corners $I$. 
 We assume that $n > 0$. 
@@ -259,7 +259,7 @@ Not all of the presented mathematics in this section has been formalised for tim
 Additionally, this means that the Lean definition presented in this section have not been as thoroughly tested for usability as those in other sections. 
 So one should not take the presented formal definitions as recommendations in any way. 
 
-Again, let $E$ be a normed commutative group with respect to addition and let it be normed space over $\bR$. 
+Again, let $E$ be normed space over $\bR$. 
 Let $H$ be a topological space and $I \colon H \to E$ a model with corners. 
 Let $M$ be a $\Cn{n}$ manifold with corners over the model with corners $I$. 
 We assume that $n > 0$. 
@@ -304,27 +304,27 @@ We want to reduce this problem to a problem on normed spaces and then apply Coro
 First, we pick a chart $(U_p, \varphi_p)$ around every $p \in M$.  
 Then we define
 \begin{equation*}
-\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left(I \circ \varphi_{x_0}\right)}{I(\varphi_p(p))}(w))   
-\end{equation*}
+\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left(\tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_p(p)}(w))   
+\end{equation*}\todo{Is this correct?}
 where $V$ is the set on which this function is defined. 
 Then $(V, \psi)$ is a chart around $v(x_0) \in \tanbun{M}$. 
 Additionally, we set 
 \begin{equation*}
-f \colon I(\varphi(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{(I \circ \varphi)}(y)))
+f \colon I(\varphi(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{\tilde{\varphi}}(y)))
 \end{equation*}
-where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$. 
+where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$. \todo{is phi the chart at x?}
 Now we need to verify that the conditions of Corollary \ref{cor:existenceLocalFlows} are met: 
 \begin{claim}
-The vector $f(I(\varphi(x_0)))$ is inward pointing within $I(H)$ at $I(\varphi(x_0))$. 
+The vector $f(\tilde{\varphi}(x_0))$ is inward pointing within $I(H)$ at $\tilde{\varphi}(x_0)$. 
 \begin{proof}
-Using Lemma \ref{lem:inwardPointingIffNormedSpace}, we know that $\derivat{(I \circ \varphi)}{x_0}(v(x_0))$ is inward pointing within $I(H)$ at $I(\varphi(x_0))$. 
-So we only need to show that $f(I(\varphi(x_0))) = \derivat{(I \circ \varphi)}{x_0}(v(x_0))$. 
+Using Lemma \ref{lem:inwardPointingIffNormedSpace}, we know that $\derivat{\tilde{\varphi}}{x_0}(v(x_0))$ is inward pointing within $I(H)$ at $\tilde{\varphi}(x_0)$. 
+So we only need to show that $f(\tilde{\varphi}(x_0)) = \derivat{(\tilde{\varphi})}{x_0}(v(x_0))$. 
 We get: 
 \begin{equation*}
 \begin{split}
-f(I(\varphi(x_0))) &= \psi_2(v(\inv{(I \circ \varphi)}(I(\varphi(x_0))))) \\
+f(\tilde{\varphi}(x_0)) &= \psi_2(v(\inv{(\tilde{\varphi})}(\tilde{\varphi}(x_0)))) \\
 &= \psi_2(v(x_0)) \\
-&= \derivat{(I \circ \varphi_{x_0})}{x_0}(v(x_0))
+&= \derivat{(\tilde{\varphi}_{x_0})}{x_0}(v(x_0))
 \end{split}
 \end{equation*}
 \end{proof}
@@ -335,7 +335,7 @@ $f$ is continuously differentiable at $x_0$.
 \begin{proof}
 Because $v$ is continuously differentiability, we get that 
 \begin{equation*}
-\left((I \times \id) \circ \psi\right) \circ v \circ \inv{(I \circ \varphi_{x_0})}
+\left((I \times \id) \circ \psi\right) \circ v \circ \inv{(\tilde{\varphi}_{x_0})}
 \end{equation*}
 is differentiable at $\varphi_{x_0}(x_0)$. 
 Thus the second component of the function which agrees with $f$ is also continuously differentiable. 
@@ -349,86 +349,86 @@ Thus we get $r > 0$, $\varepsilon > 0$ and a continuous $g \colon (I(H) \cap \cl
 We first need to prove the following claim: 
 
 \begin{claim}
-There is a neighbourhood $v$ of $(I(\varphi_{x_0}(x_0)), t_0)$ within $I(H) \times [t_0, t_0 + \varepsilon]$, such that for all $z \in v$, $g(z) \in I(\varphi_{x_0}(x_0))$. 
+There is a neighbourhood $v$ of $(\tilde{\varphi}_{x_0}(x_0), t_0)$ within $I(H) \times [t_0, t_0 + \varepsilon]$, such that for all $z \in v$, $g(z) \in \tilde{\varphi}_{x_0}(x_0)$. 
 \begin{proof}
-We want show that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is this neighbourhood. 
-Clearly, for all $z \in \inv{g}(I(\varphi_{x_0}(U_{x_0})))$, $g(z) \in I(\varphi_{x_0}(x_0))$. 
-So we really only need to show that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is a neighbourhood of $(I(\varphi_{x_0}(x_0)), t_0)$ within $H(I) \times [t_0, t_0 + \varepsilon]$. 
+We want show that $\inv{g}(\tilde{\varphi}_{x_0}(U_{x_0}))$ is this neighbourhood. 
+Clearly, for all $z \in \inv{g}(\tilde{\varphi}_{x_0}(U_{x_0}))$, $g(z) \in \tilde{\varphi}_{x_0}(x_0)$. 
+So we really only need to show that $\inv{g}(\tilde{\varphi}_{x_0}(U_{x_0}))$ is a neighbourhood of $(\tilde{\varphi}_{x_0}(x_0), t_0)$ within $H(I) \times [t_0, t_0 + \varepsilon]$. 
 
-Since $I(\varphi_{x_0}(U_{x_0}))$ is a neighbourhood of $I(\varphi_{x_0}(x_0)) = g(I(\varphi_{x_0}(x_0)), t_0)$ in $I(H)$ and $g$ is continuous, we know that $\inv{g}(I(\varphi_{x_0}(U_{x_0})))$ is a neighbourhood of $(I(\varphi_{x_0}(x_0)), t_0)$ in $I(H) \cap \left(\closedBall{r}{I(\varphi_{x_0}(x_0))}\right) \times [t_0, t_0 + \varepsilon]$ and thus also in $I(H) \times [t_0, t_0 + \varepsilon]$. 
+Since $\tilde{\varphi}_{x_0}(U_{x_0})$ is a neighbourhood of $\tilde{\varphi}_{x_0}(x_0) = g(\tilde{\varphi}_{x_0}(x_0), t_0)$ in $I(H)$ and $g$ is continuous, we know that $\inv{g}(\tilde{\varphi}_{x_0}(U_{x_0}))$ is a neighbourhood of $(\tilde{\varphi}_{x_0}(x_0), t_0)$ in $I(H) \cap \left(\closedBall{r}{\tilde{\varphi}_{x_0}(x_0)}\right) \times [t_0, t_0 + \varepsilon]$ and thus also in $I(H) \times [t_0, t_0 + \varepsilon]$. 
 \end{proof}
 \end{claim}
 
-Now pick a neighbourhood $u$ of $I(\varphi_{x_0}(x_0))$ in $I(H)$ and a $\delta > 0$ with $\delta < \varepsilon$ such that for all $z \in \left(u \times [t_0, t_0 + \delta)\right)$, $g(z) \in I(\varphi_{x_0}(U_{x_0}))$. 
+Now pick a neighbourhood $u$ of $\tilde{\varphi}_{x_0}(x_0)$ in $I(H)$ and a $\delta > 0$ with $\delta < \varepsilon$ such that for all $z \in \left(u \times [t_0, t_0 + \delta)\right)$, $g(z) \in \tilde{\varphi}_{x_0}(U_{x_0})$. 
 
 We can now define 
 
 \begin{equation*}
-D \coloneq \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta),
+D \coloneq \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta),
 \end{equation*}
 
 and
 
 \begin{equation*}
-\gamma \colon D \to M, (x, t) \mapsto \inv{(I \circ \varphi_{x_0})}(g(I(\varphi_{x_0}(x)), t)).
+\gamma \colon D \to M, (x, t) \mapsto \inv{(\tilde{\varphi}_{x_0})}(g(\tilde{\varphi}_{x_0}(x), t)).
 \end{equation*}
 
 We want to show that this is the desired local flow. 
-First, $\inv{(I \circ \varphi_{x_0})} (u)$ is a neighbourhood of $x_0$ because $I \circ \varphi_{x_0}$ is continuous and $u$ is a neighbourhood of $I(\varphi_{x_0}(x_0))$ in $I(H)$. 
-For simplicity, set $D \coloneq \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
+First, $\inv{(\tilde{\varphi}_{x_0})} (u)$ is a neighbourhood of $x_0$ because $\tilde{\varphi}_{x_0}$ is continuous and $u$ is a neighbourhood of $\tilde{\varphi}_{x_0}(x_0)$ in $I(H)$. 
+For simplicity, set $D \coloneq \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
 
 Next let us show that $D$ is a flow domain.
 Take $p \in M$ and assume that $D_p = \{t \in \bR \mid (p, t) \in D\}$ is non-empty. 
-Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
+Then clearly also $(p, t_0) \in \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta)$.
 We also get that $D_p = [t_0, t_0 + \delta)$ which is connected. 
 
 Additionally, for all $p$ such that $D_p$ is non-empty, $\gamma(p, t_0) = p$. 
-Indeed, take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
-Then clearly also $(p, t_0) \in \inv{(I \circ \varphi_{x_0})} (u) \times [t_0, t_0 + \delta)$.
+Indeed, take $p \in M$ and $t \in \bR$ such that $(p, t) \in \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta)$. 
+Then clearly also $(p, t_0) \in \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta)$.
 We get 
 \begin{equation*}
 \begin{split}
-\gamma (p, t_0) &= \inv{(I \circ \varphi_{x_0})}(g(I(\varphi_{x_0}(p)), t_0)) \\
-&= \inv{(I \circ \varphi_{x_0})}(I(\varphi_{x_0}(p))) \\
+\gamma (p, t_0) &= \inv{(\tilde{\varphi}_{x_0})}(g(\tilde{\varphi}_{x_0}(p), t_0)) \\
+&= \inv{(\tilde{\varphi}_{x_0})}(\tilde{\varphi}_{x_0}(p)) \\
 &= p. \\
 \end{split}
 \end{equation*}
 
 We also need to show that $\gamma_p \colon \{t \in \bR \mid (p, t) \in D\} \to M, t \mapsto \gamma (p, t)$ is an integral curve for all $p \in M$. 
-Let $p \in \inv{(I \circ \varphi_{x_0})} (u)$ and $t \in [t_0, t_0 + \delta)$. 
+Let $p \in \inv{(\tilde{\varphi}_{x_0})} (u)$ and $t \in [t_0, t_0 + \delta)$. 
 
-We fix the name $\tau_{a, b} \coloneq I \circ \varphi_b \circ \inv{(I \circ \varphi_a)}$ for the transition maps. 
-Additionally, set $p' \coloneq \inv{(I \circ \varphi)}(g(I(\varphi_{x_0}(p)), t))$. 
+We fix the name $\tau_{a, b} \coloneq \tilde{\varphi}_b \circ \inv{(\tilde{\varphi}_a)}$ for the transition maps. 
+Additionally, set $p' \coloneq \inv{(\tilde{\varphi})}(g(\tilde{\varphi}_{x_0}(p), t))$. 
 Then we have 
 
 \begin{equation*}
 \begin{split}
-\gamma_p'(t) &= \left(\inv{(I \circ \varphi_{x_0})} \circ (t' \mapsto g(I(\varphi_{x_0}(p)), t')) \right)' (t) \\ 
-&= \derivat{\left(\inv{(I \circ \varphi_{x_0})}\right)}{g(I(\varphi_{x_0}(p)), t)} \left((t' \mapsto g(I(\varphi_{x_0}(p)), t'))' \right) (t) \\
-&\stackrel{(2)}{=} \derivat{\left(\inv{(I \circ \varphi_{x_0})}\right)}{g(I(\varphi_{x_0}(p)), t)} (f(g(I(\varphi_{x_0}(p)), t))) \\
-&\stackrel{(3)}{=} \derivat{\left(\inv{(I \circ \varphi_{x_0})}\right)}{g(I(\varphi_{x_0}(p)), t)} \psi_2(v(\gamma_p(t))) \\
-&\stackrel{(4)}{=} \derivat{\left(\inv{(I \circ \varphi_{x_0})}\right)}{g(I(\varphi_{x_0}(p)), t)} 
-  \left(\derivat{\left(I \circ \varphi_{x_0}\right)}{I(\varphi_{\gamma_p(t)}(\gamma_p(t)))}(v(\gamma_p(t))) \right) \\
-&= \derivat{\left(\inv{(I \circ \varphi_{x_0})} \circ I \circ \varphi_{x_0}\right)}{I(\varphi_{\gamma_p(t)}(\gamma_p(t)))} (v(\gamma_p(t))) \\
-&= \derivat{(\id)}{I(\varphi_{\gamma_p(t)}(\gamma_p(t)))} (v(\gamma_p(t))) \\
+\gamma_p'(t) &= \left(\inv{(\tilde{\varphi}_{x_0})} \circ (t' \mapsto g(\tilde{\varphi}_{x_0}(p), t')) \right)' (t) \\ 
+&= \derivat{\left(\inv{(\tilde{\varphi}_{x_0})}\right)}{g(\tilde{\varphi}_{x_0}(p), t)} \left((t' \mapsto g(\tilde{\varphi}_{x_0}(p), t'))' \right) (t) \\
+&\stackrel{(2)}{=} \derivat{\left(\inv{(\tilde{\varphi}_{x_0})}\right)}{g(\tilde{\varphi}_{x_0}(p), t)} (f(g(\tilde{\varphi}_{x_0}(p), t))) \\
+&\stackrel{(3)}{=} \derivat{\left(\inv{(\tilde{\varphi}_{x_0})}\right)}{g(\tilde{\varphi}_{x_0}(p), t)} \psi_2(v(\gamma_p(t))) \\
+&\stackrel{(4)}{=} \derivat{\left(\inv{(\tilde{\varphi}_{x_0})}\right)}{g(\tilde{\varphi}_{x_0}(p), t)} 
+  \left(\derivat{\left(\tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_{\gamma_p(t)}(\gamma_p(t))}(v(\gamma_p(t))) \right) \\
+&= \derivat{\left(\inv{(\tilde{\varphi}_{x_0})} \circ \tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_{\gamma_p(t)}(\gamma_p(t))} (v(\gamma_p(t))) \\
+&= \derivat{(\id)}{\tilde{\varphi}_{\gamma_p(t)}(\gamma_p(t))} (v(\gamma_p(t))) \\
 &= \id (v(\gamma_p(t))) \\
 &= v(\gamma_p(t))
 \end{split}
 \end{equation*}
 where in (2) we used the derivative condition on $g$. 
 In (3) we unfolded the definition of $f$. 
-In $(4)$ we used the definition of $\psi$ and that $\inv{(I \circ \varphi)}(g(I(\varphi_{x_0}(p)), t)) = \gamma_p(t)$.
+In $(4)$ we used the definition of $\psi$ and that $\inv{(\tilde{\varphi})}(g(\tilde{\varphi}_{x_0}(p), t)) = \gamma_p(t)$.
 
 Last, we need to show that $\gamma$ is continuous. 
-Since $\inv{(I \circ \varphi_{x_0})} \colon (I \circ \varphi_{x_0})(U_{x_0}) \to M$ is continuous, it suffices to show that 
+Since $\inv{(\tilde{\varphi}_{x_0})} \colon (\tilde{\varphi}_{x_0})(U_{x_0}) \to M$ is continuous, it suffices to show that 
 
 \begin{equation*}
-u \times [t_0, t_0 + \varepsilon) \to E, (x, t) \mapsto g(I(\varphi_{x_0}(x)), t)
+u \times [t_0, t_0 + \varepsilon) \to E, (x, t) \mapsto g(\tilde{\varphi}_{x_0}(x), t)
 \end{equation*}
 
-is continuous and that the above function sends $u \times [t_0, t_0 + \varepsilon)$ to $(I \circ \varphi_{x_0})(U_{x_0})$. 
+is continuous and that the above function sends $u \times [t_0, t_0 + \varepsilon)$ to $(\tilde{\varphi}_{x_0})(U_{x_0})$. 
 The second fact holds by the definition of $u$. 
-Since $g$ and $I \circ \varphi_{x_0}$ are continuous, this finishes the proof. 
+Since $g$ and $\tilde{\varphi}_{x_0}$ are continuous, this finishes the proof. 
 \end{proof}
 
 A version of the lemma was already in \mathlib for points in the interior: 
@@ -461,60 +461,60 @@ Then there is an $\varepsilon > 0$ with $\varepsilon < \min(\delta_1, \delta_2)$
 We want to reduce this to the uniqueness of solutions to ODEs. 
 Like in Lemma \ref{lem:existenceFlowManifold}, pick a chart $(U_p, \varphi_p)$ for every $p \in M$ and then define
 \begin{equation*}
-\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{\gamma_1(t_0)}(p), \derivat{\left(I \circ \varphi_{\gamma_1(t_0)}\right)}{I(\varphi_p(p))}(w))   
+\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{\gamma_1(t_0)}(p), \derivat{\left(\tilde{\varphi}_{\gamma_1(t_0)}\right)}{\tilde{\varphi}_p(p)}(w))   
 \end{equation*}
 where $V$ is the set on which this function is defined. 
 Then $(V, \psi)$ is a chart around $v(\gamma_1(t_0)) \in \tanbun{M}$.
 Now we can pull the vector field through this chart to get 
 \begin{equation*}
-v' \colon I(\varphi_{\gamma_1(t_0)}(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{(I \circ \varphi_{\gamma_1(t_0)})}(y)))
+v' \colon \tilde{\varphi}_{\gamma_1(t_0)}(U \cap \inv{v}(V)) \to E, y \mapsto \psi_2(v(\inv{(\tilde{\varphi}_{\gamma_1(t_0)})}(y)))
 \end{equation*}
 where $\psi_2$ is second component of $\psi$.
 Since $\gamma_1$ and $\gamma_2$ are continuous, there is an $\varepsilon_1 > 0$ such that $\varepsilon_1 < \min(\delta_1, \delta_2)$ and $\gamma_1([t_0, t_0 + \varepsilon_1]), \gamma_2([t_0, t_0 + \varepsilon_1]) \subseteq U_{\gamma_1(t_0)}$. 
 Take such an $\varepsilon_1 > 0$. 
-It suffices to show that there is $\varepsilon > 0$ with $\varepsilon < \varepsilon_1$ such that $I \circ \varphi_{\gamma_1(t_0)} \circ \gamma_1 \colon [0, \varepsilon] \to E$ and $I \circ\varphi_{\gamma_2(t_0)} \circ \gamma_2 \colon [0, \varepsilon] \to E$ agree. 
+It suffices to show that there is $\varepsilon > 0$ with $\varepsilon < \varepsilon_1$ such that $\tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_1 \colon [0, \varepsilon] \to E$ and $\tilde{\varphi}_{\gamma_2(t_0)} \circ \gamma_2 \colon [0, \varepsilon] \to E$ agree. 
 Indeed, in this case 
 \begin{equation*}
 \begin{split}
-\restrict{\gamma_1}{[t_0, t_0 + \varepsilon]} &= \restrict{\left(\inv{(I \circ \varphi_{\gamma_1(t_0)})} \circ (I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon]} \\
-&= \restrict{\left(\inv{(I \circ \varphi_{\gamma_1(t_0)})} \circ (I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon]} \\
+\restrict{\gamma_1}{[t_0, t_0 + \varepsilon]} &= \restrict{\left(\inv{(\tilde{\varphi}_{\gamma_1(t_0)})} \circ \tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon]} \\
+&= \restrict{\left(\inv{(\tilde{\varphi}_{\gamma_1(t_0)})} \circ \tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon]} \\
 &= \restrict{\gamma_2}{[t_0, t_0 + \varepsilon]}.
 \end{split}
 \end{equation*}
 
 $v'$ is continuously differentiable at $\varphi_{\gamma_1{t_1}}(\gamma_1(t_1))$ within $I(H)$.
-Since $I(H)$ is convex, this implies that there is a $K > 0$ and an $r > 0$ such that $v'$ is Lipschitz continuous with constant $K$ on $\oball{r}{\varphi_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
+Since $I(H)$ is convex, this implies that there is a $K > 0$ and an $r > 0$ such that $v'$ is Lipschitz continuous with constant $K$ on $\oball{r}{\tilde{\varphi}_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
 
 Again, since 
 \begin{equation*}
-\restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_1]}
+\restrict{\left(\tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_1]}
 \end{equation*}
 
 and
 
 \begin{equation*}
-\restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon_1]}
+\restrict{\left(\tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_2 \right)}{[t_0, t_0 + \varepsilon_1]}
 \end{equation*}
 are continuous, there is $\varepsilon_2 > 0$ such that the restriction of these maps to $[t_0, t_0 + \varepsilon_2]$ has range in $s$. 
 
-Now we want to apply Lemma \ref{lem:uniquenessODE} for the time-independent vector field $v'$ and the set $\oball{r}{\varphi_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
+Now we want to apply Lemma \ref{lem:uniquenessODE} for the time-independent vector field $v'$ and the set $\oball{r}{\tilde{\varphi}_{\gamma_1(t_1)}(\gamma_1(t_1))} \cap I(H)$. 
 We need to show that all the required conditions are fulfilled for any $t \in [t_0, t_0 + \varepsilon_2)$. 
 As required above, $v'$ is Lipschitz continuous on $s$ with constant $K$. 
 The next two conditions are the same for $\gamma_1$ and $\gamma_2$, so we only show it for $\gamma_1$. 
 We fixed $\varepsilon_2$ such that the range 
 \begin{equation*}
-\hat{\gamma}_1 \coloneq \restrict{\left((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_2]}
+\hat{\gamma}_1 \coloneq \restrict{\left(\tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_1 \right)}{[t_0, t_0 + \varepsilon_2]}
 \end{equation*} 
 lies in $s$. 
 We need to show that for all $t \in [t_0, t_0 + \varepsilon_2]$, $\hat{\gamma}_1$ has derivative $v'(t, \hat{\gamma}_1(t))$ at $t$.  
 We get
 \begin{equation*}
 \begin{split}
-\hat{\gamma}_1'(t) &= \partial_t (\restrict{((I \circ \varphi_{\gamma_1(t_0)}) \circ \gamma_1)}{[t_0, t_0 + \varepsilon_2]}) \\
-&= \derivat{(I \circ \varphi_{\gamma_1(t_0)})}{\gamma_1(t)}((\restrict{\gamma_1}{[t_0, t_0 + \varepsilon_2]})'(t)) \\
-&= \derivat{(I \circ \varphi_{\gamma_1(t_0)})}{\gamma_1(t)}(v(\gamma_1(t))) \\ 
+\hat{\gamma}_1'(t) &= \partial_t (\restrict{(\tilde{\varphi}_{\gamma_1(t_0)} \circ \gamma_1)}{[t_0, t_0 + \varepsilon_2]}) \\
+&= \derivat{(\tilde{\varphi}_{\gamma_1(t_0)})}{\gamma_1(t)}((\restrict{\gamma_1}{[t_0, t_0 + \varepsilon_2]})'(t)) \\
+&= \derivat{(\tilde{\varphi}_{\gamma_1(t_0)})}{\gamma_1(t)}(v(\gamma_1(t))) \\ 
 &= \psi_2(v(\gamma_1(t))) \\
-&= v'(I(\varphi_{\gamma_1(t_0)}\gamma_1(t))) \\
+&= v'(\tilde{\varphi}_{\gamma_1(t_0)}\gamma_1(t)) \\
 &= v'(\hat{\gamma}_1(t)).
 \end{split}
 \end{equation*}

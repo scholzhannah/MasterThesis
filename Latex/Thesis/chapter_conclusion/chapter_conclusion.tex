@@ -1,1 +1,31 @@
 \chapter{Conclusion}
+
+In this thesis we have established a blueprint towards formalising the (rough) collar neighbourhood theorem. 
+We first needed to define inward pointing vectors on manifolds with corners. 
+The generality of models with corners posed a real difficulty here, with the corners and possible curvature making most of the definitions from the literature not applicable and complicating proofs. 
+We solved this problem by connecting it back to the study of tangent cones to convex sets in normed spaces. 
+This shows, in particular, that the generalisation of model spaces to all closed convex sets enabled us to move from explicit calculations in half spaces and quadrants of euclidean space to instead connect to another beautiful mathematical theory. 
+
+The proof of the Collar Neighbourhood Theorem then goes as follows: 
+we construct a smooth inward pointing vector field on our manifold. Then we show that any inward pointing vector field admits local flows and glue these local flows together to form a maximal flow. 
+We can then flow along the vector field at the boundary to obtain the collar neighbourhood. 
+
+As the first step in this proof, we needed to show that local flows exist for smooth inward pointing vector fields in closed convex sets with non-empty interior in normed spaces.  
+Ordinarily, one could extend the vector field to an open set, either because smoothness in closed sets is already defined this way or via the Whitney Extension Theorem. 
+In \mathlib, smoothness is defined via Taylor series' and the Whitney Extension Theorem has not yet been formalised and was out of scope for this thesis. 
+So, following our earlier success with generalisation, we instead opted to prove a version of the Picard-Lindelöf Theorem for closed convex sets with non-empty interior.  
+This is also where we encounter a mathematical gap in this thesis: proving the smoothness of the resulting flow would again require adapting a standard prove from ODE theory in open sets to this setting. 
+For time reasons, this was unfortunately out of scope for this thesis. 
+However, the claim is certainly true (via the Whitney Extension Theorem) and is probably provable by adapting the standard proof. 
+
+Then we concluded the Collar Neighbourhood Theorem via the standard proof described above. 
+
+In the last chapter, we discussed the use of elaborators in the differential geometry library in \mathlib and added to the existing set of elaborators. 
+These additional elaborators and delaborators have already been added to \mathlib. 
+
+There is still a lot of work left to be done. 
+In addition, to the missing mathematical work described above, the content of Chapter \ref{chap:collarNeighbourhood} should be completely formalised.
+Ultimately, the goal is for a polished version of this code to end up in \mathlib. 
+For this to happen, some of the explicit $\varepsilon$-arguments in Chapter \ref{chap:inwardPointing} should be rewritten to use filters and the proof in Chapter \ref{chap:picardLindelof} should be unified with the pre-existing proof for open sets. 
+After the formalisation is complete, the result should be used to prove the transitivity of the cobordism relation. 
+In regards to the elaborators, an environment extension should be written, which would enable downstream users to add their own elaborators. 
