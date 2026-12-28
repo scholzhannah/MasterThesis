@@ -48,6 +48,8 @@ Then we take topologies on \lstinline|X| and \lstinline|Y| of which the types ar
 We do not need to refer to the topologies explicitly later, so we do not give them names. 
 Then, we take a function \lstinline|f| of type \lstinline|X → Y| and last a set \lstinline|s| in \lstinline|X|. 
 The type of subsets of \lstinline|X| is denoted by \lstinline|Set X|. 
+We can see that the distinction between types and sets is also reflected in the naming: types are often given uppercase letters as names while sets usually have lowercase letters as names. 
+
 We could also add an assumption the same way. 
 The assumption that \lstinline|f| is continuous would be written like this: \lstinline|Continuous f|. 
 
@@ -66,11 +68,28 @@ Here, we use them to automatically find topologies when applying this theorem.
 We also do not need to specify them explicitly when using the definition. 
 So when we want to express in Lean, that a function \lstinline|f| is continuous on a set \lstinline|s|, we can simply write \lstinline|ContinuousOn f s| and the rest of the variables are determined automatically. 
 
-\todo[inline]{Here I shortly explain how to read the code snippets, i.e.\ types, assumptions, add this to the summary above}
+Now let us discuss some implementation difficulties that result in a different presentation in Lean. 
+First, let us talk about function application. 
+Taking a function \lstinline|f : X → Y|, we write the application of \lstinline|f| to an element \lstinline|x| as \lstinline|f x|. 
+We do not use brackets unless needed. 
+Now, if mathematically we had a function $f \colon X_1 \times X_2 \to Y$ mathematically, it would be inconvenient to implement this function as \lstinline|f : X₁ × X₂ → Y| in Lean. 
+This is because the function resulting from applying \lstinline|f| to just a first argument \lstinline|x : X₁| would need to be written like this: \lstinline|fun x₂ ↦ f (x₁, x₂)|. 
+Here, \lstinline|fun| is the keyword noting that we are defining a function. 
+If, instead, we implement $f$ as \lstinline|f : X₁ → X₂ → Y|, then we can simply write \lstinline|f x₁| for the same function. 
+Here, the function types associate to the right, i.e.\ \lstinline|X₁ → X₂ → Y| is the same as \lstinline|X₁ → (X₂ → Y)|. 
+The process of turning a function of the form $f \colon X_1 \times X_2 \to Y$ into a function $f \colon X_1 \to (X_2 \to Y)$ is called \emph{currying}. 
+In our mathematical presentation, we will not curry our functions but we do so in the code. 
 
-More topics: 
-- total vs partial functions 
-- currying
+Second, defining functions on subsets of types is often inconvenient. 
+Say that we have a type \lstinline|X| and a set \lstinline|s| in it. 
+If we have a function \lstinline|f : X → Y|, then for any \lstinline|x : X|, we can simply write \lstinline|f x| to apply \lstinline|f| to \lstinline|x| because the type of \lstinline|x| already tells us that \lstinline|x| is in the domain of \lstinline|f|. 
+If instead we had a function \lstinline|f : s → Y|, then every time we want to apply \lstinline|f| to an element \lstinline|x : X|, we need to provide a proof that \lstinline|x| lies in \lstinline|s|. 
+If \lstinline|hx| is such a proof, then we would always have to write \lstinline|f ⟨x, hx⟩| for the application of \lstinline|f| to \lstinline|x|. 
+In order to avoid this, we almost always use total function in Lean and simply provide predicated on the relevant sets. 
+So if mathematically, we wanted to talk about a continuous function $f \colon s \to Y$, in Lean we would implement this as a function \lstinline|f : X → Y| together with the predicate \lstinline|ContinuousOn f s|. 
+This means that we only need to prove that an element \lstinline|x| lies in \lstinline|s| when we want to use one of the assumptions on it. 
+The values of the function outside the relevant set are called \emph{junk values}. 
+Again, in our mathematical discussions we will work with partial functions but in the Lean code you will mostly see total functions. 
 
 \section{Differential Calculus}\label{sec:differentialCalculus}
 
@@ -297,5 +316,15 @@ Their shortened versions are: \lstinline|CMDiff n f|, \lstinline|CMDiff[s] n f|,
 
 Let $I \colon H \to E$ be a model with corners and $M$ a $\Cn{n}$ manifold for $n \in \bN \cup \{\infty, \omega\}$. 
 We denote the tangent space $\tanspace{p}{M}$ to $M$ at $p$ as \lstinline|TangentSpace I p|. 
+We write the derivative $\derivat{f}{x}$ of a function $f \colon M \to N$ between manifolds $M$ and $N$ over models with corners $I$ and $J$ at a point $x$ as \lstinline|mfderiv I J f x|. 
+The derivative within a set \lstinline|s| is \lstinline|mfderivWithin I J f s x|. 
+The shorter notations are \lstinline|mfderiv% f x| and \lstinline|mfderiv[s] f x|. 
+These derivatives have the junk value 0 if the function is not actually differentiable at the point. 
+If you want to express that a function $f$ is differentiable with a specific derivative $f'$ you can use the predicates \lstinline|HasMFDerivAt I J f x f'| and \lstinline|HasMFDerivWithinAt I J f s x f'| or their shortened versions \lstinline|HasMFDerivAt% f x f'| and \lstinline|HasMFDerivAt[s] f x f'|. 
+
+For a vector valued function $f \colon M \to F$, the derivative at a point $x \in M$ will be a function $\derivat{f}{x} \colon \tanspace{x}{M} \to \tanspace{f(x)}{F}$. 
+However, here $\tanspace{f(x)}{F}$ agrees with $F$ and it is often convenient to consider the derivative as a function $\tanspace{x}{M} \to F$. 
+In Lean, we call this \lstinline|mvfderiv I f x| or shortened \lstinline|d% f x|. 
+The derivative inside of a set is denoted by \lstinline|mvfderivWithin I f s x| and \lstinline|d[f] f x|. 
 
 \todo[inline]{Now mfderiv and friends}
