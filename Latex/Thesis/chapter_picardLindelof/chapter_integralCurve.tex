@@ -1,6 +1,8 @@
 \chapter{Picard-Lindelöf in Closed Convex Sets}\label{chap:picardLindelof}
 
-To prove the existence of integral curve, one needs to solve an ODE in the model space.\todo{expand on this}
+To prove the existence of integral curves to a vector field $v \colon M \to \tanbun{M}$, we need to show that for every $p \in M$ there is a curve $\gamma \colon [0, \varepsilon) \to M$ with $\gamma'(t) = v(\gamma (t))$ for all $t$ and $\gamma(0) = p$. 
+We may pass to a problem in normed spaces via the charts. 
+Thus what we really want to do is solve an ODE in the model space. 
 The typical way to do this is via the \emph{Picard-Lindelöf} theorem (also called the \emph{Cauchy-Lipschitz} theorem). 
 One version of this theorem in \mathlib formalised by Winston Yin is the following:
 
@@ -77,13 +79,14 @@ structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E]
     ∀ v, derivableWithinAt (s' x) x v → ‖v‖ ≤ a → (x + v) ∈ s
 \end{lstlisting}
 
+\lstinline|structure| provides a way to define a new type by giving a list of named data and conditions. 
+In this case, all the fields are propositional, so this is just a more readable way to define a property of these constants. 
 The conditions in this definition are in the same order as above. 
 In this definition we write \lstinline|f : ℝ → E → E| instead of $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$. 
 As explained previously, Lean prefers total functions which explains one of the differences. 
 Additionally, it is usually more convenient to consider curried functions \lstinline|f : ℝ → E → E| as opposed to functions from product spaces \lstinline|f : ℝ × E → E|. 
 Curried functions can more easily be applied to only the first argument as you can see in the condition \lstinline|lipschitzOnWith|. \todo{This repeats prereques. Problem?}
 \lstinline|Icc a b| refers to the closed interval $[a, b]$. 
-\todo[inline]{is the rest of this readable enough?}
 
 For the rest of the section let us fix a normed space $E$ over $\bR$ and a complete space. Additionally fix $\minsub{t} \le \maxsub{t}$ in $\bR$, $s \subseteq E$, a vector field $f \colon [\minsub{t}, \maxsub{t}] \times s \to E$, constants $x_0 \in s$ and $a, r, L, K \in \bR_{\ge}$ and a family of sets $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$. 
 When we say that $f$ is Picard-Lindelöf we are referring to these variables. 
@@ -917,7 +920,6 @@ lemma IsPicardLindelofWithin.of_contDiffWithinAt_one_not_mem_interior {E : Type*
 Instead of writing $x_0 \in \boundary s$, we write $x_0 \in s \setminus \interior{s}$. 
 This is just to make the proof a tiny bit shorter because we really only need the fact that $x_0$ is not in the interior as you can see in the proof of Lemma \ref{lem:existsDerivableNorm}. 
 The \lstinline|letI|'s allow us to use the shorter notation \lstinline|r'| and \lstinline|ε'| for $\sr$ and $\sepsilon$ to make the following statement a little shorter. 
-\todo[inline]{More explanation?}
 
 Next, we prove the same for $x_0 \in \interior{s}$.
 
@@ -1001,7 +1003,7 @@ such that for all $x \in \closedBall{r}{x_0}$ and $t \in (t_0 - \varepsilon, t_0
 
 We want to show that these solutions are unique. 
 Let $E$ be a normed space over $\bR$. 
-Let $v \colon \bR \times E \to E$ be a vector field and $s \colon \bR \to \powset{E}$ a family of sets. 
+Let $v \colon \bR \times E \to E$ be a vector field and $s \colon \bR \to \powset{(E)}$ a family of sets. 
 No modification for open sets is necessary. 
 
 \begin{lem}\label{lem:uniquenessODE}
@@ -1048,5 +1050,3 @@ Indeed, using Whitney Extension Theorem (\ref{thm:whitneyExtension}) we can exte
 However, as argued above, we chose to to pursue formalising the Whintey Extension Theorem and it probably be preferable to generalise the proof of the smoothness of local flows to closed sets (possibly with more conditions such as convexity). 
 Unfortunately, the proof of this fact for open sets is already quite long. 
 So a generalisation and subsequent formalisation of this were out of scope for this thesis. 
-
-\todo[inline]{smoothness of integral curves}

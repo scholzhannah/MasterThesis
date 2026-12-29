@@ -23,7 +23,6 @@ def ContinuousOn {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 We start with the basic structure. 
 The word \lstinline|def| on the left denotes that this is a definition. 
-Another way to specify a definition which has a slightly different use is \lstinline|structure|. 
 The word \lstinline|lemma| or \lstinline|theorem| would indicate that we are stating a mathematical result. 
 Both of these are just different names for the same thing. 
 
@@ -245,10 +244,40 @@ This finishes the proof.
 
 A model space can cover all of the typical examples: the whole normed space and the upper half plane and quadrant in euclidean space. 
 However, it also allows other shapes. 
-The model space can also be bounded set in the normed space (e.g.\ a polygon) or its boundary can even be curved in $E$ (e.g.\ a circle). 
+For example, the model space can also be bounded set in the normed space (e.g.\ a polygon) or its boundary can even be curved in $E$ (e.g.\ a circle). 
+You can see examples of possible model spaces in Figure \ref{fig:modelsWithCorners}. 
 This can require generalising results when formalising to also accommodate for these model spaces. 
 
-\todo[inline]{Add pictures of different model spaces here. }
+\begin{figure}
+\centering
+\begin{minipage}[b]{0.3\linewidth}
+\begin{tikzpicture}[scale = 3]
+\draw (0, 0) -- (0, 1);
+\draw (0, 0) -- (1, 0);
+\fill[gray!10] (0, 0) rectangle (1, 1);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[b]{0.3\linewidth}
+\begin{tikzpicture}[scale = 3]
+\draw (0, 0) -- (0, 1);
+\draw (0, 0) -- (1, 0);
+\draw (1, 0) -- (1, 1);
+\draw (0, 1) -- (1, 1);
+\fill[gray!10] (0, 0) rectangle (1, 1);
+\end{tikzpicture}
+\end{minipage}
+\begin{minipage}[b]{0.3\linewidth}
+\begin{tikzpicture}[scale = 3]
+\draw (0, 0.5) -- (0, 1);
+\draw (0.5, 0) -- (1, 0);
+\draw (0, 0.5) arc[start angle=180, end angle=270, radius=0.5cm]; 
+\fill[gray!10] (0, 0.5) arc[start angle=180, end angle=270, radius=0.5cm]; 
+\fill[gray!10] (0, 0.5) -- (0.5, 0) -- (1, 0) -- (1, 1) -- (0, 1) -- cycle; 
+\end{tikzpicture}
+\end{minipage}
+\caption{Examples of possible model spaces}
+\label{fig:modelsWithCorners}
+\end{figure}
 
 Now we can define what it means for a space to be charted. 
 For the rest of the section take a topological space $M$. 
@@ -302,8 +331,6 @@ Then we add \lstinline|[NeZero n]|.
 
 Now we want to introduce the Lean names of a few more concepts from differential geometry without going into their implementation as the precise implementation will not be relevant. 
 
-\todo[inline]{Go through the thesis and add things that are missing. }
-
 Let $f \colon M \to N$ be a map between manifold over models with corners $I$ and $J$ respectively. 
 In order to say that $f$ is differentiable, Lean has these notions to describe differentiability globally, on a set $s$ and at a point $x$: \lstinline|MDifferMDifferentiable I J f|, \lstinline|MDifferentiableAt I J f x| and \lstinline|MDifferentiableOn I J f s|. 
 All of these include the letter ``M'' in their names to differentiate them from their calculus counterparts.
@@ -326,5 +353,3 @@ For a vector valued function $f \colon M \to F$, the derivative at a point $x \i
 However, here $\tanspace{f(x)}{F}$ agrees with $F$ and it is often convenient to consider the derivative as a function $\tanspace{x}{M} \to F$. 
 In Lean, we call this \lstinline|mvfderiv I f x| or shortened \lstinline|d% f x|. 
 The derivative inside of a set is denoted by \lstinline|mvfderivWithin I f s x| and \lstinline|d[f] f x|. 
-
-\todo[inline]{Now mfderiv and friends}

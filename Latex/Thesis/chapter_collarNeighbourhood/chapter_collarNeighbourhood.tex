@@ -161,7 +161,7 @@ Then $V_p \colon U_p \to \tanbun{M}$ is $\Cn{n}$.
 \end{lem}
 
 \begin{proof}
-To show that the pullback of a $\Cn{m}$-vector field $W \colon t \to \tanbun{M'}$ under a $\Cn{l}$-map $f \colon s \to M'$, of which the derivative is invertible on $s \cap \inv{f}(t)$, is $\Cn{m}$ on $s \cap \inv{f}(t)$, it suffices to show that $s$ admits unique derivatives and $m + 1 \le l$. \todo{Cite mathlib for this}
+To show that the pullback of a $\Cn{m}$-vector field $W \colon t \to \tanbun{M'}$ under a $\Cn{l}$-map $f \colon s \to M'$, of which the derivative is invertible on $s \cap \inv{f}(t)$, is $\Cn{m}$ on $s \cap \inv{f}(t)$, it suffices to show that $s$ admits unique derivatives and $m + 1 \le l$.
 
 We want to apply this for $m = n$, $l = n + 1$, $W = V'$ and $f = \varphi_p$. 
 As shown in Lemma \ref{lem:preVecSmooth}, $V'$ is $\Cn{n}$. 
@@ -252,8 +252,6 @@ However, in Lean we want to avoid unnecessary side conditions to minimise all th
 
 \section{Existence of Flows}
 
-\todo[inline]{This section is still missing some Lean code. }
-
 In this section, we want to prove the existence of a smooth maximal flow on a manifold with corners with an inward pointing vector field. 
 Not all of the presented mathematics in this section has been formalised for time reasons and we will be careful to indicate when material has not been formalised. 
 Additionally, this means that the Lean definition presented in this section have not been as thoroughly tested for usability as those in other sections. 
@@ -264,15 +262,6 @@ Let $H$ be a topological space and $I \colon H \to E$ a model with corners.
 Let $M$ be a $\Cn{n}$ manifold with corners over the model with corners $I$. 
 We assume that $n > 0$. 
 Additionally, let $t_0 \in \bR$. 
-
-In Lean, we again state this like this: 
-
-\begin{lstlisting}
-variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] 
-  [ChartedSpace H M] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M] (t₀ : ℝ)
-\end{lstlisting}
-
 First we define what it means to be a local flow of a manifold: 
 
 \begin{defi}[Local Induced Flow]
@@ -291,6 +280,39 @@ A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a 
 \end{enumerate}
 \end{defi}
 
+In Lean, we first define what a flow domain as
+
+\begin{lstlisting}
+def IsLocalFlowDomain {M : Type*} (t₀ : ℝ) (D : Set (M × ℝ)) :=
+  ∀ p, {t | (p, t) ∈ D}.Nonempty → (IsConnected {t | (p, t) ∈ D} ∧ (p, t₀) ∈ D)
+\end{lstlisting}
+
+Here, we \lstinline+{t | (p, t) ∈ D}.Nonempty+ is just another way of writing \lstinline+Nonempty {t | (p, t) ∈ D}+ and expresses that the set is non-empty. 
+Next, we define what it means to be an induced flow on a set: 
+
+\begin{lstlisting}
+structure IsInducedFlowOn {M H E: Type*} [TopologicalSpace H]
+    [TopologicalSpace M][ChartedSpace H M] [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H} (t₀ : ℝ) (γ : M → ℝ → M)
+    (D : Set (M × ℝ)) (v : (x : M) → TangentSpace I x) where
+  isMIntegralCurveOn p : IsMIntegralCurveOn (γ p) v {t | (p, t) ∈ D}
+  toFun_zero : ∀ p, {t | (p, t) ∈ D}.Nonempty → γ p t₀ = p
+\end{lstlisting}
+
+where \lstinline|IsMIntegralCurveOn| is the predicate expressing that a curve is an integral curve with respect to a given vector field. 
+We use this to define a local induced flow: 
+
+\begin{lstlisting}
+structure LocalInducedFlow (E H : Type*) [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] 
+    (v : (x : M) → TangentSpace I x) (t₀ : ℝ) where
+  domain : Set (M × ℝ)
+  isLocalFlowDomain : IsLocalFlowDomain t₀ domain
+  map : M → ℝ → M
+  flowOn : IsInducedFlowOn t₀ map domain v
+\end{lstlisting}
+
 Now let us prove that local right-sided flows exist: 
 
 \begin{lem}[Existence of Right Local Induced Flows, Based on \cite{Winston2026PR}]\label{lem:existenceFlowManifold}
@@ -305,24 +327,24 @@ First, we pick a chart $(U_p, \varphi_p)$ around every $p \in M$.
 Then we define
 \begin{equation*}
 \psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left(\tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_p(p)}(w))   
-\end{equation*}\todo{Is this correct?}
+\end{equation*}
 where $V$ is the set on which this function is defined. 
 Then $(V, \psi)$ is a chart around $v(x_0) \in \tanbun{M}$. 
 Additionally, we set 
 \begin{equation*}
-f \colon I(\varphi(U \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{\tilde{\varphi}}(y)))
+f \colon I(\varphi(U_{x_0} \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{\tilde{\varphi}_{x_0}}(y)))
 \end{equation*}
-where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$. \todo{is phi the chart at x?}
+where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$.
 Now we need to verify that the conditions of Corollary \ref{cor:existenceLocalFlows} are met: 
 \begin{claim}
-The vector $f(\tilde{\varphi}(x_0))$ is inward pointing within $I(H)$ at $\tilde{\varphi}(x_0)$. 
+The vector $f(\tilde{\varphi}_{x_0}(x_0))$ is inward pointing within $I(H)$ at $\tilde{\varphi}_{x_0}(x_0)$. 
 \begin{proof}
 Using Lemma \ref{lem:inwardPointingIffNormedSpace}, we know that $\derivat{\tilde{\varphi}}{x_0}(v(x_0))$ is inward pointing within $I(H)$ at $\tilde{\varphi}(x_0)$. 
-So we only need to show that $f(\tilde{\varphi}(x_0)) = \derivat{(\tilde{\varphi})}{x_0}(v(x_0))$. 
+So we only need to show that $f(\tilde{\varphi}_{x_0}(x_0)) = \derivat{(\tilde{\varphi}_{x_0})}{x_0}(v(x_0))$. 
 We get: 
 \begin{equation*}
 \begin{split}
-f(\tilde{\varphi}(x_0)) &= \psi_2(v(\inv{(\tilde{\varphi})}(\tilde{\varphi}(x_0)))) \\
+f(\tilde{\varphi}_{x_0}(x_0)) &= \psi_2(v(\inv{(\tilde{\varphi}_{x_0})}(\tilde{\varphi}_{x_0}(x_0)))) \\
 &= \psi_2(v(x_0)) \\
 &= \derivat{(\tilde{\varphi}_{x_0})}{x_0}(v(x_0))
 \end{split}
@@ -431,6 +453,29 @@ The second fact holds by the definition of $u$.
 Since $g$ and $\tilde{\varphi}_{x_0}$ are continuous, this finishes the proof. 
 \end{proof}
 
+In Lean, we prove the following lemma: 
+
+\begin{lstlisting}
+theorem exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt {E H M : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I 1 M] {v : (x : M) → TangentSpace I x} (t₀ : ℝ) {x₀ : M}
+    [CompleteSpace E] (hv1 : ContMDiffAt I I.tangent 1 
+      (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
+    (hx2 : IsInwardPointing (v x₀)) :
+    ∃ u ∈ 𝓝 x₀, ∃ ε > (0 : ℝ), ∃ γ : M → ℝ → M, 
+      IsInducedFlowOn t₀ γ (u ×ˢ (Ico t₀ (t₀ + ε))) v ∧
+      ContinuousOn (uncurry γ) (u ×ˢ (Ico t₀ (t₀ + ε))) := by
+  /- Proof omitted.-/
+\end{lstlisting}
+
+In Lean, we write the interval $[a, b)$ as \lstinline|Ico a b|. 
+The function \lstinline|fun x ↦ (⟨x, v x⟩ : TangentBundle I M)| is a version of the map $v \colon x \in M \to \tanspace{x}{M}$ as a vector field $v \colon M \to \tanbun{M}$. 
+\lstinline|𝓝 x₀| represents the set of neighbourhoods of \lstinline|x₀| and \lstinline|×ˢ| is how the product of sets is denoted to differentiate it from the product of types. 
+\lstinline|uncurry γ| is the curried function $\gamma \colon M \to \bR \to M$ considered as a function $M \times \bR \to M$ so that its continuity on a product of sets makes sense. 
+Then we use this lemma to define a local right flow \lstinline|LocalRightFlowAt t₀ hv1 hv2| of type \lstinline|LocalInducedFlow E H I v t₀|. 
+\lstinline|hv1| is a proof that $v$ is continuously differentiable at $x_0$ and \lstinline|hv2| a proof that $v(x_0)$ is inward pointing. 
+
 A version of the lemma was already in \mathlib for points in the interior: 
 
 \begin{lem}[Existence of Two-Sided Local Induced Flows in the Interior, \cite{Winston2026PR}]\label{lem:existenceTwoSidedLocalFlowManifold}
@@ -440,6 +485,8 @@ Then there is a neighbourhood $u$ of $x_0$, an $\varepsilon > 0$ and a continuou
 \begin{proof}
 Analogous to the lemma above using Lemma \ref{lem:existenceLocalFlowOpenSet}. 
 \end{proof}
+
+In Lean, we call the resulting local flow \lstinline|LocalTwoSidedFlowAt t₀ hv1 hx| where \lstinline|hv1| is a proof that $v$ is continuously differentiable at $x_0$ and \lstinline|hx| is a proof that $x_0$ is an interior point. 
 
 \begin{rem}\label{rem:localFlowsManifoldSmooth}
 If we know that local flows of a $\Cn{k + 1}$ vector field are $\Cn{k}$ in normed spaces (of which a potential proof is discussed in Section \ref{sec:smootheness}), then we also know the the local flows on $\Cn{(k + 1)}$ manifolds defined above are $C^k$ by definition. 
@@ -623,6 +670,21 @@ By Lemma \ref{lem:uniqueOnOpenIntervalInterior}, we get a right neighbourhood of
 However, this is a contradiction to $b$ being the supremum. 
 \end{proof}
 
+In Lean, we state the above Lemma like this: 
+
+\begin{lstlisting}
+theorem isMIntegralCurveOn_Ico_eqOn_of_contMDiff {E H M : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I 1 M] {γ γ' : ℝ → M} {v : (x : M) → TangentSpace I x}
+    [T2Space M] {a b : ℝ} (hab : a < b) 
+    (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) 
+    (hγ : IsMIntegralCurveOn γ v (Ico a b)) 
+    (hγ' : IsMIntegralCurveOn γ' v (Ico a b)) (h : γ a = γ' a) : 
+    EqOn γ γ' (Ico a b) := by
+  /- Proof omitted.-/
+\end{lstlisting}
+
 We now want to show that local induced flows at the same $t_0$ are compatible to then define the maximal flow. 
 Before that, we show that integral curves agree on all types of intervals.
 
@@ -686,14 +748,44 @@ and the \emph{maximal induced flow at $t_0$} as
 \begin{equation*}
 \fF \colon \fD \to M, (x, t) \mapsto F(x, t)
 \end{equation*} 
-where $F$ is a local induced flow at $t_0$ with $(x, t)$ which exists by the definition of $\fD$. 
+where $F \colon D \to M$ is a local induced flow at $t_0$ with $(x, t) \in D$ which exists by the definition of $\fD$. 
 $\fF$ is well-defined by Lemma \ref{lem:localFlowsAgree}. 
 \end{defi}
 
-We want to prove that this is a flow. 
+In Lean, we define the maximal flow domain as follows: 
+
+\begin{lstlisting}
+def MaximalFlowDomain {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E][TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] (v : (x : M) → TangentSpace I x) 
+    (t₀ : ℝ) :=
+  ⋃₀ {D : Set (M × ℝ) | ∃ (γ : LocalInducedFlow E H I v t₀), γ.domain = D}
+\end{lstlisting}
+
+where \lstinline|⋃₀| is a union over a set of sets. 
+Then we define the maximal flow as 
+
+\begin{lstlisting}
+def MaximalFlowMap {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E][TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    [TopologicalSpace M] [ChartedSpace H M] (v : (x : M) → TangentSpace I x)
+    [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
+  fun x t ↦ if h : ∃ (γ : LocalInducedFlow E H I v t₀), (x, t) ∈ γ.domain then
+    h.choose.map x t else default
+\end{lstlisting}
+
+As always, we want to define this function as a total function as opposed to a partial function on the maximal flow domain. 
+This means that we need to do a case distinction by whether the point $(x, t)$ lies in the domain of a local induced flow. 
+If that is the case, then we call \lstinline|h| the proof that such a flow exists. 
+\lstinline|h.choose| then gives one such local induced flow and the \lstinline|.map| specialises this to the \lstinline|map| field, i.e.\ to the underlying function of the flow. 
+If no such local induced flow exists, then we simply give our function the junk value \lstinline|default| which is the chosen element coming from the instance \lstinline|Inhabited M| stating that \lstinline|M| contains at least one element which is called \lstinline|default|. 
+
+This is where our formalised material ends.
+The rest of this chapter is purely a discussion of the mathematics and none of the discussed material has been formalised in Lean. 
+
+We mow want to prove that the maximal flow is a flow. 
 We should first define what we mean by this. 
 
-\begin{defi}[Total Flow]
+\begin{defi}[Total Flow, currently not formalised in Lean]
 Let $v \colon M \to \tanbun{M}$ be a vector field. 
 A \emph{total induced flow} at $t_0$ is a local induced flow $f \colon D \to M$ at $t_0$ where for every $p \in M$, $(p, t_0) \in D$. 
 \end{defi}

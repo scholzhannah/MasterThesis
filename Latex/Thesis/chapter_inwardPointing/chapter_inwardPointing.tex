@@ -96,7 +96,10 @@ Lastly, here is another popular definition that falls into this category:
 \end{defi}
 
 This definition is of course correct, however it depends on a choice of chart. 
-In \mathlib definitions are generally preferred to not depend on choices. \todo{Why exactly? Reference?} Additionally, it only work for models with corners of the form $\bR^n_k$. For \mathlib we would need to characterise inward pointing vector in general model spaces. We will come back to this later. 
+Usually, it is nicer for definitions to depend on a specific choice.
+Additionally, it only work for models with corners of the form $\bR^n_k$. 
+For \mathlib we would need to characterise inward pointing vector in general model spaces. 
+We will come back to this later. 
 
 \section{Definitions through Realisability}
 
@@ -153,7 +156,7 @@ We first need the following definition:
 \end{defi}
 
 In \mathlib this is referred to as \lstinline|posTangentConeAt|.
-In the following we will only consider contingent tangent cones to convex sets for which the contingent tangent cone agrees with other notions of tangent cones such as the Clarke tangent cone \cite[Proposition 4.2.1]{Aubin1990}. \todo{Is convexity enough?}
+In the following we will only consider contingent tangent cones to convex sets for which the contingent tangent cone agrees with other notions of tangent cones such as the Clarke tangent cone \cite[Proposition 4.2.1]{Aubin1990}.
 Thus we will refer to it simply as the tangent cone. 
 
 This captures exactly our notion of realisable: intuitively, the tangent cone $\tancone{K}{x}$ is composed of all vectors at $x$ that are either inward pointing or tangent to $K$. 

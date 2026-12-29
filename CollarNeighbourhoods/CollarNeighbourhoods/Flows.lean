@@ -16,7 +16,7 @@ public import CollarNeighbourhoods.PR26394.ExistUnique
 open Set Function Filter Module EuclideanSpace Convexity
 open scoped Topology Manifold ContDiff
 
-public section
+public noncomputable section
 
 variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M] {E : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n]
@@ -108,7 +108,7 @@ lemma hasMFDerivAt_extChartAt_comp_of_hasDerivAt {ε : ℝ} {v : (x : M) → Tan
   simp only [mfld_simps]
   exact hasDerivAt_extChartAt_comp_extChartAt_comp_of_hasDerivAt_tangentCoordChange _ hε hmem hf
 
-theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
+theorem exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx2 : IsInwardPointing (v x₀)) :
     ∃ u ∈ 𝓝 x₀,
@@ -196,15 +196,15 @@ theorem exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt [CompleteSpace E]
         exact hf' (extChartAt I x₀ x) hx.1.2 t (hεs ht).2
 
 @[expose]
-noncomputable def LocalRightFlowAt [CompleteSpace E]
+def LocalRightFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hv2 : IsInwardPointing (v x₀)) : LocalInducedFlow E H I v t₀ :=
-  letI u := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose
-  letI ε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose
-  haveI hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
+  letI u := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose
+  letI ε := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose
+  haveI hε := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
   letI γ :=
-    (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.2.choose
-  haveI hγ := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1
+    (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.2.choose
+  haveI hγ := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1
     hv2).choose_spec.2.choose_spec.2.choose_spec
   { domain := u ×ˢ (Ico t₀ (t₀ + ε))
     isLocalFlowDomain := isLocalFlowDomain_sprod_ico t₀ hε
@@ -212,7 +212,7 @@ noncomputable def LocalRightFlowAt [CompleteSpace E]
     flowOn := hγ.1 }
 
 @[expose]
-noncomputable def LocalTwoSidedFlowAt [CompleteSpace E]
+def LocalTwoSidedFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx : I.IsInteriorPoint x₀) : LocalInducedFlow E H I v t₀ :=
   letI u := (PR26394.exists_mem_nhds_isMIntegralCurveOn_Ioo_of_contMDiffAt t₀ hv1 hx).choose
@@ -238,8 +238,8 @@ noncomputable def LocalTwoSidedFlowAt [CompleteSpace E]
 lemma mem_localRightFlowAt_domain [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hv2 : IsInwardPointing (v x₀)) : (x₀, t₀) ∈ (LocalRightFlowAt t₀ hv1 hv2).domain := by
-  have hu := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.1
-  have hε := (exists_mem_nhds_isFlowOn_Ioo_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
+  have hu := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose_spec.1
+  have hε := (exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt t₀ hv1 hv2).choose_spec.2.choose_spec.1
   simp [LocalRightFlowAt, hε, mem_of_mem_nhds hu]
 
 variable (v) in
@@ -247,7 +247,7 @@ def MaximalFlowDomain (t₀ : ℝ) :=
   ⋃₀ {D : Set (M × ℝ) | ∃ (γ : LocalInducedFlow E H I v t₀), γ.domain = D}
 
 @[instance_reducible]
-noncomputable def inhabited_LocalFlow [CompleteSpace E] [Inhabited M]
+def inhabited_LocalFlow [CompleteSpace E] [Inhabited M]
   (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
   (hv2 : ∀ x, IsInwardPointing (v x)) : Inhabited (LocalInducedFlow E H I v t₀) :=
   ⟨LocalRightFlowAt t₀ (hv1 default) (hv2 default)⟩
@@ -281,7 +281,7 @@ lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
 
 open Classical in
 variable (v) in
-noncomputable def MaximalFlowMap [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
+def MaximalFlowMap [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
   fun x t ↦ if h : ∃ (γ : LocalInducedFlow E H I v t₀), (x, t) ∈ γ.domain then
       h.choose.map x t else default
 

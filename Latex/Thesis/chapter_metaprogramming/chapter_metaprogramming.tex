@@ -21,31 +21,8 @@ For example, in normed spaces, the model with corners is just the identity and i
 Additionally, a lot of lemmas simply have one model with corners present in the context which is to be used. 
 
 Thus, we want to avoid having to specify the model with corners all the time. 
-
-\todo[inline]{Shorten this as a lot of it is already explained in prerequisites. }
-
 Lean has multiple ways to avoid excessive writing of variables. 
-Let us consider an example: in Lean, the definition of continuity has the following form: 
-
-\begin{lstlisting}
-structure Continuous {X Y : Type*} [TopologicalSpace X]
-    [TopologicalSpace Y] (f : X → Y) : Prop := 
-  /- Definition omitted.-/
-\end{lstlisting}
-
-We see that continuity has as variables the spaces $X$ and $Y$, a topology on them respectively and the function $f$. 
-Of course, on paper we simply write ``$f$ is continuous''. 
-Lean also facilitates this: in Lean we can simply write \lstinline|Continuous f|. 
-This is realised in two ways: first, \lstinline|X| and \lstinline|Y| are \emph{implicit variables} which is denoted with the curly brackets. 
-Implicit variables are determined from the other variables. 
-In this case, \lstinline|X| and \lstinline|Y| can be figured out from the type \lstinline|X → Y| of \lstinline|f|. 
-So if we specify \lstinline|f|, we can omit \lstinline|X| and \lstinline|Y|. 
-
-Second, \lstinline|TopologicalSpace X| and \lstinline|TopologicalSpace Y| are \emph{instance implicit parameters}.
-This is expressed with the square brackets.  
-Here, Lean uses \emph{typeclass inference}, a search algorithm, to determine these parameters \cite{Baanen2022, Ulrich2020}. 
-If we already know that we should be looking for topologies on \lstinline|X| and \lstinline|Y|, these can be found quickly. 
-
+Two of these are \emph{implicit parameters} and \emph{instance implicit parameters} which we already discussed in Chapter \ref{chap:prerequisites}. 
 Now, let us look at possible applications in differential geometry in \mathlib. 
 For example, let us look at the definition of differentiability: 
 
