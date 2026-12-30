@@ -12,12 +12,48 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Calculus.TangentCone.Seq
 public import Mathlib.Analysis.Convex.Cone.Closure
 
+/-!
 
-/-! Header
+# Derivable Cone
 
-Sources:
-* "Variational Analysis" by Rockafellar
-* `https://arxiv.org/pdf/1810.05999`
+In this file we define the derivable cone and show that it agrees with the tangent cone.
+
+## Main Definitions
+
+* `derivableWithinAt`: a vector `v` is derivable within a set `s` at at point `p` if there is a
+  curve `γ : ℝ → E` which is differentiable at `0` from the right with derivative `v`, `γ 0 = p` and
+  approaching `0` from the right, the curve runs in `s`.
+* `derivableCone`: the convex cone of derivable vectors within a convex set `s` at a point `p`.
+* `feasibleCone`: the set of feasible directions to a convex set `s` at a point `p`, i.e. the set of
+  `v` such that there is an `r > 0` with `p + r • v ∈ s`, forms a convex cone.
+* `inwardPointing`: a vector `v` is inward pointing within a set `s` at a point `p` if it is in the
+  topological interior of the set of derivable vectors within `s` at `p`.
+
+## Main Statements
+
+* `isClosed_derivableCone`: if `p ∈ s` for a convex set `s` and a point `p`, then the derivable cone
+  to `s` at `p` is closed.
+* `Convex.posTangentConeAt_eq_closure`: if `p ∈ s`, then the tangent cone to `s` at `p` agrees with
+  the closure of the feasible cone to `s` at `p`.
+* `Convex.derivableCone_eq_closure_feasibleCone`: if `p ∈ s`, then the derivable cone to `s` at `p`
+  agrees with the closure of the feasible cone to `s` at `p`.
+* `Convex.derivableCone_eq_posTangentCone`: if `p ∈ s`, then the derivable cone to `s` at `p` agrees
+  with the tangent cone to `s` at `p`.
+* `inwardPointing_iff_exist`: if `s` is convex with non-empty interior and `p ∈ s`, then `v` is
+  inward pointing within `s` at `p` if and only if there is an `r > 0` such that
+  `p + r • v ∈ interior s`.
+
+## References
+
+* "Variational Analysis" by Ralph Tyrrell Rockafellar
+* "Existence of differentiable curves in convex sets and the concept of direction of the flow in
+  mass transportation" by Rodolfo Ríos-Zertuche (`https://arxiv.org/pdf/1810.05999`)
+
+## ToDos
+
+* `ConvexCone` should be replaced by `PointedCone`
+  (see `https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/Design.20for.20positive.20cones`)
+* Investigate whether some declarations could be generalised to `p ∈ closure s` instead of `p ∈ s`.
 
 -/
 
@@ -32,46 +68,68 @@ variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
   [NormedSpace ℝ E] [NormedSpace 𝕜 E] [LinearOrder 𝕜] [PosMulReflectLT 𝕜] [IsStrictOrderedRing 𝕜]
   [OrderTopology 𝕜]
 
-lemma exists_between_of_tendsto_atTop_nhds {β : Type*} [TopologicalSpace β] [LinearOrder β]
-    [ClosedIciTopology β] {t : ℕ → β} (b : β) (ht : Tendsto t atTop (𝓝 b)) {x : β}
-    (hx : x ∈ Ioc b (t 0)) : ∃ n, x ∈ Ioc (t (n + 1)) (t n) := by
-  have h : ∃ n, t (n + 1) < x := by
-    obtain ⟨N, hN⟩ := eventually_atTop.1 ( ht.eventually_lt_const hx.1)
-    exact ⟨N, hN _ (le_add_right N 1)⟩
-  have h' m := Nat.find_min h (m := m)
-  simp only [not_lt] at h'
-  refine ⟨Nat.find h, ?_⟩
-  refine ⟨?_, ?_⟩
-  · simp [Nat.find_spec h]
-  · by_cases! h0 : Nat.find h = 0
-    · simp [h0, hx.2]
-    · rw [← sub_one_add_one h0]
-      exact h' _ (sub_one_lt h0)
+/-! # Derivable Cone -/
+section DerivableCone
 
-lemma Antitone.le_of {β : Type*} [TopologicalSpace β] [LinearOrder β]
-    [ClosedIciTopology β] {t : ℕ → β} (ht : Antitone t) {n m : ℕ} {x : β}
-    (hxn : x ∈ Ioc (t (n + 1)) (t n))
-    (hxm : x ≤ t m) : m ≤ n := by
-  by_contra! hmn
-  suffices t m < t m from (lt_self_iff_false (t m)).mp this
-  calc
-    t m ≤ t (n + 1) := ht.imp (add_one_le_iff.mpr hmn)
-    _ < x := hxn.1
-    _ ≤ t m := hxm
+/-- A vector `v` is derivable within a set `s` at at point `p` if there is a curve `γ : ℝ → E`
+which is differentiable at `0` from the right with derivative `v`, `γ 0 = p` and approaching
+`0` from the right, the curve runs in `s`. -/
+def derivableWithinAt (s : Set E) (p : E) (v : E) : Prop :=
+   ∃ (γ : ℝ → E), DifferentiableWithinAt ℝ γ (Ici 0) 0 ∧ γ 0 = p ∧
+      derivWithin γ (Ici 0) (0 : ℝ) = v ∧ ∀ᶠ (x : ℝ) in 𝓝[≥] 0, γ x ∈ s
 
-lemma existsUnique_between_of_tendsto_atTop_nhds {β : Type*} [TopologicalSpace β] [LinearOrder β]
-    [ClosedIciTopology β] {t : ℕ → β} (ht : Antitone t) (b : β) (htb : Tendsto t atTop (𝓝 b))
-    {x : β} (hx : x ∈ Ioc b (t 0)) : ∃! n, x ∈ Ioc (t (n + 1)) (t n) := by
-  unfold ExistsUnique
-  obtain ⟨n, hn⟩ := exists_between_of_tendsto_atTop_nhds b htb hx
-  use n, hn
-  intro y hy
-  by_contra! hyn
-  wlog hyn' :  y < n generalizing n y
-  · exact this y hy n hn hyn.symm (lt_of_le_of_ne (not_lt.mp hyn') hyn.symm)
-  · suffices n ≤ y by linarith
-    exact ht.le_of hy hn.2
+/-- The set of vectors derivable within a convex set `s` at a point `p` is convex. -/
+private lemma convex_derivableCone {s : Set E} {p : E} (hs : Convex ℝ s) :
+    Convex ℝ {v | derivableWithinAt s p v} := by
+  rw [convex_iff_add_mem]
+  intro x ⟨γ, hγ, hγp, hγv, hγs⟩ y ⟨δ, hδ, hδp, hδv, hδs⟩ a b ha hb hab
+  use a • γ + b • δ
+  simp only [Pi.add_apply, Pi.smul_apply, hγp, hδp, Convex.combo_self hab p, true_and]
+  refine ⟨(hγ.const_smul a).add (hδ.const_smul b), ?_, ?_⟩
+  · rw [derivWithin_add (hγ.const_smul a) (hδ.const_smul b),
+      derivWithin_const_smul_field, derivWithin_const_smul_field, hγv, hδv]
+  · rw [eventually_iff_exists_mem] at hγs hδs ⊢
+    -- lemma to shorten the next 5 lines
+    obtain ⟨t1, ht1, ht1s⟩ := hγs
+    obtain ⟨t2, ht2, ht2s⟩ := hδs
+    rw [mem_nhdsGE_iff_exists_Icc_subset] at ht1 ht2
+    obtain ⟨u1, hu1, hu1t1⟩ := ht1
+    obtain ⟨u2, hu2, hu2t2⟩ := ht2
+    use Icc 0 (min u1 u2), Icc_mem_nhdsGE (lt_min hu1 hu2)
+    intro y ⟨hy1, hy2⟩
+    exact hs (ht1s _ (hu1t1 ⟨hy1, hy2.trans (min_le_left _ _)⟩))
+      (ht2s _ (hu2t2 ⟨hy1, hy2.trans (min_le_right _ _)⟩)) ha hb hab
 
+/-- The convex cone of derivable vectors within a convex set `s` at a point `p`. -/
+@[simps!]
+def derivableCone {s : Set E} (p : E) (hs : Convex ℝ s) : ConvexCone ℝ E :=
+  ConvexCone.ofConvexSmul ℝ E {v | derivableWithinAt s p v} (by exact convex_derivableCone hs)
+    (by
+      intro c hc x ⟨γ, hγ, hγp, hγv, hγs⟩
+      use fun t ↦ γ (c * t)
+      refine ⟨?_, by simp [hγp], ?_, ?_⟩
+      · nth_rw 2 [← mul_zero c] at hγ
+        exact hγ.comp 0 (by fun_prop) (fun x hx ↦ by simpa [hc])
+      · simp [derivWithin_comp_mul_left, smul_ici_zero_of_lt hc, hγv]
+      · rw [eventually_iff_exists_mem] at hγs ⊢
+        obtain ⟨t, ht, hts⟩ := hγs
+        rw [mem_nhdsGE_iff_exists_Icc_subset] at ht
+        obtain ⟨u, hu, hut⟩ := ht
+        use Icc 0 (c⁻¹ • u), Icc_mem_nhdsGE ((smul_pos_iff_of_pos_left (inv_pos.mpr hc)).mpr hu)
+        intro y ⟨hy1, hy2⟩
+        apply hts
+        apply hut
+        rw [le_inv_smul_iff_of_pos hc] at hy2
+        simpa [mul_nonneg_iff_of_pos_left hc, hy1, le_inv_smul_iff_of_pos hc])
+
+lemma mem_derivableCone_iff {s : Set E} (p : E) (hs : Convex ℝ s) (v : E) :
+    v ∈ derivableCone p hs ↔ derivableWithinAt s p v := by
+  rfl
+
+-- ## Proof that the derivable cone is closed
+section ProofOfClosedness
+
+/-- The decreasing indexing sequence that we will use to define the limit function `limitFun`. -/
 def decIndexSeq {Q : ℕ → ℝ → Prop}
     (hγn : ∀ (n : ℕ), ∃ i ∈ Ioc (0 : ℝ) (1 / (n + 1)), ∀ j ∈ Ioc 0 i, Q n j) :
     ℕ → ℝ
@@ -186,6 +244,8 @@ lemma mem_set_decIndexSeq {γ : ℕ → ℝ → E} {v : ℕ → E}
   (indexSeq_prop hγn n j hj).2
 
 open Classical in
+/-- This is the limit function of which the derivative at `0` will be the limit of the `v n`.
+We use this to show that the derivable cone is closed. -/
 def limitFun {γ : ℕ → ℝ → E} {v : ℕ → E}
     (hγv : ∀ (n : ℕ), (fderivWithin ℝ (γ n) (Ici 0) 0) 1 = v n)
     (hγ : ∀ n, DifferentiableWithinAt ℝ (γ n) (Ici 0) 0) {s : Set E}
@@ -219,6 +279,8 @@ lemma limitFun_zero {γ : ℕ → ℝ → E} {v : ℕ → E}
   apply limitFun_of_not_mem_Ioc
   exact left_notMem_Ioc
 
+/-- For every `x` this is the `n` such that `x` lies in
+`Ioc (decIndexSeq hγn (n + 1)) (decIndexSeq hγn n)`. -/
 def limitFunPoint {γ : ℕ → ℝ → E} {v : ℕ → E}
     (hγv : ∀ (n : ℕ), (fderivWithin ℝ (γ n) (Ici 0) 0) 1 = v n)
     (hγ : ∀ n, DifferentiableWithinAt ℝ (γ n) (Ici 0) 0) {s : Set E}
@@ -280,6 +342,8 @@ lemma limitFun_mem {γ : ℕ → ℝ → E} {v : ℕ → E}
   · rw [limitFun_of_not_mem_Ioc hγv hγ hs p hx]
     exact hps
 
+/-- This shows that the derivative of the limit function `limitFun` is actually the limit of the
+`v n`. -/
 lemma hasDerivWithinAt_limitFun {γ : ℕ → ℝ → E} {v : ℕ → E}
     (hγv : ∀ (n : ℕ), (fderivWithin ℝ (γ n) (Ici 0) 0) 1 = v n)
     (hγ : ∀ n, DifferentiableWithinAt ℝ (γ n) (Ici 0) 0) {p : E} {s : Set E}
@@ -333,57 +397,8 @@ lemma derivWithin_limitFun {γ : ℕ → ℝ → E} {v : ℕ → E}
     derivWithin (limitFun hγv hγ hs p) (Ici 0) 0 = w :=
   (hasDerivWithinAt_limitFun hγv hγ hs hγp hv).derivWithin (uniqueDiffWithinAt_Ici 0)
 
-def derivableWithinAt (s : Set E) (p : E) (v : E) : Prop :=
-   ∃ (γ : ℝ → E), DifferentiableWithinAt ℝ γ (Ici 0) 0 ∧ γ 0 = p ∧
-      derivWithin γ (Ici 0) (0 : ℝ) = v ∧ ∀ᶠ (x : ℝ) in 𝓝[≥] 0, γ x ∈ s
-
-private lemma convex_derivableCone {s : Set E} {p : E} (hs : Convex ℝ s) :
-    Convex ℝ {v | derivableWithinAt s p v} := by
-  rw [convex_iff_add_mem]
-  intro x ⟨γ, hγ, hγp, hγv, hγs⟩ y ⟨δ, hδ, hδp, hδv, hδs⟩ a b ha hb hab
-  use a • γ + b • δ
-  simp only [Pi.add_apply, Pi.smul_apply, hγp, hδp, Convex.combo_self hab p, true_and]
-  refine ⟨(hγ.const_smul a).add (hδ.const_smul b), ?_, ?_⟩
-  · rw [derivWithin_add (hγ.const_smul a) (hδ.const_smul b),
-      derivWithin_const_smul_field, derivWithin_const_smul_field, hγv, hδv]
-  · rw [eventually_iff_exists_mem] at hγs hδs ⊢
-    -- lemma to shorten the next 5 lines
-    obtain ⟨t1, ht1, ht1s⟩ := hγs
-    obtain ⟨t2, ht2, ht2s⟩ := hδs
-    rw [mem_nhdsGE_iff_exists_Icc_subset] at ht1 ht2
-    obtain ⟨u1, hu1, hu1t1⟩ := ht1
-    obtain ⟨u2, hu2, hu2t2⟩ := ht2
-    use Icc 0 (min u1 u2), Icc_mem_nhdsGE (lt_min hu1 hu2)
-    intro y ⟨hy1, hy2⟩
-    exact hs (ht1s _ (hu1t1 ⟨hy1, hy2.trans (min_le_left _ _)⟩))
-      (ht2s _ (hu2t2 ⟨hy1, hy2.trans (min_le_right _ _)⟩)) ha hb hab
-
-@[simps!]
-def derivableCone {s : Set E} (p : E) (hs : Convex ℝ s) : ConvexCone ℝ E :=
-  ConvexCone.ofConvexSmul ℝ E {v | derivableWithinAt s p v} (by exact convex_derivableCone hs)
-    (by
-      intro c hc x ⟨γ, hγ, hγp, hγv, hγs⟩
-      use fun t ↦ γ (c * t)
-      refine ⟨?_, by simp [hγp], ?_, ?_⟩
-      · nth_rw 2 [← mul_zero c] at hγ
-        exact hγ.comp 0 (by fun_prop) (fun x hx ↦ by simpa [hc])
-      · simp [derivWithin_comp_mul_left, smul_ici_zero_of_lt hc, hγv]
-      · rw [eventually_iff_exists_mem] at hγs ⊢
-        obtain ⟨t, ht, hts⟩ := hγs
-        rw [mem_nhdsGE_iff_exists_Icc_subset] at ht
-        obtain ⟨u, hu, hut⟩ := ht
-        use Icc 0 (c⁻¹ • u), Icc_mem_nhdsGE ((smul_pos_iff_of_pos_left (inv_pos.mpr hc)).mpr hu)
-        intro y ⟨hy1, hy2⟩
-        apply hts
-        apply hut
-        rw [le_inv_smul_iff_of_pos hc] at hy2
-        simpa [mul_nonneg_iff_of_pos_left hc, hy1, le_inv_smul_iff_of_pos hc])
-
-lemma mem_derivableCone_iff {s : Set E} (p : E) (hs : Convex ℝ s) (v : E) :
-    v ∈ derivableCone p hs ↔ derivableWithinAt s p v := by
-  rfl
-
--- proof adapted from `https://arxiv.org/pdf/1810.05999`
+/-- The set of derivable vectors within a set `s` at a point `p` is closed if `p ∈ s`. -/
+-- **Source**: proof adapted from `https://arxiv.org/pdf/1810.05999`
 lemma isClosed_derivable {s : Set E} {p : E} (hp : p ∈ s) :
     IsClosed {v : E | derivableWithinAt s p v} := by
   classical
@@ -395,10 +410,19 @@ lemma isClosed_derivable {s : Set E} {p : E} (hp : p ∈ s) :
       limitFun_zero hγv hγ hs p, derivWithin_limitFun hγv hγ hs hγp hv,
       eventually_nhdsWithin_of_forall fun x a ↦ limitFun_mem hγv hγ hp hs x⟩
 
+/-- If `p ∈ s` for a convex set `s` and a point `p`, then the derivable cone to `s` at `p` is
+closed. -/
 lemma isClosed_derivableCone {s : Set E} {p : E} (hs : Convex ℝ s) (hp : p ∈ s) :
     IsClosed (derivableCone p hs : Set E) :=
   isClosed_derivable hp
 
+end ProofOfClosedness
+
+-- ## Equality of the derivable cone with other cones
+section EqualitiesOtherCones
+
+/-- The set of feasible directions to a convex set `s` at a point `p`, i.e. the set of `v` such
+that there is an `r > 0` with `p + r • v ∈ s`, forms a convex cone. -/
 @[simps]
 def feasibleCone {s : Set E} (hs : Convex ℝ s) (p : E) : ConvexCone ℝ E where
   carrier := {v | ∃ (r : ℝ) (_ : r > 0), p + r • v ∈ s}
@@ -422,6 +446,7 @@ def feasibleCone {s : Set E} (hs : Convex ℝ s) (p : E) : ConvexCone ℝ E wher
       apply hs hrs hts
       all_goals (field_simp; simp [ht.le, hr.le, add_comm])
 
+/-- The feasible cone to an open set is open. -/
 lemma Convex.isOpen_feasibleCone_of_isOpen {s : Set E} {p : E} (hs : Convex ℝ s) (hs' : IsOpen s) :
     IsOpen (feasibleCone hs p : Set E) := by
   rw [isOpen_iff]
@@ -444,7 +469,8 @@ lemma Convex.nonempty_feasibleCone_interior {s : Set E} {p : E} (hs : Convex ℝ
   use x - p, 1, zero_lt_one
   simpa
 
--- it should probably be enough to requiere `p ∈ closure s`
+/-- If `p ∈ s`, then the tangent cone to `s` at `p` agrees with the closure of the feasible cone
+to `s` at `p`. -/
 lemma Convex.posTangentConeAt_eq_closure {s : Set E} (hs : Convex ℝ s) {p : E} (hp : p ∈ s) :
     posTangentConeAt s p = (feasibleCone hs p).closure := by
   apply subset_antisymm
@@ -539,7 +565,6 @@ lemma Convex.posTangentConeAt_subset_derivableCone {s : Set E} (hs : Convex ℝ 
   rw [hs.posTangentConeAt_eq_closure hp]
   exact closure_feasibleCone_subset_derivableCone hs hp
 
--- it should probably be enough to require `p ∈ closure s`
 lemma Convex.derivable_of_mem_posTangentCone {s : Set E} (hs : Convex ℝ s) {p : E} (hp : p ∈ s)
     {v : E} (hv : v ∈ posTangentConeAt s p) :
     derivableWithinAt s p v :=
@@ -571,10 +596,13 @@ lemma Convex.derivableCone_subset {s : Set E} (hs : Convex ℝ s) {p : E} :
     exact tendsto_inv_atTop_nhdsGT_zero.comp
       (tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop)
 
+/-- If `p ∈ s`, then the derivable cone to `s` at `p` agrees with the closure of the feasible cone
+to `s` at `p`. -/
 lemma Convex.derivableCone_eq_closure_feasibleCone {s : Set E} (hs : Convex ℝ s) {p : E}
     (hp : p ∈ s) : (derivableCone p hs : Set E) = (feasibleCone hs p).closure :=
   subset_antisymm (derivableCone_subset hs) (closure_feasibleCone_subset_derivableCone hs hp)
 
+/-- If `p ∈ s`, then the derivable cone to `s` at `p` agrees with the tangent cone to `s` at `p`. -/
 lemma Convex.derivableCone_eq_posTangentCone {s : Set E} (hs : Convex ℝ s) {p : E}
     (hp : p ∈ s) : derivableCone p hs = posTangentConeAt s p :=
   (hs.derivableCone_eq_closure_feasibleCone hp).trans (posTangentConeAt_eq_closure hs hp).symm
@@ -584,7 +612,6 @@ lemma Convex.derivableWithinAt_iff_mem_posTangentConeAt {s : Set E} (hs : Convex
   rw [← hs.derivableCone_eq_posTangentCone hp]
   rfl
 
--- it should probably be enough to requiere `p ∈ closure s`
 lemma Convex.mem_posTangentCone_of_derivable {s : Set E} (hs : Convex ℝ s) {p : E} (hp : p ∈ s)
     {v : E} (hv : derivableWithinAt s p v) : v ∈ posTangentConeAt s p :=
   (derivableWithinAt_iff_mem_posTangentConeAt hs hp).mp hv
@@ -596,16 +623,25 @@ lemma Convex.derivableWithinAt_of_mem_interior {s : Set E} (hs : Convex ℝ s) {
     tangentConeAt_of_mem_nhds hp]
   exact mem_univ _
 
+end EqualitiesOtherCones
+
+end DerivableCone
+
+/-! # Inward Pointing vectors in normed spaces -/
+section InwardPointing
+
+/-- A vector `v` is inward pointing within a set `s` at a point `p` if it is in the topological
+interior of the set of derivable vectors within `s` at `p`. -/
 def inwardPointing (s : Set E) (p v : E) : Prop :=
   v ∈ interior {w | derivableWithinAt s p w}
 
+/-- Any inward pointing vector is derivable. -/
 lemma inwardPointing.derivableWithinAt {s : Set E} {p v : E} (hv : inwardPointing s p v) :
     derivableWithinAt s p v := by
   apply interior_subset hv
 
--- `https://hal.science/hal-01552475v1/document` has a characterisation of the interior of the
--- tangent cone
-
+/-- If `s` is a convex set with non-empty interior, then the closure of the feasible cone
+to `s` at `p` agrees with the closure of the feasible cone to `interior s` at `p`. -/
 lemma closure_feasibleCone_eq_closure_feasibleCone_interior {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} :
     closure (feasibleCone hs p) =
@@ -632,6 +668,8 @@ lemma closure_feasibleCone_eq_closure_feasibleCone_interior {s : Set E} (hs : Co
     rw [feasibleCone_carrier, feasibleCone_carrier hs p]
     grw [interior_subset]
 
+/-- If `s` is a convex set with non-empty interior, then the interior of the derivable cone to `s`
+at `p` agrees with the feasible cone to `interior s` at `p`. -/
 lemma Convex.interior_derivableCone_eq_feasibleCone_interior {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) :
     interior (derivableCone p hs) =
@@ -642,6 +680,8 @@ lemma Convex.interior_derivableCone_eq_feasibleCone_interior {s : Set E} (hs : C
     (hs.isOpen_feasibleCone_interior.interior_eq.symm ▸ nonempty_feasibleCone_interior hs hs'),
     hs.isOpen_feasibleCone_interior.interior_eq]
 
+/-- If `s` is convex with non-empty interior and `p ∈ s`, then `v` is inward pointing within
+`s` at `p` if and only if there is an `r > 0` such that `p + r • v ∈ interior s`. -/
 lemma inwardPointing_iff_exist {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) (v : E) :
     inwardPointing s p v ↔ ∃ r > (0 : ℝ), p + r • v ∈ interior s := by
@@ -663,7 +703,7 @@ lemma inwardPointing_of_mem_interior {s : Set E} (hs : Convex ℝ s) {p : E} (hp
     norm_smul_of_nonneg (inv_pos.2 (norm_pos_iff.mpr hv)).le v,
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv), hδ]
 
--- one should definitely be able to generalize this to non convex sets
+-- **ToDo**: Try to generalise this
 lemma norm_pos_of_mem_frontier_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ (interior s)) {v : E}
     (hv : inwardPointing s p v) :
@@ -671,6 +711,11 @@ lemma norm_pos_of_mem_frontier_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
   contrapose hv
   simp only [gt_iff_lt, norm_pos_iff, ne_eq, not_not] at hv
   simp [hv, inwardPointing_iff_exist hs hs' (mem_of_mem_inter_left hp) 0, hp.2]
+
+end InwardPointing
+
+/-! # Cones in euclidean half space and quadrants -/
+section HalfSpacesAndQuadrants
 
 lemma posTangentConeAt_euclideanHalfSpace {n : ℕ} [NeZero n] {p : EuclideanSpace ℝ (Fin n)}
     (hp : p.ofLp 0 = 0) : posTangentConeAt {x | 0 ≤ x.ofLp 0} p = {v | 0 ≤ v.ofLp 0} := by
@@ -716,200 +761,4 @@ lemma interior_posTangentConeAt_euclideanQuadrant {n : ℕ} [NeZero n] {p : Eucl
   rw [posTangentConeAt_euclideanQuadrant hp]
   exact interior_euclideanQuadrant n 2 0
 
-lemma exists_closedBall_subset_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    ∃ r > (0 : ℝ), ∃ ε > (0 : ℝ), closedBall (p + r • v) ε ⊆ interior s := by
-  obtain ⟨r, hr, hrs⟩ := (inwardPointing_iff_exist hs hs' hp v).1 hv
-  obtain ⟨ε, hε, hεs⟩ := (isOpen_iff.1 isOpen_interior) _ hrs
-  use r, hr, ε / 2, half_pos hε
-  exact (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεs
-
-def coneLength {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
-
-lemma coneLength_pos {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    coneLength hs hs' hp hv > 0 :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.1
-
-def coneWidth {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
-
-lemma coneWidth_pos {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    coneWidth hs hs' hp hv > 0 :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.1
-
-lemma closedBall_coneLength_conePos_subset {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
-    closedBall (p + (coneLength hs hs' hp hv) • v) (coneWidth hs hs' hp hv) ⊆ interior s :=
-  (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
-
-def coneNhd (f : E → E) (q : E) (r ε : ℝ) :=
-  convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q})
-
-lemma isClosed_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    IsClosed (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) := by
-  rw [coneNhd, union_comm]
-  exact isCompact_singleton.isClosed_convexHull_union (convex_singleton q) (isClosed_closedBall)
-    (convex_closedBall _ _) (NormedSpace.isVonNBounded_closedBall' ℝ E _ _)
-
-lemma coneNhd_subset (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
-    (hq : q ∈ s) (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 6)
-    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6)) :
-    coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) ⊆ s := by
-  let r := coneLength hs hs' hp hv
-  let ε := coneWidth hs hs' hp hv
-  rw [coneNhd, hs.convexHull_subset_iff]
-  refine union_subset ?_ (singleton_subset_iff.mpr hq)
-  apply subset_trans (b := closedBall (p + r • (f p)) ε)
-  · intro x hx
-    simp only [mem_closedBall] at hx ⊢
-    calc  dist x (p + r • f p)
-      _ ≤ dist x (q + r • f q) +
-          dist (q + r • f q) (p + r • f p) :=
-        dist_triangle _ _ _
-      _ ≤ (2 * ε / 3) + dist q p + r * dist (f q) (f p) := by
-        grw [hx, dist_add_add_le]
-        rw [dist_smul₀, Real.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_assoc]
-      _ ≤ ε := by
-        rw [dist_comm q p, dist_comm (f q) (f p)]
-        grw [hpq, hfpq]
-        · rw [mul_div, mul_div_mul_left _ _ (coneLength_pos hs hs' hp hv).ne.symm, add_assoc,
-            ← two_mul, ← mul_comm_div, mul_div_right_comm, ← add_mul]
-          norm_num
-        exact (coneLength_pos hs hs' hp hv).le
-  · have hεs :=
-      (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
-    exact (hεs.trans interior_subset)
-
-lemma convex_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    Convex ℝ (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) :=
-  convex_convexHull ℝ _
-
-lemma mem_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    q ∈ coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv) :=
-  subset_convexHull _ _ (mem_union_right _ rfl)
-
-lemma subset_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    letI r := (coneLength hs hs' hp hv)
-    letI ε := (coneWidth hs hs' hp hv)
-    ball (q + r • (f q)) (2 * ε / 3) ⊆ interior (coneNhd f q r ε) := by
-  let ε := (coneWidth hs hs' hp hv)
-  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
-  rw [← interior_closedBall _ hε'.ne']
-  exact interior_mono (subset_trans subset_union_left (subset_convexHull _ _))
-
-lemma nonempty_interior_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    (interior (coneNhd f q (coneLength hs hs' hp hv)
-      (coneWidth hs hs' hp hv) : Set E)).Nonempty := by
-  let ε := (coneWidth hs hs' hp hv)
-  have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
-  exact (nonempty_ball.mpr hε').mono (subset_coneNhd f hs hs' hp hv)
-
-lemma inwardPointing_of_dist (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p q v : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
-    (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 12)
-    (hfpq : dist (f p) (f q) ≤ (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 6))
-    (hpv : dist v (f p) < (coneWidth hs hs' hp hv) / ((coneLength hs hs' hp hv) * 3)) :
-    inwardPointing (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) q v := by
-  rw [inwardPointing_iff_exist (convex_coneNhd f hs hs' hp hv)
-    (nonempty_interior_coneNhd f hs hs' hp hv) (mem_coneNhd f hs hs' hp hv)]
-  let r := (coneLength hs hs' hp hv)
-  let ε := (coneWidth hs hs' hp hv)
-  use r, coneLength_pos hs hs' hp hv
-  apply subset_coneNhd
-  rw [mem_ball]
-  calc dist (q + r • v) (q + r • f q)
-    _ ≤ 2 * dist p q + r * dist v (f p) + r * dist (f p) (f q) := by
-      grw [dist_triangle (y := (p + r • f p)), dist_add_add_le, dist_add_add_le, dist_smul₀,
-        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, dist_smul₀,
-        r.norm_of_nonneg (coneLength_pos hs hs' hp hv).le, add_add_add_comm, dist_comm q p,
-        ← two_mul, add_assoc]
-    _ < 2 * coneWidth hs hs' hp hv / 3 := by
-      grw [hpq, hfpq, hpv]
-      · change 2 * (ε / 12) + r * (ε / (r * 3)) + r * (ε / (r * 6)) ≤ 2 * ε / 3
-        rw [← mul_comm_div, ← mul_comm_div, ← mul_comm_div,
-          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne',
-          div_mul_cancel_left₀ (coneLength_pos hs hs' hp hv).ne', ← add_mul, ← add_mul,
-          mul_div_right_comm ]
-        norm_num
-      · exact coneLength_pos hs hs' hp hv
-      · exact (coneLength_pos hs hs' hp hv).le
-
-lemma coneNhdConst_pos (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
-    letI r := coneLength hs hs' hp hv
-    letI ε := coneWidth hs hs' hp hv
-    ε / (3 * r) > 0 :=
-  _root_.div_pos (coneWidth_pos hs hs' hp hv) (mul_pos three_pos (coneLength_pos hs hs' hp hv))
-
-lemma mem_coneNhd_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs : Convex ℝ s)
-    (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s)
-    (hv : inwardPointing s p (f p)) :
-    letI r := coneLength hs hs' hp.1 hv
-    letI ε := coneWidth hs hs' hp.1 hv
-    ∃ a > 0, ∀ q, dist (f p) (f q) ≤ ε / (r * 3) → ∀ (v : E),
-      derivableWithinAt (coneNhd f q r ε) q v →
-      ‖v‖ < a →
-      q + v ∈ coneNhd f q r ε := by
-  let r := coneLength hs hs' hp.1 hv
-  have hr : r > 0 := coneLength_pos hs hs' hp.left hv
-  let ε := coneWidth hs hs' hp.1 hv
-  have hε : ε > 0 := coneWidth_pos hs hs' hp.left hv
-  have hεr : closedBall (p + r • (f p)) ε ⊆ interior s :=
-    closedBall_coneLength_conePos_subset hs hs' hp.left hv
-  have ha : 0 < r * ‖f p‖ - ε := by
-    rw [sub_pos]
-    by_contra! h
-    apply hp.2
-    apply hεr
-    simpa [norm_smul_of_nonneg hr.le _]
-  use r * ‖f p‖ - ε, ha
-  intro q (hfpq : dist (f p) (f q) ≤ ε / (r * 3))
-  simp_rw [(convex_coneNhd f hs hs' hp.1 hv).derivableWithinAt_iff_mem_posTangentConeAt
-    (mem_coneNhd f hs hs' hp.1 hv),
-    (convex_coneNhd f hs hs' hp.1 hv).posTangentConeAt_eq_closure
-    (mem_coneNhd f hs hs' hp.1 hv), ← subset_ofPred]
-  apply closure_minimal
-  · intro x ⟨t, ht, hpr⟩ hxv
-    change _ ∈ convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q}) at ⊢ hpr
-    have hε3 : 2 * ε / 3 > 0 := by grind
-    simp_rw [Convex.convexHull_union (convex_closedBall _ _) (convex_singleton _)
-      (Metric.nonempty_closedBall.2 hε3.le) (singleton_nonempty q), mem_convexJoin,
-      mem_singleton_iff, exists_eq_left, segment_symm _ _ q,
-      add_mem_segment_iff_exists_icc] at hpr ⊢
-    obtain ⟨y, hy, i, hi, hiy⟩ := hpr
-    suffices t⁻¹ * i ≤ 1 by
-      use y, hy, t⁻¹ * i
-      refine ⟨⟨mul_nonneg (inv_pos.2 ht).le hi.1, this⟩, ?_⟩
-      rw [mul_smul, eq_inv_smul_iff₀ ht.ne', hiy]
-    rw [mem_closedBall, dist_eq_norm, sub_add_eq_sub_sub, norm_sub_rev] at hy
-    rw [← eq_inv_smul_iff₀ ht.ne'] at hiy
-    contrapose! hxv
-    rw [sub_le_comm]
-    calc
-      r * ‖f p‖ - ‖x‖ ≤ r * ‖f p - f q‖ + ‖r • f q‖ - ‖x‖ := by
-        grw [← norm_smul_of_nonneg hr.le, ← norm_smul_of_nonneg hr.le,
-          smul_sub, norm_le_norm_sub_add]
-      _ ≤ ε / 3 + ‖r • f q - (y - q)‖ := by
-        rw [dist_eq_norm] at hfpq
-        grw [hfpq, hiy, mul_div_left_comm, div_mul_cancel_left₀ hr.ne', ← division_def,
-          norm_smul_of_nonneg (inv_pos.2 ht).le, norm_smul_of_nonneg hi.1, ← mul_assoc,
-          sub_le_sub_left (le_mul_of_one_le_left (norm_nonneg (y - q)) hxv.le),
-          add_sub_assoc, norm_sub_norm_le]
-      _ ≤ ε := by
-        grw [hy, ← add_div, ← one_add_mul]
-        norm_num
-  · rw [← isSeqClosed_iff_isClosed]
-    intro x y hx hxy hxv
-    apply (isClosed_coneNhd f hs hs' hp.1 hv).mem_of_tendsto (hf := hxy.const_add _)
-    exact (hxy.norm.eventually_lt_const hxv ).mp (Filter.Eventually.of_forall hx)
+end HalfSpacesAndQuadrants
