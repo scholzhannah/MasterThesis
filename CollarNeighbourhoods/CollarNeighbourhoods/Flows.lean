@@ -332,5 +332,3 @@ variable (v) in
 def MaximalFlowMap [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
   fun x t ↦ if h : ∃ (γ : LocalInducedFlow E H I v t₀), (x, t) ∈ γ.domain then
       h.choose.map x t else default
-
-#min_imports
