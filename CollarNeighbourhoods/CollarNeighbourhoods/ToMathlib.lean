@@ -38,8 +38,7 @@ variable {M H : Type*} [TopologicalSpace H]
   [TopologicalSpace M] [ChartedSpace H M]
 
 variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
-  [NormedSpace ℝ E]
-  {I : ModelWithCorners ℝ E H} [IsManifold I ∞ M]
+  [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H} [IsManifold I ∞ M]
 
 variable {n : ℕ} [NeZero n]
 
@@ -49,45 +48,54 @@ variable {M' : Type*} {H' : Type*} [TopologicalSpace H']
 
 -- ### Model with Corners
 
+-- *Needed in* (at least) : this file
 @[simp]
 lemma modelWithCornersEuclideanHalfSpace_symm_val_apply {p : EuclideanHalfSpace n} :
     (𝓡∂ n).symm p.val = p := by
   rw [← modelWithCornersEuclideanHalfSpace_apply, ModelWithCorners.left_inv (𝓡∂ n) p]
 
+-- *Needed in* (at least) : this file
 lemma modelWithCornersEuclideanHalfSpace_isBoundaryPoint_iff {p : EuclideanHalfSpace n} :
     (𝓡∂ n).IsBoundaryPoint p ↔ ((𝓡∂ n) p).ofLp 0 = 0 := by
   simp [ModelWithCorners.isBoundaryPoint_iff, eq_comm,
     range_modelWithCornersEuclideanHalfSpace, chartAt_self_eq]
 
+-- *Needed in* (at least) : - (but should be good to have)
 lemma ModelWithCorners.IsBoundaryPoint.eq_zero_of_modelWithCornersEuclideanHalfSpace'
     {p : EuclideanHalfSpace n}
     (hp : (𝓡∂ n).IsBoundaryPoint p) : ((𝓡∂ n) p).ofLp 0 = 0 :=
   modelWithCornersEuclideanHalfSpace_isBoundaryPoint_iff.mp hp
 
+-- *Needed in* (at least) : - (but should be good to have)
 lemma modelWithCornersEuclideanHalfSpace_target (n : ℕ) [NeZero n] :
     (𝓡∂ n).target = { y | 0 ≤ y 0 } := by
   rw [(𝓡∂ n).target_eq, range_modelWithCornersEuclideanHalfSpace]
 
+-- *Needed in* (at least) : - (but should be good to have)
 lemma ModelWithCorners.IsBoundaryPoint.eq_zero_of_modelWithCornersEuclideanHalfSpace
     {M : Type*} [TopologicalSpace M] {n : ℕ} [NeZero n] [ChartedSpace (EuclideanHalfSpace n) M]
     [IsManifold (𝓡∂ n) ∞ M] {p : M} (hp : (𝓡∂ n).IsBoundaryPoint p) :
     ((extChartAt (𝓡∂ n) p) p).ofLp 0 = 0 :=
   modelWithCornersEuclideanHalfSpace_isBoundaryPoint_iff.mp hp
 
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma modelWithCornersEuclideanHalfSpace_symm_apply_of_IsBoundaryPoint {p : EuclideanHalfSpace n} :
     (𝓡∂ n).symm ((𝓡∂ n) p) = p := by
   simp
 
+-- *Needed in* (at least) : - (but should be good to have)
 lemma modelWithCornersEuclideanHalfSpace_boundary_eq :
     (𝓡∂ n).boundary (EuclideanHalfSpace n) = {p | ((𝓡∂ n) p).ofLp 0 = 0} := by
   simp_rw [← modelWithCornersEuclideanHalfSpace_isBoundaryPoint_iff]
   rfl
 
+-- *Needed in* (at least) : this file
 lemma modelWithCornersEuclideanHalfSpace_isInteriorPoint_iff {p : EuclideanHalfSpace n} :
     (𝓡∂ n).IsInteriorPoint p ↔ ((𝓡∂ n) p).ofLp 0 > 0 := by
   simp [ModelWithCorners.isInteriorPoint_iff, range_modelWithCornersEuclideanHalfSpace,
     chartAt_self_eq]
 
+-- *Needed in* (at least) : - (but should be good to have)
 lemma modelWithCornersEuclideanHalfSpace_interior_eq :
     (𝓡∂ n).interior (EuclideanHalfSpace n) = {p | 0 < ((𝓡∂ n) p).ofLp 0} := by
   simp_rw [← modelWithCornersEuclideanHalfSpace_isInteriorPoint_iff]
@@ -95,14 +103,7 @@ lemma modelWithCornersEuclideanHalfSpace_interior_eq :
 
 -- ### Derivatives
 
-/-- The manifold derivative of `extChartAt` at the basepoint is the identity. -/
-lemma mvfderiv_extChartAt_self {𝕜 : Type u_1} [NontriviallyNormedField 𝕜] {E : Type u_2}
-  [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type u_3} [TopologicalSpace H]
-  {I : ModelWithCorners 𝕜 E H}
-  {M : Type u_4} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {x : M} :
-    d% (extChartAt I x) x = ContinuousLinearMap.id 𝕜 E :=
-  mfderiv_extChartAt_self
-
+-- *Needed in* (at least) : - (but should be good to have)
 theorem mvfderiv_congr {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
@@ -110,6 +111,7 @@ theorem mvfderiv_congr {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedSpace 𝕜 F] {f f' : M → F} {x : M} (h : f = f') :
     d% f x = d% f' x := by subst h; rfl
 
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 theorem mvfderivWithin_congr {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] {H : Type u_3} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
@@ -118,6 +120,7 @@ theorem mvfderivWithin_congr {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : 
     (hx : f' x = f x) : d[s] f' x = d[s] f x :=
   (Filter.eventuallyEq_of_mem self_mem_nhdsWithin hL).mfderivWithin_eq hx
 
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 theorem MDifferentiableWithinAt.mvfderivWithin_mono {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
@@ -127,6 +130,7 @@ theorem MDifferentiableWithinAt.mvfderivWithin_mono {𝕜 : Type*} [Nontrivially
     d[t] f x = d[s] f x :=
   h.mfderivWithin_mono hxt h₁
 
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 theorem mvfderiv_id_comp_mfderivWithin {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H)
@@ -136,16 +140,8 @@ theorem mvfderiv_id_comp_mfderivWithin {𝕜 : Type*} [NontriviallyNormedField �
     d% (id : F → F) (f x) ∘SL mfderiv[s] f x = d[s] f x := by
   rw [← mvfderiv_comp_mfderivWithin x mdifferentiableAt_id h hxs, id_comp f]
 
-theorem mfderivWithin_target_extChartAt_symm {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type u_3} [TopologicalSpace H]
-    {I : ModelWithCorners 𝕜 E H}
-    {M : Type u_4} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M] {x : M} :
-    mfderiv[(extChartAt I x).target] (extChartAt I x).symm ((extChartAt I x) x) =
-    ContinuousLinearMap.id 𝕜 (TangentSpace 𝓘(𝕜, E) ((extChartAt I x) x)) := by
-  rw [mfderivWithin_congr_set (t := range I) ?_, mfderivWithin_range_extChartAt_symm]
-  rw [← nhdsWithin_eq_iff_eventuallyEqSet, nhdsWithin_extChartAt_target_eq]
-
 -- **ToDo**: This is defeq abuse. Eliminate it!
+-- *Needed in* (at least) : this file
 theorem ModelWithCorners.mfderivWithin_symm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
     (I : ModelWithCorners 𝕜 E H) {x : E} (hx : x ∈ Set.range ↑I) :
@@ -155,43 +151,17 @@ theorem ModelWithCorners.mfderivWithin_symm {𝕜 : Type*} [NontriviallyNormedFi
   exact I.uniqueMDiffOn x hx
 
 -- **ToDo**: This is defeq abuse. Eliminate it!
-theorem ModelWithCorners.mfderivWithin_symm' {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
-    (I : ModelWithCorners 𝕜 E H) :
-    (fun x ↦ mfderivWithin 𝓘(𝕜, E) I I.symm (range I) (I x)) =
-      fun x ↦ (ContinuousLinearMap.id 𝕜 (TangentSpace (modelWithCornersSelf 𝕜 E) (I x))) := by
-  funext x
-  apply I.mfderivWithin_symm
-  exact mem_range_self x
-
--- **ToDo**: This is defeq abuse. Eliminate it!
-theorem ModelWithCorners.mfderiv_I {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
-    (I : ModelWithCorners 𝕜 E H) {x : H} :
-    mfderiv I 𝓘(𝕜, E) I x = ContinuousLinearMap.id 𝕜 (TangentSpace I x) :=
-   I.hasMFDerivAt.mfderiv
-
--- **ToDo**: This is defeq abuse. Eliminate it!
+-- *Needed in* (at least) : this file
 theorem ModelWithCorners.mvfderiv_I {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H]
     (I : ModelWithCorners 𝕜 E H) {x : H} :
     mvfderiv I I x = ContinuousLinearMap.id 𝕜 (TangentSpace I x) :=
    I.hasMFDerivAt.mfderiv
 
-omit [NormedSpace ℝ E] in
-lemma Topology.IsInducing.mvfderiv_modelWithCorners [NormedSpace 𝕜 E] {I : ModelWithCorners 𝕜 E H}
-    {p : H} : IsInducing (d% I p) := by
-  rw [I.mvfderiv_I]
-  apply IsHomeomorph.isInducing
-  exact IsHomeomorph.id
-
-noncomputable instance [NormedSpace 𝕜 E] {I : ModelWithCorners 𝕜 E H} {p : H} :
-    PseudoMetricSpace (TangentSpace I p) :=
-  Topology.IsInducing.comapPseudoMetricSpace Topology.IsInducing.mvfderiv_modelWithCorners
-
 -- **Question**: could this even be a continuous linear equiv?
 variable (I) in
 @[simps]
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 noncomputable def mvfderivModelWithCorners (p : H) :
     Homeomorph (TangentSpace I p) E where
   toFun := d% I p
@@ -206,21 +176,25 @@ noncomputable def mvfderivModelWithCorners (p : H) :
   continuous_toFun := (mfderiv% I p).continuous
   continuous_invFun := (mfderiv[range I] I.symm (I p)).continuous
 
+-- *Needed in* (at least) : `IsInwardPointingVectorField.lean`
 lemma coe_mvfderiv_modelWithCorners {p : H} :
     (d% I p : TangentSpace I p → E) = mvfderivModelWithCorners I p := rfl
 
 variable (I) in
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma isHomeomorph_mvfderiv_modelWithCorners (p : H) : IsHomeomorph (d% I p) :=
   (mvfderivModelWithCorners I p).isHomeomorph
 
 variable (I) in
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma bijective_mvfderiv_modelWithCorners (p : H) : Bijective (d% I p) :=
   (mvfderivModelWithCorners I p).toEquiv.bijective
 
 -- ### PartialDiffeomorph
 
+-- *Needed in* (at least) : this file
 def Manifold.PartialDiffeomorphOfMaximalAtlas {f : OpenPartialHomeomorph M H} {n : ℕ∞ω}
     (hf : f ∈ IsManifold.maximalAtlas I n M) : PartialDiffeomorph I I M H n where
   toPartialEquiv := f.toPartialEquiv
@@ -229,14 +203,9 @@ def Manifold.PartialDiffeomorphOfMaximalAtlas {f : OpenPartialHomeomorph M H} {n
   contMDiffOn_toFun := contMDiffOn_of_mem_maximalAtlas hf
   contMDiffOn_invFun := contMDiffOn_symm_of_mem_maximalAtlas hf
 
-omit [IsManifold I ∞ M] in
-lemma PartialDiffeomorph.isOpen_image_source_inter {M' : Type*} [TopologicalSpace M']
-    [ChartedSpace H M'] {n : ℕ∞ω} (e : PartialDiffeomorph I I M M' n) {s : Set M} (hs : IsOpen s) :
-    IsOpen (↑e '' (e.source ∩ s)) :=
-  e.toOpenPartialHomeomorph.isOpen_image_source_inter hs
-
 -- This is just the definition of `IsLocalDiffeomorphAt` which is private
 -- **ToDo**: Make this exposed in Mathlib.
+-- *Needed in* (at least) : this file
 lemma isLocalDiffeomorphAt_iff {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {F : Type*} [NormedAddCommGroup F]
     [NormedSpace 𝕜 F] {H₁ : Type*}
@@ -248,6 +217,7 @@ lemma isLocalDiffeomorphAt_iff {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E 
  sorry
 
 @[simps]
+-- *Needed in* (at least) : this file
 noncomputable def PartialDiffeomorph.mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : (TangentSpace I p) ≃L[ℝ] (TangentSpace I' (f p)) where
@@ -283,12 +253,14 @@ noncomputable def PartialDiffeomorph.mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [
   continuous_invFun := (mfderiv% f.symm (f p)).continuous
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : - (but should be good to have)
 lemma PartialDiffeomorph.mfderiv_eq (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : f.mfderiv p hp = mfderiv% f p := by
   rfl
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : - (but should be good to have)
 lemma PartialDiffeomorph.mfderiv_symm_eq (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : (f.mfderiv p hp).symm =
@@ -296,24 +268,28 @@ lemma PartialDiffeomorph.mfderiv_symm_eq (p : M) {n : ℕ∞ω} [NeZero n] [IsMa
   rfl
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : - (but should be good to have)
 lemma PartialDiffeomorph.leftInverse_mfderiv_symm (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : LeftInverse (mfderiv% f.symm (f p)) (mfderiv% f p) :=
   (f.mfderiv p hp).left_inv
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : - (but should be good to have)
 lemma PartialDiffeomorph.rightInverse_mfderiv_symm (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : RightInverse (mfderiv% f.symm (f p)) (mfderiv% f p) :=
   (f.mfderiv p hp).right_inv
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma PartialDiffeomorph.isHomeomorph_mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : IsHomeomorph (mfderiv% f p) :=
   (mfderiv p f hp).isHomeomorph
 
 omit [IsManifold I ∞ M] [ChartedSpace H M'] in
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma PartialDiffeomorph.bijective_mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
     (f : PartialDiffeomorph I I' M M' n)
     (hp : p ∈ f.source) : Bijective (mfderiv% f p) :=
@@ -322,6 +298,7 @@ lemma PartialDiffeomorph.bijective_mfderiv (p : M) {n : ℕ∞ω} [NeZero n] [Is
 -- ### IsLocalDiffeomorph
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : this file
 lemma Manifold.localDiffeomorphOn_of_mem_maximalAtlas {f : OpenPartialHomeomorph M H} {n : ℕ∞ω}
     (hf : f ∈ IsManifold.maximalAtlas I n M) : IsLocalDiffeomorphOn I I n f f.source:= by
   intro x
@@ -329,35 +306,17 @@ lemma Manifold.localDiffeomorphOn_of_mem_maximalAtlas {f : OpenPartialHomeomorph
   exact x.2
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : - (but should be good to have)
 lemma Manifold.localDiffeomorphOn_symm_of_mem_maximalAtlas {f : OpenPartialHomeomorph M H} {n : ℕ∞ω}
     (hf : f ∈ IsManifold.maximalAtlas I n M) : IsLocalDiffeomorphOn I I n f.symm f.target := by
   intro x
   apply (Manifold.PartialDiffeomorphOfMaximalAtlas hf).symm.isLocalDiffeomorphAt
   exact x.2
 
-noncomputable def IsLocalDiffeomorphAt.mfderiv {p : M} {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
-    {f : M → M'} (hf : IsLocalDiffeomorphAt I I' n f p) :
-    (TangentSpace I p) ≃L[ℝ] (TangentSpace I' (f p)) :=
-  letI g := ((isLocalDiffeomorphAt_iff I I' n f p).1 hf).choose
-  letI hg := ((isLocalDiffeomorphAt_iff I I' n f p).1 hf).choose_spec
-  PartialDiffeomorph.mfderiv p g hg.1
-
-omit [IsManifold I ∞ M] [ChartedSpace H M'] in
-lemma IsLocalDiffeomeorphAt.mfderiv_eq {p : M} {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
-    {f : M → M'} (hf : IsLocalDiffeomorphAt I I' n f p) :
-    (hf.mfderiv : TangentSpace I p → TangentSpace I' (f p)) = mfderiv% f p := by
-  let g := ((isLocalDiffeomorphAt_iff I I' n f p).1 hf).choose
-  let hg := ((isLocalDiffeomorphAt_iff I I' n f p).1 hf).choose_spec
-  suffices mfderiv% g p = tangentSpaceCast I' (f p) (g p) ∘ mfderiv% f p from
-    hg.2 hg.1 ▸ this
-  rw [← mfderivWithin_of_isOpen g.open_source hg.1,
-    mfderivWithin_congr (f := f) hg.2.symm (hg.2.symm hg.1),
-    mfderivWithin_of_isOpen g.open_source hg.1]
-  rfl
-
 -- ### Interior and Boundary Points
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : this file
 lemma Manifold.isBoundaryPoint_iff_of_mem_maximalAtlas {f : OpenPartialHomeomorph M H} {n : ℕ∞ω}
     [NeZero n] (hf : f ∈ IsManifold.maximalAtlas I n M) {p : M} (hpf : p ∈ f.source) :
     I.IsBoundaryPoint p ↔ I.IsBoundaryPoint (f p) :=
@@ -371,6 +330,7 @@ lemma Manifold.isBoundaryPoint_chartAt_iff {p : M} {n : ℕ∞ω} [NeZero n] [Is
     (mem_chart_source H p)).symm
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 lemma Manifold.isInteriorPoint_iff_of_mem_maximalAtlas {f : OpenPartialHomeomorph M H} {n : ℕ∞ω}
     [NeZero n]
     (hf : f ∈ IsManifold.maximalAtlas I n M) {p : M} (hpf : p ∈ f.source) :
@@ -380,6 +340,7 @@ lemma Manifold.isInteriorPoint_iff_of_mem_maximalAtlas {f : OpenPartialHomeomorp
 
 omit [IsManifold I ∞ M] in
 @[simp]
+-- *Needed in* (at least) : - (but should be good to have)
 lemma Manifold.isInteriorPoint_chartAt_iff {p : M} {n : ℕ∞ω} [NeZero n] [IsManifold I n M] :
     I.IsInteriorPoint (chartAt H p p) ↔ I.IsInteriorPoint p :=
   (Manifold.isInteriorPoint_iff_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas (n := n) p)
@@ -388,8 +349,10 @@ lemma Manifold.isInteriorPoint_chartAt_iff {p : M} {n : ℕ∞ω} [NeZero n] [Is
 -- ### Other
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : - (but should be good to have)
 theorem extChartAt_target_subset {p : M} : (extChartAt I p).target ⊆ I.target := by simp
 
+-- *Needed in* (at least) : `IsInwardPointingVectorField.lean`
 noncomputable def chartAtMFderiv (n : ℕ∞ω) [NeZero n] [IsManifold I n M] (p : M) {x : M}
     (hx : x ∈ (chartAt H p).source) :
     (TangentSpace I x) ≃L[ℝ] (TangentSpace I (chartAt H p x)) :=
@@ -397,11 +360,13 @@ noncomputable def chartAtMFderiv (n : ℕ∞ω) [NeZero n] [IsManifold I n M] (p
     (IsManifold.chart_mem_maximalAtlas (n := n) p)).mfderiv x hx
 
 omit [IsManifold I ∞ M] in
+-- *Needed in* (at least) : this file
 lemma coe_chartAtMFderiv (p : M) {n : ℕ∞ω} [NeZero n] [IsManifold I n M] {x : M}
     (hx : x ∈ (chartAt H p).source) :
     (chartAtMFderiv n p hx).toContinuousLinearMap = mfderiv% (chartAt H p) x :=
   rfl
 
+-- *Needed in* (at least) : `IsInwardPointingVectorField `
 lemma mfderiv_chart_inverse_eq {M : Type*} {H : Type*} [TopologicalSpace H]
     [TopologicalSpace M] [ChartedSpace H M] (n : ℕ∞ω) [NeZero n] {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H}
@@ -412,16 +377,19 @@ lemma mfderiv_chart_inverse_eq {M : Type*} {H : Type*} [TopologicalSpace H]
     ← coe_chartAtMFderiv p hq (n := n)]
   exact ContinuousLinearMap.inverse_equiv _
 
+-- *Needed in* (at least) : this file
 instance {p : M} : NormedAddCommGroup (TangentSpace I p) := by
   unfold TangentSpace
   infer_instance
 
+-- *Needed in* (at least) : `IsInwardPointingVectorField.lean`
 instance (p : M) : NormedSpace ℝ (TangentSpace I p) := by
   unfold TangentSpace
   infer_instance
 
 omit [IsManifold I ∞ M] in
 variable (I M) in
+-- *Needed in* (at least) : `IsInwardPointingVectorField.lean`
 lemma IsManifold_one_of_neZero {n : ℕ∞} [NeZero n] [IsManifold I n M] : IsManifold I 1 M := by
   apply IsManifold.of_le (n := n)
   suffices n ≠ 0 by
@@ -429,6 +397,7 @@ lemma IsManifold_one_of_neZero {n : ℕ∞} [NeZero n] [IsManifold I n M] : IsMa
     norm_cast
   exact NeZero.ne n
 
+-- *Needed in* (at least) : `IsInwardPointingVectorField.lean`
 instance {n : ℕ∞} [NeZero n] : NeZero (n : ℕ∞ω) where
   out := by
     norm_cast
@@ -439,12 +408,14 @@ end DifferentialGeometry
 /-! ## Analysis -/
 section Analysis
 
+-- *Needed in* (at least) : - (but should be good to have)
 theorem nhdsWithin_of_mem_of_subset {α : Type u_1} [TopologicalSpace α] {a : α} {s t : Set α}
     (h : s ∈ nhdsWithin a t) (h1 : s ⊆ t) :
     nhdsWithin a s = nhdsWithin a t := by
   rw [← inter_eq_self_of_subset_left h1]
   exact nhdsWithin_inter_of_mem h
 
+-- *Needed in* (at least) : `PicardLindelofBoundary.lean`
 theorem Metric.continuousWithinAt_iff_le {α : Type u} {β : Type v} [PseudoMetricSpace α]
   [PseudoMetricSpace β] {f : α → β} {a : α} {s : Set α} :
     ContinuousWithinAt f s a ↔
@@ -463,8 +434,9 @@ theorem Metric.continuousWithinAt_iff_le {α : Type u} {β : Type v} [PseudoMetr
     exact lt_of_le_of_lt (h hx hxδ.le) (half_lt_self hε)
 
 -- **Original**: from PR 26394 by Winston Yin
-theorem Filter.eventually_prod_iff_exists_mem {p : α × β → Prop} :
-    (∀ᶠ x in f ×ˢ g, p x) ↔ ∃ s ∈ f, ∃ t ∈ g, ∀ x ∈ s, ∀ y ∈ t, p ⟨x, y⟩ := by
+-- *Needed in* (at least) : `References.PR26394.ExistUnique.lean`
+theorem Filter.eventually_prod_iff_exists_mem {α β : Type*} {f : Filter α} {g : Filter β}
+    {p : α × β → Prop} : (∀ᶠ x in f ×ˢ g, p x) ↔ ∃ s ∈ f, ∃ t ∈ g, ∀ x ∈ s, ∀ y ∈ t, p ⟨x, y⟩ := by
   rw [Filter.eventually_iff_exists_mem]
   refine ⟨fun ⟨st, hst, h⟩ ↦ ?_, fun ⟨s, hs, t, ht, h⟩ ↦ ?_⟩
   · have ⟨s, hs, t, ht, hp⟩ := Filter.mem_prod_iff.mp hst
@@ -476,6 +448,7 @@ end Analysis
 /-! ## Topology -/
 section Topology
 
+-- *Needed in* (at least) : this file
 theorem closure_iInter_subset {X : Type*} [TopologicalSpace X] {ι : Sort*} (s : ι → Set X) :
      closure (⋂ i, s i) ⊆ ⋂ i, closure (s i) :=
   subset_iInter fun i ↦ closure_mono (iInter_subset s i)
@@ -493,6 +466,7 @@ theorem map_mem_interior {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     (ht : Set.MapsTo f s t) : f x ∈ interior t :=
   hf.mapsTo_interior ht hx
 
+-- *Needed in* (at least) : this file
 theorem map_mem_interior₂ {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [TopologicalSpace Z] {f : X → Y → Z} {x : X} {y : Y} {s : Set X} {t : Set Y} {u : Set Z}
     (hf : IsOpenMap (Function.uncurry f)) (hx : x ∈ interior s) (hy : y ∈ interior t)
@@ -504,12 +478,14 @@ theorem map_mem_interior₂ {X Y Z : Type*} [TopologicalSpace X] [TopologicalSpa
 
 open TopologicalSpace
 
+-- *Needed in* (at least) : this file
 lemma TopologicalSpace.isTopologicalBasis_prod_open {α β : Type*} [t : TopologicalSpace α]
     [TopologicalSpace β] :
     IsTopologicalBasis
       (image2 (fun x1 x2 ↦ x1 ×ˢ x2) {U : Set α | IsOpen U} {U : Set β | IsOpen U}) :=
   isTopologicalBasis_opens.prod isTopologicalBasis_opens
 
+-- *Needed in* (at least) : this file
 lemma isOpenMap_add {𝕜 : Type*} [Field 𝕜] [PartialOrder 𝕜] {E : Type*}
     [AddCommGroup E] [TopologicalSpace E] [ContinuousConstVAdd E E] :
       IsOpenMap fun (p : E × E) ↦ p.1 + p.2 := by
@@ -519,20 +495,24 @@ lemma isOpenMap_add {𝕜 : Type*} [Field 𝕜] [PartialOrder 𝕜] {E : Type*}
   rw [add_image_prod]
   exact hV.add_left
 
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 theorem continuousWithinAt_def {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] {f : X → Y}
     {s : Set X} {x : X} : ContinuousWithinAt f s x ↔ ∀ A ∈ 𝓝 (f x), f ⁻¹' A ∈ 𝓝[s] x :=
   Iff.rfl
 
 @[to_dual]
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 theorem nhdsWithin_Icc_eq_nhdsLE' {α : Type u} [TopologicalSpace α] [LinearOrder α]
     [ClosedIicTopology α] {a b c : α} (h : a < c) : 𝓝[Icc a b] c = 𝓝[Iic b] c :=
   nhdsWithin_inter_of_mem <| nhdsWithin_le_nhds <| Ici_mem_nhds h
 
 @[to_dual]
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 theorem nhdsWithin_Ioc_eq_nhdsLE' {α : Type u} [TopologicalSpace α] [LinearOrder α]
     [ClosedIicTopology α] {a b c : α} (h : a < c) : 𝓝[Ioc a b] c = 𝓝[Iic b] c :=
   nhdsWithin_inter_of_mem <| nhdsWithin_le_nhds <| Ioi_mem_nhds h
 
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 lemma image_pointReflection_mem_nhdsWithin_le {G : Type*} [AddGroup G] [TopologicalSpace G]
     [Preorder G] [IsTopologicalAddTorsor G] [OrderedSub G] [AddRightMono G] [AddRightReflectLE G]
     {x : G} {s : Set G} (hs : s ∈ 𝓝[≥] x) : Equiv.pointReflection x '' s ∈ 𝓝[≤] x := by
@@ -545,6 +525,7 @@ lemma image_pointReflection_mem_nhdsWithin_le {G : Type*} [AddGroup G] [Topologi
     ext y
     simp [Equiv.pointReflection_apply]
 
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 lemma image_pointReflection_mem_nhdsWithin_ge {G : Type*} [AddGroup G] [TopologicalSpace G]
     [Preorder G] [IsTopologicalAddTorsor G] [OrderedSub G] [AddRightMono G] [AddRightReflectLE G]
     {x : G} {s : Set G} (hs : s ∈ 𝓝[≤] x) : Equiv.pointReflection x '' s ∈ 𝓝[≥] x := by
@@ -557,6 +538,7 @@ lemma image_pointReflection_mem_nhdsWithin_ge {G : Type*} [AddGroup G] [Topologi
     ext y
     simp [Equiv.pointReflection_apply]
 
+-- *Needed in* (at least) : `IntegralMCurveBoundary.lean`
 lemma hasDerivAt_pointReflection {G : Type*} [NontriviallyNormedField G] [ContinuousSMul G G]
     {x y : G} : HasDerivAt ((Equiv.pointReflection x)) (-1) y := by
   simp only [Equiv.pointReflection, Equiv.coe_trans, Equiv.coe_vaddConst, vadd_eq_add,
@@ -564,6 +546,7 @@ lemma hasDerivAt_pointReflection {G : Type*} [NontriviallyNormedField G] [Contin
   rw [neg_eq_zero_sub 1]
   exact (hasDerivAt_const y x).sub (hasDerivAt_id' y)
 
+-- *Needed in* (at least) : `Flows.lean`
 theorem ContinuousWithinAt.comp₂ {α β γ δ : Type*} [TopologicalSpace α] [TopologicalSpace β]
     [TopologicalSpace γ] [TopologicalSpace δ] {f : β × γ → δ} {g : α → β} {h : α → γ} {x : α}
     {t : Set (β × γ)} {s : Set α} (hst : MapsTo (fun x ↦ (g x, h x)) s t)
@@ -577,6 +560,7 @@ end Topology
 /-! ## Convexity -/
 section Convexity
 
+-- *Needed in* (at least) : `DerivableCon.lean`
 theorem Convex.add_smul_mem_icc {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜] [PosMulReflectLT 𝕜]
     [AddCommGroup E]
     [Module 𝕜 E] {s : Set E} [AddRightMono 𝕜] (hs : Convex 𝕜 s) {x y : E} (hx : x ∈ s) {r : 𝕜}
@@ -586,18 +570,8 @@ theorem Convex.add_smul_mem_icc {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜
   apply hs.add_smul_mem hx hy
   refine ⟨div_nonneg ht.1 hr.le, (div_le_one hr).mpr ht.2⟩
 
-theorem Convex.add_smul_mem_interior_icc {𝕜 E : Type*} [Field 𝕜] [PartialOrder 𝕜]
-    [PosMulReflectLT 𝕜] [AddCommGroup E]
-    [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E] [ContinuousConstSMul 𝕜 E]
-    {s : Set E} [AddRightMono 𝕜] (hs : Convex 𝕜 s)
-    {x y : E} (hx : x ∈ s) {r : 𝕜}
-    (hr : 0 < r)
-    (hy : x + r • y ∈ interior s) {t : 𝕜} (ht : t ∈ Set.Ioc 0 r) : x + t • y ∈ interior s := by
-  rw [← div_mul_cancel₀ t hr.ne.symm, mul_smul]
-  apply hs.add_smul_mem_interior hx hy
-  refine ⟨div_pos ht.1 hr, (div_le_one hr).mpr ht.2⟩
-
 @[simps]
+-- *Needed in* (at least) : `IsInwardPointing.lean`
 noncomputable def ConvexCone.interior {𝕜 : Type*} [Field 𝕜] [PartialOrder 𝕜] {E : Type*}
     [AddCommGroup E] [TopologicalSpace E] [MulAction 𝕜 E] [ContinuousConstSMul 𝕜 E]
     [ContinuousConstVAdd E E] (K : ConvexCone 𝕜 E) : ConvexCone 𝕜 E where
@@ -607,6 +581,7 @@ noncomputable def ConvexCone.interior {𝕜 : Type*} [Field 𝕜] [PartialOrder 
   add_mem' _ hv _ hw :=
     map_mem_interior₂ (isOpenMap_add (𝕜 := 𝕜)) hv hw fun _ ha _ hb ↦ K.add_mem ha hb
 
+-- *Needed in* (at least) : `DerivableCone.lean`
 noncomputable def ConvexCone.ofConvexSmul (R M : Type*) [Field R] [LinearOrder R]
     [IsStrictOrderedRing R] [AddCommMonoid M] [DistribMulAction R M] (s : Set M) (hs : Convex R s)
     (h : ∀ (c : R) (_ : c > 0), ∀ ⦃x : M⦄, x ∈ s → c • x ∈ s) : ConvexCone R M where
@@ -622,6 +597,7 @@ end Convexity
 /-! ## Other -/
 section Other
 
+-- *Needed in* (at least) : `PicardLindelofBoundary.lean`
 theorem NormedSpace.isVonNBounded_closedBall' (𝕜 : Type*) (E : Type*) [NormedField 𝕜]
     [SeminormedAddCommGroup E] [NormedSpace 𝕜 E] (x : E) (r : ℝ) :
     Bornology.IsVonNBounded 𝕜 (Metric.closedBall x r) := by
@@ -629,6 +605,7 @@ theorem NormedSpace.isVonNBounded_closedBall' (𝕜 : Type*) (E : Type*) [Normed
   apply Metric.closedBall_subset_closedBall'
   simp [add_comm]
 
+-- *Needed in* (at least) : this file
 lemma mem_segment_iff_exists_icc (𝕜 : Type*) {E : Type*} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
     (x y z : E) : z ∈ segment 𝕜 x y ↔ ∃ i ∈ Icc (0 : 𝕜) 1, z = x + i • (y - x) := by
@@ -642,12 +619,14 @@ lemma mem_segment_iff_exists_icc (𝕜 : Type*) {E : Type*} [Field 𝕜] [Linear
     refine ⟨sub_nonneg.2 hi1.2, hi1.1, sub_add_cancel 1 i, ?_⟩
     rw [sub_smul, one_smul, add_comm_sub, ← smul_sub, hi2]
 
+-- *Needed in* (at least) : `PicardLindelofBoundary.lean`
 lemma add_mem_segment_iff_exists_icc (𝕜 : Type*) {E : Type*} [Field 𝕜] [LinearOrder 𝕜]
     [IsStrictOrderedRing 𝕜] [AddCommGroup E] [Module 𝕜 E]
     (x y z : E) : x + z ∈ segment 𝕜 x y ↔ ∃ i ∈ Icc (0 : 𝕜) 1, z = i • (y - x) := by
   simp_rw [mem_segment_iff_exists_icc, add_left_cancel_iff]
 
 @[simp]
+-- *Needed in* (at least) : `IntegralMCurveBoundary`
 theorem left_lt_midpoint {k E : Type*} [Field k] [LinearOrder k] [IsStrictOrderedRing k]
     [AddCommGroup E] [PartialOrder E] [IsOrderedAddMonoid E] [Module k E]
     [IsStrictOrderedModule k E] [PosSMulReflectLE k E] {a b : E} :
@@ -655,6 +634,7 @@ theorem left_lt_midpoint {k E : Type*} [Field k] [LinearOrder k] [IsStrictOrdere
   left_lt_lineMap_iff_lt <| inv_pos.2 zero_lt_two
 
 @[simp]
+-- *Needed in* (at least) : `IntegralMCurveBoundary`
 theorem midpoint_lt_right {k E : Type*} [Field k] [LinearOrder k] [IsStrictOrderedRing k]
     [AddCommGroup E] [PartialOrder E] [IsOrderedAddMonoid E] [Module k E]
     [IsStrictOrderedModule k E] [PosSMulReflectLE k E] {a b : E} :
@@ -663,6 +643,7 @@ theorem midpoint_lt_right {k E : Type*} [Field k] [LinearOrder k] [IsStrictOrder
 
 open Classical in
 @[nolint unusedArguments]
+-- *Needed in* (at least) : this file
 noncomputable def iUnionLift' {α : Type*} {ι β : Sort _} [Inhabited β] (S : ι → Set α)
     (f : ∀ _, α → β)
     (_ : ∀ (i j) (x : α) (_ : x ∈ S i) (_ : x ∈ S j), f i x = f j x) (x : α) : β :=
@@ -672,12 +653,14 @@ noncomputable def iUnionLift' {α : Type*} {ι β : Sort _} [Inhabited β] (S : 
   else
     default
 
+-- *Needed in* (at least) : - (probably needed in the future)
 lemma iUnionLift'_eq {α : Type*} {ι β : Sort _} [Inhabited β] {S : ι → Set α}
     {f : ∀ _, α → β}
     (hf : ∀ (i j) (x : α) (_ : x ∈ S i) (_ : x ∈ S j), f i x = f j x)
     {x : α} {i : ι} (hx : x ∈ S i) : iUnionLift' S f hf x = f i x := by
   rw [iUnionLift', dite_eq_left ⟨i, hx⟩]
 
+-- *Needed in* (at least) : `DerivableCone` :
 lemma smul_ici_zero_of_lt {α : Type*} {β : Type*} [GroupWithZero α] [PartialOrder α]
     [PosMulReflectLT α] [Preorder β] [AddMonoid β] [DistribMulAction α β] [PosSMulMono α β]
     [PosSMulReflectLE α β] {c : α} (hc : c > 0) :
@@ -688,6 +671,7 @@ lemma smul_ici_zero_of_lt {α : Type*} {β : Type*} [GroupWithZero α] [PartialO
 
 open Nat
 
+-- *Needed in* (at least) : this file
 lemma exists_between_of_tendsto_atTop_nhds {β : Type*} [TopologicalSpace β] [LinearOrder β]
     [ClosedIciTopology β] {t : ℕ → β} (b : β) (ht : Tendsto t atTop (𝓝 b)) {x : β}
     (hx : x ∈ Ioc b (t 0)) : ∃ n, x ∈ Ioc (t (n + 1)) (t n) := by
@@ -704,6 +688,7 @@ lemma exists_between_of_tendsto_atTop_nhds {β : Type*} [TopologicalSpace β] [L
     · rw [← sub_one_add_one h0]
       exact h' _ (sub_one_lt h0)
 
+-- *Needed in* (at least) : this file
 lemma Antitone.le_of {β : Type*} [TopologicalSpace β] [LinearOrder β]
     [ClosedIciTopology β] {t : ℕ → β} (ht : Antitone t) {n m : ℕ} {x : β}
     (hxn : x ∈ Ioc (t (n + 1)) (t n))
@@ -715,6 +700,7 @@ lemma Antitone.le_of {β : Type*} [TopologicalSpace β] [LinearOrder β]
     _ < x := hxn.1
     _ ≤ t m := hxm
 
+-- *Needed in* (at least) : `DerivableCone.lean`
 lemma existsUnique_between_of_tendsto_atTop_nhds {β : Type*} [TopologicalSpace β] [LinearOrder β]
     [ClosedIciTopology β] {t : ℕ → β} (ht : Antitone t) (b : β) (htb : Tendsto t atTop (𝓝 b))
     {x : β} (hx : x ∈ Ioc b (t 0)) : ∃! n, x ∈ Ioc (t (n + 1)) (t n) := by
