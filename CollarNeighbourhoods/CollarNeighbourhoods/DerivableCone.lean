@@ -5,7 +5,6 @@ Authors: Hannah Scholz
 -/
 module
 
-public import CollarNeighbourhoods.PR42255
 public import CollarNeighbourhoods.ToMathlib
 public import Mathlib.Analysis.Calculus.Deriv.CompMul
 public import Mathlib.Analysis.Calculus.Deriv.Slope

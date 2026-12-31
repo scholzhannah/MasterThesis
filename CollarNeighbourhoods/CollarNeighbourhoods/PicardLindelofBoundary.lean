@@ -5,69 +5,50 @@ Authors: Yury Kudryashov, Winston Yin, Hannah Scholz
 -/
 module
 
+public import CollarNeighbourhoods.References.PR42255
+public import CollarNeighbourhoods.DerivableCone
+public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalAverage
 public import Mathlib.Topology.Algebra.Order.Floor
 public import Mathlib.Topology.MetricSpace.Contracting
-public import CollarNeighbourhoods.IsInwardPointingNew
-public import Mathlib.Analysis.Convex.Integral
-public import Mathlib.MeasureTheory.Integral.IntervalAverage
 
 /-!
 # Picard-Lindelöf (Cauchy-Lipschitz) Theorem for Closed Convex Sets
 
-This file proves the (local) existence of integral curves and flows to vector fields.
+This file proves the (local) existence of integral curves and flows to vector fields within closed
+convex sets with non-empty interior.
+We first assume the abstract setting in `IsPicardLindelofWithin` and prove the existence of flows
+from that. Then we show that the abstract setting can actually be fulfilled.
 
+This file is strongly based on the file `Mathlib/Analysis/ODE/PicardLindelof.lean`, so read the
+implementation notes and description there to understand the design decisions.
+A lot of the code and doc-strings are taken directly from that file.
+My main contributions here lie in the additional fields to `IsPicardLindelofWithin` in comparison
+to ``IsPicardLindelof` and in the section on the definition of the conical neighbourhoods.
 
+All the contents of this file should not be used directly. The public facing lemmas can be found
+in `ExistsUniqueBoundary.lean`.
 
-We prove the (local) existence of integral curves and flows to time-dependent vector fields.
+## Main Definitions
 
-Let `f : ℝ → E → E` be a time-dependent (local) vector field on a Banach space, and let `t₀ : ℝ`
-and `x₀ : E`. If `f` is Lipschitz continuous in `x` within a closed ball around `x₀` of radius
-`a ≥ 0` at every `t` and continuous in `t` at every `x`, then there exists a (local) solution
-`α : ℝ → E` to the initial value problem `α t₀ = x₀` and `deriv α t = f t (α t)` for all
-`t ∈ Icc tmin tmax`, where `L * max (tmax - t₀) (t₀ - tmin) ≤ a`.
-
-We actually prove a more general version of this theorem for the existence of local flows. If there
-is some `r ≥ 0` such that `L * max (tmax - t₀) (t₀ - tmin) ≤ a - r`, then for every
-`x ∈ closedBall x₀ r`, there exists a (local) solution `α x` with the initial condition `α t₀ = x`.
-In other words, there exists a local flow `α : E → ℝ → E` defined on `closedBall x₀ r` and
-`Icc tmin tmax`.
-
-The proof relies on demonstrating the existence of a solution `α` to the following integral
-equation:
-$$\alpha(t) = x_0 + \int_{t_0}^t f(\tau, \alpha(\tau))\,\mathrm{d}\tau.$$
-This is done via the contraction mapping theorem, applied to the space of Lipschitz continuous
-functions from a closed interval to a Banach space. The needed contraction map is constructed by
-repeated applications of the right-hand side of this equation.
-
-## Main definitions and results
-
-* `picard f t₀ x₀ α t`: the Picard iteration, applied to the curve `α`
-* `IsPicardLindelof`: the structure holding the assumptions of the Picard-Lindelöf theorem
-
-The public-facing existence theorems stated using the integral curve API are in
-`Mathlib.Analysis.ODE.ExistUnique`.
-
-## Implementation notes
-
-* The structure `FunSpace` and theorems within this namespace are implementation details of the
-  proof of the Picard-Lindelöf theorem and are not intended to be used outside of this file.
-* Some sources, such as Lang, define `FunSpace` as the space of continuous functions from a closed
-  interval to a closed ball. We instead define `FunSpace` here as the space of Lipschitz continuous
-  functions from a closed interval. This slightly stronger condition allows us to postpone the usage
-  of the completeness condition on the space `E` until the application of the contraction mapping
+* `IsPicardLindelofWithin`: the collection of the abstract conditions for the Picard-Lindelöf
   theorem.
-* We have chosen to formalise many of the real constants as `ℝ≥0`, so that the non-negativity of
-  certain quantities constructed from them can be shown more easily. When subtraction is involved,
-  especially note whether it is the usual subtraction between two reals or the truncated subtraction
-  between two non-negative reals.
-* In this file, We only prove the existence of a solution. For uniqueness, see
-  `IsIntegralCurveOn.eqOn` and related theorems in `Mathlib/Analysis/ODE/ExistUnique.lean`.
+* `picard`: the Picard iteration. It will be shown that if `α : ℝ → E` and `picard f t₀ x₀ α` agree
+  on an interval containing `t₀`, then `α` is a solution to `f` with `α t₀ = x₀` on this interval.
+* `coneNhd`: for every point `q` we define a conical neighbourhood at `q` along `f`.
 
-## Tags
+## Main Statements
 
-differential equation, dynamical system, initial value problem, Picard-Lindelöf theorem,
-Cauchy-Lipschitz theorem
+* `IsPicardLindelofWithin.of_contDiffWithinAt_one`: the abstract setting of `IsPicardLindelofWithin`
+  is fulfilled for continuously differentiable inward pointing vector fields.
+* `IsPicardLindelofWithin.exists_eq_forall_mem_Icc_eq_picard`: this version shows the existence of a
+  local solution whose initial point `x` may be different from the centre `x₀` of the closed ball
+  within which the properties of the vector field hold.
+
+## ToDos
+
+* try to unify this with the proof for open sets in `IsPicardLindelofWithin`
 
 -/
 
@@ -78,6 +59,7 @@ open scoped Nat NNReal Topology
 
 /-! ## Assumptions of the Picard-Lindelöf theorem-/
 
+/-- The collection of the abstract conditions for the Picard-Lindelöf theorem. -/
 structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E → E) (s : Set E) (s' : E → Set E) (tmin tmax : ℝ) (x₀ : E) (a r L K : ℝ≥0) :
     Prop where
@@ -91,7 +73,9 @@ structure IsPicardLindelofWithin {E : Type*} [NormedAddCommGroup E] [NormedSpace
   mul_le : L * (tmax - tmin) ≤ a - r
   /-- The set `s` is closed. -/
   isClosed : IsClosed s
+  /-- All the sets `s' x` are convex for `x ∈ closedBall x₀ r ∩ s`. -/
   convex : ∀ x ∈ closedBall x₀ r ∩ s, Convex ℝ (s' x)
+  /-- The sets `s' x` contain `x` for `x ∈ closedBall x₀ r ∩ s`. -/
   mem_set : ∀ x ∈ closedBall x₀ r ∩ s, x ∈ s' x
   /-- The vector field is inward pointing within a closed ball. -/
   isInwardPointing: ∀ v, ∀ x ∈ closedBall x₀ r ∩ s, (∃ t ∈ Icc tmin tmax, ‖f t x₀ - v‖ ≤ K * a) →
@@ -142,17 +126,11 @@ end
 
 /-! ## Space of Lipschitz functions on a closed interval
 
-We define the space of Lipschitz continuous functions from a closed interval. This will be shown to
-be a complete metric space on which `picard` is a contracting map, leading to a fixed point that
-will serve as the solution to the ODE. The domain is a closed interval in order to easily inherit
-the sup metric from continuous maps on compact spaces. We cannot use functions `ℝ → E` with junk
-values outside the domain, as the supremum within a closed interval will only be a pseudo-metric,
-and the contracting map will fail to have a fixed point. In order to accommodate flows, we do not
-require a specific initial condition. Rather, `FunSpace` contains curves whose initial condition is
-within a closed ball.
+See the definition of `FunSpace` in `Mathlib/Analysis/ODE/PicardLindelof.lean` for a discussion
+on the design decisions.
 -/
 
-/-- The space of `L`-Lipschitz functions `α : Icc tmin tmax → E` -/
+/-- The space of `L`-Lipschitz functions `α : Icc tmin tmax → E` with range in `s`. -/
 structure FunSpaceWithin {E : Type*} [NormedAddCommGroup E] (s : Set E)
     (tmin tmax : ℝ) (x₀ : E) (hx₀ : x₀ ∈ s) (h : tmin ≤ tmax) (r L : ℝ≥0) where
   /-- The domain is `Icc tmin tmax`. -/
@@ -610,7 +588,6 @@ section
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {f : ℝ → E → E} {α : ℝ → E} {s : Set ℝ} {u : Set E} {t₀ tmin tmax : ℝ}
 
--- TODO: generalise to open sets and `Ici` and `Iic`
 /-- If the time-dependent vector field `f` and the curve `α` are continuous, then `f t (α t)` is the
 derivative of `picard f t₀ x₀ α`. -/
 lemma hasDerivWithinAt_picard_Icc
@@ -672,9 +649,7 @@ lemma contDiffOn_nat_picard_Icc
     exact contDiffWithinAt_singleton
 
 /-- If the time-dependent vector field `f` is $C^n$ and the curve `α` is continuous, then
-`picard f t₀ x₀ α` is also $C^n$. This version works for `n : ℕ∞`.
-
-TODO: Extend to the analytic `n = ⊤` case. -/
+`picard f t₀ x₀ α` is also $C^n$. This version works for `n : ℕ∞`. -/
 lemma contDiffOn_enat_picard_Icc
     (ht₀ : t₀ ∈ Icc tmin tmax) {n : ℕ∞}
     (hf : ContDiffOn ℝ n (uncurry f) ((Icc tmin tmax) ×ˢ u))
@@ -756,9 +731,11 @@ lemma of_time_independent (hs₂ : IsClosed s)
   isInwardPointing := fun _ _ hx ⟨_, _, hvt⟩ ↦ hva _ _ hx hvt
   mem_of_derivableWithinAt := hsv
 
--- ### Definition of the conic neighbourhoods
+/-! ### Definition of the conic neighbourhoods -/
 section ConeNhds
 
+/- There is ball inside of `interior s` if we move from `p` in direction `v`. Since `s` is
+convex, this implies that there is a conical neighbourhood around `v` at `p` in `s`. -/
 lemma exists_closedBall_subset_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) :
     ∃ r > (0 : ℝ), ∃ ε > (0 : ℝ), closedBall (p + r • v) ε ⊆ interior s := by
@@ -767,6 +744,7 @@ lemma exists_closedBall_subset_of_inwardPointing {s : Set E} (hs : Convex ℝ s)
   use r, hr, ε / 2, half_pos hε
   exact (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεs
 
+/-- This is the length of our conical neighbourhood. -/
 noncomputable def coneLength {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
   (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose
@@ -776,6 +754,7 @@ lemma coneLength_pos {s : Set E} (hs : Convex ℝ s)
     coneLength hs hs' hp hv > 0 :=
   (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.1
 
+/-- This is the top width of our conical neighbourhood. -/
 noncomputable def coneWidth {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s) {v : E} (hv : inwardPointing s p v) : ℝ :=
   (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose
@@ -790,9 +769,11 @@ lemma closedBall_coneLength_conePos_subset {s : Set E} (hs : Convex ℝ s)
     closedBall (p + (coneLength hs hs' hp hv) • v) (coneWidth hs hs' hp hv) ⊆ interior s :=
   (exists_closedBall_subset_of_inwardPointing hs hs' hp hv).choose_spec.2.choose_spec.2
 
+/-- For every point `q` we define a conical neighbourhood at `q` along `f`. -/
 def coneNhd (f : E → E) (q : E) (r ε : ℝ) :=
   convexHull ℝ (closedBall (q + r • (f q)) (2 * ε / 3) ∪ {q})
 
+/-- The conical neighbourhoods are closed. -/
 lemma isClosed_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p)) :
     IsClosed (coneNhd f q (coneLength hs hs' hp hv) (coneWidth hs hs' hp hv)) := by
@@ -800,6 +781,8 @@ lemma isClosed_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
   exact isCompact_singleton.isClosed_convexHull_union (convex_singleton q) (isClosed_closedBall)
     (convex_closedBall _ _) (NormedSpace.isVonNBounded_closedBall' ℝ E _ _)
 
+/-- The conical neighbourhoods are subsets of `s` if `q` is close to a point `p` (and `f q` is close
+to `f p`) at which `f` is inward pointing. -/
 lemma coneNhd_subset (f : E → E) {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p q : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
     (hq : q ∈ s) (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 6)
@@ -858,6 +841,9 @@ lemma nonempty_interior_coneNhd (f : E → E) {s : Set E} (hs : Convex ℝ s)
   have hε' : 2 * ε / 3 > 0 := by grind [coneWidth_pos hs hs' hp hv ]
   exact (nonempty_ball.mpr hε').mono (subset_coneNhd f hs hs' hp hv)
 
+/-- A vector `v` is inward pointing with respect to the conical neighbourhood ar `q` if
+`v` is close to `f p`, `f p` close to `f q` and `p` to `q` where `p` is a point at which
+`f` is inward pointing. -/
 lemma inwardPointing_of_dist (f : E → E) {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p q v : E} (hp : p ∈ s) (hv : inwardPointing s p (f p))
     (hpq : dist p q ≤ (coneWidth hs hs' hp hv) / 12)
@@ -895,6 +881,8 @@ lemma coneNhdConst_pos (f : E → E) {s : Set E} (hs : Convex ℝ s)
     ε / (3 * r) > 0 :=
   _root_.div_pos (coneWidth_pos hs hs' hp hv) (mul_pos three_pos (coneLength_pos hs hs' hp hv))
 
+/-- If `p` is not in the interior of `s`, then the conical neighbourhood actually has the shape
+of a cone. -/
 lemma mem_coneNhd_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs : Convex ℝ s)
     (hs' : (interior s).Nonempty) {p : E} (hp : p ∈ s \ interior s)
     (hv : inwardPointing s p (f p)) :
@@ -959,6 +947,7 @@ lemma mem_coneNhd_of_lt_of_not_mem_interior (f : E → E) {s : Set E} (hs : Conv
 
 end ConeNhds
 
+/-- There is an `r` that fulfils the conditions of the lemmas above. -/
 private lemma exists_dist_le_frac (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s) (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) :
@@ -979,6 +968,8 @@ private lemma exists_dist_le_frac (hs₁ : Convex ℝ s) (hs₃ : (interior s).N
   rw [mem_closedBall] at hx1
   exact h hx2 (hx1.trans inf_le_left)
 
+/-- There is an `a` and an `r` such that the conditions `isInwardPointing` and
+`mem_of_derivableWithinAt` are fulfilled. -/
 lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s).Nonempty)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s \ interior s) (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) {K : ℝ≥0} (hK : K > 0) :
@@ -1028,8 +1019,8 @@ lemma exists_inwardPointing_and_norm (hs₁ : Convex ℝ s) (hs₃ : (interior s
         (coneLength_pos hs₁ hs₃ hx₀.left hfx₀))]
       norm_num
 
-/-- A time-independent, continuously differentiable ODE satisfies the hypotheses of the
-Picard-Lindelöf theorem. -/
+/-- The abstract setting is fulfilled for interior point. This is essentially just the proof
+of `IsPicardLindelof.of_contDiffAt_one`. Our extra conditions do not really matter here. -/
 lemma of_contDiffWithinAt_one_of_mem_interior (hs₁ : Convex ℝ s) (hs₂ : IsClosed s)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ interior s)
     (hf : ContDiffWithinAt ℝ 1 f s x₀) :
@@ -1094,8 +1085,8 @@ lemma of_contDiffWithinAt_one_of_mem_interior (hs₁ : Convex ℝ s) (hs₂ : Is
     simp
     grind
 
-/-- A time-independent, continuously differentiable ODE satisfies the hypotheses of the
-Picard-Lindelöf theorem. -/
+/-- The abstract setting is fulfilled for points in the boundary using the conical neighbourhoods.
+-/
 lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : IsClosed s)
     (hs₃ : (interior s).Nonempty)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s \ interior s) (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -1174,8 +1165,8 @@ lemma of_contDiffWithinAt_one_not_mem_interior (hs₁ : Convex ℝ s) (hs₂ : I
     refine ⟨?_, hx.2⟩
     exact closedBall_subset_closedBall ((half_le_self hr.le).trans inf_le_left) hx.1
 
-/-- A time-independent, continuously differentiable ODE satisfies the hypotheses of the
-Picard-Lindelöf theorem. -/
+/-- The abstract setting of `IsPicardLindelofWithin` is fulfilled for continuously
+differentiable inward pointing vector fields. -/
 lemma of_contDiffWithinAt_one (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty)
     {f : E → E} {x₀ : E} (hx₀ : x₀ ∈ s) (hfx₀ : inwardPointing s x₀ (f x₀))
     (hf : ContDiffWithinAt ℝ 1 f s x₀) :

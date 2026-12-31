@@ -5,13 +5,31 @@ Authors: Hannah Scholz
 -/
 module
 
-public import CollarNeighbourhoods.IsInwardPointingNew
-public import Mathlib.Geometry.Convex.Star
-public import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
-public import Mathlib.Geometry.Manifold.VectorField.Pullback
+public import CollarNeighbourhoods.IsInwardPointing
 public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 
-/-! Header-/
+/-!
+# Inward Pointing Vector Fields on Smooth Manifolds
+
+This file defines an inward pointing vector field.
+
+## Main Definitions
+
+* `SmoothInwardPointingVec`: a smooth inward pointing vector field on a smooth manifold.
+
+## Main Results
+
+* `contMDiff_smoothInwardPointingVec`: the vector field `SmoothInwardPointingVec` is smooth.
+* `isInwardPointing_smoothInwardPointingVec`: the vector field `SmoothInwardPointingVec` is inward
+  pointing.
+
+## ToDo
+
+* generalize to other manifolds that admit a partition of unity e.g. Hilbert Manifolds
+* define $C^m$ partitions of unity and then generalise to this
+
+-/
 
 @[expose] public section
 
@@ -20,28 +38,13 @@ open scoped Topology Manifold ContDiff
 
 noncomputable section
 
-variable {M H : Type*} [TopologicalSpace H]
-  [TopologicalSpace M] [ChartedSpace H M]
+variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
 
--- this is how we say that `M` is a smooth manifold
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n] [IsManifold I n M]
-
-variable (I M) in
-include n in
-lemma IsManifold_one_of_neZero : IsManifold I 1 M := by
-  apply IsManifold.of_le (n := n)
-  suffices n ≠ 0 by
-    rw [ENat.one_le_iff_ne_zero_withTop]
-    norm_cast
-  exact NeZero.ne n
-
-instance : NeZero (n : ℕ∞ω) where
-  out := by
-    norm_cast
-    exact NeZero.out
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H} {n : ℕ∞}
+  [NeZero n] [IsManifold I n M]
 
 variable (I) in
+/-- An inward pointing vector field on the model space. -/
 def InwardPointingVec (x : H) : TangentSpace I x :=
   letI y := I.nonempty_interior.choose
   (mvfderivModelWithCorners I x).symm (y - I x)
@@ -96,8 +99,9 @@ lemma contMDiff_inwardPointVec : CMDiff ∞ (T% (InwardPointingVec (I := I))) :=
     exact (I.contMDiff.prodMk_space (contMDiff_const.sub I.contMDiff)).contMDiffOn
 
 variable (I) in
+/-- An local inward pointing vector field on a manifold. -/
 def InwardPointingVecWithinAt (p : M) : (q : M) → TangentSpace I q :=
-    VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec I) (chartAt H p).source
+  VectorField.mpullbackWithin I I (chartAt H p) (InwardPointingVec I) (chartAt H p).source
 
 include n in
 lemma IsInwardPointing_inwardPointingVecWithinAt (p : M) (q : M) (hq : q ∈ (chartAt H p).source) :
@@ -139,16 +143,14 @@ lemma contMDiffOn_inwardPointingWithinVecAt_infty [CompleteSpace E] [IsManifold 
 
 variable [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] [SigmaCompactSpace M]
 
--- **TODO:** generalize to other manifolds that admit a partition of unity e.g. Hilbert Manifolds
-
--- I need to take a partition of unity that is positive on the sets
 variable (M I) in
+/-- A smooth inward pointing vector field on a smooth manifold. -/
 noncomputable def SmoothInwardPointingVec (p : M) : TangentSpace I p :=
   letI f := (SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M).choose
   ∑ᶠ (i : M), (f i) p • InwardPointingVecWithinAt I i p
 
--- I should probably write a general lemma that one can combine vector field in this way
-
+-- **ToDO**: write a general lemma that one can combine vector field in this way
+/-- The vector field `SmoothInwardPointingVec` is smooth. -/
 lemma contMDiff_smoothInwardPointingVec : CMDiff ∞ (T% (SmoothInwardPointingVec M I)) := by
   let f := (SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M).choose
   have hf : f.IsSubordinate fun x ↦ (chartAt H x).source :=
@@ -159,6 +161,7 @@ lemma contMDiff_smoothInwardPointingVec : CMDiff ∞ (T% (SmoothInwardPointingVe
     (contMDiffOn_inwardPointingWithinVecAt_infty i)
 
 include n in
+/-- The vector field `SmoothInwardPointingVec` is inward pointing. -/
 lemma isInwardPointing_smoothInwardPointingVec (p : M) :
     IsInwardPointing (SmoothInwardPointingVec M I p) := by
   let f := (SmoothPartitionOfUnity.exists_isSubordinate_chartAt_source I M).choose

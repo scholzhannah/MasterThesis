@@ -7,10 +7,9 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
-public import Mathlib.Geometry.Convex.Cone.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.LinearAlgebra.AffineSpace.Ordered
+public import Mathlib.Analysis.Calculus.Deriv.Add
+public import Mathlib.Geometry.Convex.Cone.Basic
 
 /-!
 # Prerequisites
@@ -420,6 +419,20 @@ instance {p : M} : NormedAddCommGroup (TangentSpace I p) := by
 instance (p : M) : NormedSpace ℝ (TangentSpace I p) := by
   unfold TangentSpace
   infer_instance
+
+omit [IsManifold I ∞ M] in
+variable (I M) in
+lemma IsManifold_one_of_neZero {n : ℕ∞} [NeZero n] [IsManifold I n M] : IsManifold I 1 M := by
+  apply IsManifold.of_le (n := n)
+  suffices n ≠ 0 by
+    rw [ENat.one_le_iff_ne_zero_withTop]
+    norm_cast
+  exact NeZero.ne n
+
+instance {n : ℕ∞} [NeZero n] : NeZero (n : ℕ∞ω) where
+  out := by
+    norm_cast
+    exact NeZero.out
 
 end DifferentialGeometry
 

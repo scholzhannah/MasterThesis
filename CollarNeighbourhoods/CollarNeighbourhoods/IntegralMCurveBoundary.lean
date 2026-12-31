@@ -1,13 +1,36 @@
+/-
+Copyright (c) 2023 Winston Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Winston Yin, Hannah Scholz
+-/
 module
 
-public import Mathlib.Geometry.Manifold.MFDeriv.Tangent
-public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
-public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-public import CollarNeighbourhoods.ExistsUniqueBoundary
-public import Mathlib.Analysis.ODE.ExistUnique
-public import Mathlib.LinearAlgebra.AffineSpace.Ordered
+public import CollarNeighbourhoods.ExistUniqueBoundary
+public import CollarNeighbourhoods.IsInwardPointing
+public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 
-/-! Header -/
+/-!
+# One sided integral curves on manifolds
+
+This file defined one-sided integral curves, proves that they exist for inward pointing vector
+fields and that they are unique. The existence and uniqueness proofs follow the proofs in
+`Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique.lean`.
+
+## Main Definitions
+
+* `IsMIntegralCurveWithinAt`: a curve `γ : ℝ → M` is an integral curve at `t₀` within `s` if `γ` has
+  derivative `v (γ t)` for `t` within `s` close to `t₀`.
+* `IsRightMIntegralCurveAt`: a right integral curve at a point is an integral curve within `Ici t₀`.
+* `IsLeftMIntegralCurveAt`: a left integral curve at a point is an integral curve within `Iic t₀`.
+
+## Main Statements
+
+* `exists_isRightMIntegralCurveAt_of_contMDiffAt`: a vector field that is continuously
+  differentiable and inward pointing ar `x₀` admits a right integral curve at that point.
+* `isMIntegralCurveOn_Ico_eqOn_of_contMDiff`: if a $C^1$ vector field `v` admits two integral curves
+  `γ γ' : ℝ → M` on some half-open interval `Ico a b`, and `γ a = γ' a`, then `γ` and `γ'` agree on
+  `Ico a b`.
+-/
 
 @[expose] public section
 
@@ -20,44 +43,22 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
--- this doesn't make any sense because we cannot control the preimage
-def IsMIntegralCurveAtNew (γ : ℝ → M) (v : (x : M) → TangentSpace% x) (t₀ : ℝ) : Prop :=
-  ∀ᶠ t in (𝓝 (γ t₀)).comap γ, HasMFDerivAt% γ t ((1 : ℝ →L[ℝ] ℝ).smulRight <| v (γ t))
-
-example (γ : ℝ → M) (v : (x : M) → TangentSpace% x) (t₀ : ℝ)
-    (ht₀ : I.IsInteriorPoint (γ t₀)) :
-    IsMIntegralCurveAtNew γ v t₀ ↔ IsMIntegralCurveAt γ v t₀ := by
-  constructor
-  · unfold IsMIntegralCurveAt IsMIntegralCurveAtNew
-    simp_rw [Filter.eventually_iff_exists_mem, Filter.mem_comap]
-    intro ⟨t, ⟨s, hs, hst⟩, htγ⟩
-    refine ⟨t, ?_, htγ⟩
-    apply Filter.mem_of_superset _ hst
-    refine ((htγ t₀ ?_).mdifferentiableAt ).continuousAt.preimage_mem_nhds hs
-    apply hst
-    rw [mem_preimage]
-    exact mem_of_mem_nhds hs
-  · unfold IsMIntegralCurveAt IsMIntegralCurveAtNew
-    simp_rw [Filter.eventually_iff_exists_mem]
-    intro ⟨t, ht, htγ⟩
-    refine ⟨t, ?_, htγ⟩
-    --rw [← nhds_induced γ t₀]
-    rw [Filter.mem_comap]
-    --refine ⟨γ '' t, ?_, ?_⟩
-
-    sorry
-
+/-- A curve `γ : ℝ → M` is an integral curve at `t₀` within `s` if `γ` has derivative `v (γ t)` for
+`t` within `s` close to `t₀`. -/
 def IsMIntegralCurveWithinAt (γ : ℝ → M) (v : (x : M) → TangentSpace% x) (s : Set ℝ)
     (t₀ : ℝ) : Prop :=
   ∀ᶠ t in 𝓝[s] t₀, HasMFDerivAt[s] γ t ((1 : ℝ →L[ℝ] ℝ).smulRight <| v (γ t))
 
--- do `IntegralCurveWithinAt`
+/-- A right integral curve at a point is an integral curve within `Ici t₀`. -/
 def IsRightMIntegralCurveAt (γ : ℝ → M) (v : (x : M) → TangentSpace% x) (t₀ : ℝ) : Prop :=
   IsMIntegralCurveWithinAt γ v (Ici t₀) t₀
 
+/-- A left integral curve at a point is an integral curve within `Iic t₀`. -/
 def IsLeftMIntegralCurveAt (γ : ℝ → M) (v : (x : M) → TangentSpace% x) (t₀ : ℝ) : Prop :=
   IsMIntegralCurveWithinAt γ v (Iic t₀) t₀
 
+/-- The reflection of a right integral curve to `v` is a left integral curve of the vector field
+`-v`. -/
 lemma IsRightMIntegralCurve.isLeftMIntegralCurveAt {γ : ℝ → M} {v : (x : M) → TangentSpace% x}
     {t₀ : ℝ} (hγ : IsRightMIntegralCurveAt γ v t₀) :
     IsLeftMIntegralCurveAt (γ ∘ (Equiv.pointReflection t₀)) (-v) t₀ := by
@@ -78,6 +79,8 @@ lemma IsRightMIntegralCurve.isLeftMIntegralCurveAt {γ : ℝ → M} {v : (x : M)
   intro x hx
   simpa [mem_preimage, Equiv.pointReflection_apply t₀ x]
 
+/-- The reflection of a left integral curve to `v` is a right integral curve of the vector field
+`-v`. -/
 lemma IsLeftMIntegralCurve.isRightMIntegralCurveAt {γ : ℝ → M} {v : (x : M) → TangentSpace% x}
     {t₀ : ℝ} (hγ : IsLeftMIntegralCurveAt γ v t₀) :
     IsRightMIntegralCurveAt (γ ∘ (Equiv.pointReflection t₀)) (-v) t₀ := by
@@ -99,14 +102,16 @@ lemma IsLeftMIntegralCurve.isRightMIntegralCurveAt {γ : ℝ → M} {v : (x : M)
   simpa [mem_preimage, Equiv.pointReflection_apply t₀ x]
 
 lemma isRightMIntegralCurve_iff_isLeftMIntegralCurveAt {γ : ℝ → M} {v : (x : M) → TangentSpace% x}
-    {t₀ : ℝ} : IsRightMIntegralCurveAt γ v t₀ ↔
-    IsLeftMIntegralCurveAt (γ ∘ (Equiv.pointReflection t₀)) (-v) t₀ := by
+    {t₀ : ℝ} :
+    IsRightMIntegralCurveAt γ v t₀ ↔
+      IsLeftMIntegralCurveAt (γ ∘ (Equiv.pointReflection t₀)) (-v) t₀ := by
   refine ⟨IsRightMIntegralCurve.isLeftMIntegralCurveAt, fun h ↦ ?_⟩
   convert (IsLeftMIntegralCurve.isRightMIntegralCurveAt h)
   · nth_rw 1 [← Equiv.pointReflection_symm, Function.comp_assoc, Equiv.symm_comp_self,
       Function.comp_id]
   · exact (neg_neg v).symm
 
+/-- `γ` is a right integral curve iff it is an integral curve on a right neighbourhood. -/
 lemma isRightMIntegralCurveAt_iff {γ : ℝ → M} {v : (x : M) → TangentSpace% x} {t₀ : ℝ} :
     IsRightMIntegralCurveAt γ v t₀ ↔ ∃ s ∈ 𝓝[≥] t₀, IsMIntegralCurveOn γ v s := by
   unfold IsRightMIntegralCurveAt IsMIntegralCurveWithinAt IsMIntegralCurveOn
@@ -143,6 +148,7 @@ lemma isRightMIntegralCurveAt_iff' {γ : ℝ → M} {v : (x : M) → TangentSpac
   · intro ⟨t, ht, htγ⟩
     use Icc t₀ t, Icc_mem_nhdsGE ht
 
+/-- A right integral curve is continuous at the point from the right. -/
 theorem IsRightMIntegralCurveAt.continuousWithinAt {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M]
@@ -154,6 +160,7 @@ theorem IsRightMIntegralCurveAt.continuousWithinAt {E : Type*} [NormedAddCommGro
   exact nhdsWithin_Icc_eq_nhdsGE' hs
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A right integral curve has the derivative `v` eventually from the right. -/
 lemma IsRightMIntegralCurveAt.eventually_hasDerivWithinAt {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type*}
     [TopologicalSpace M] [ChartedSpace H M] {γ : ℝ → M} {v : (x : M) → TangentSpace I x} {t₀ : ℝ}
@@ -188,12 +195,10 @@ variable
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {γ γ' : ℝ → M} {v : (x : M) → TangentSpace I x} {s : Set ℝ} (t₀ : ℝ) {x₀ : M}
 
--- really I think this proof should be split up into a few things:
--- right integral curves are preserved under partial diffeomorphisms
--- and then conclude
-
--- this needs to be replaced by the proof showing existence of local flows
+-- **ToDo**: this should be derived from the existence of local flows
 set_option backward.isDefEq.respectTransparency false in
+/-- A vector field that is continuously differentiable and inward pointing ar `x₀` admits a right
+integral curve at that point. -/
 theorem exists_isRightMIntegralCurveAt_of_contMDiffAt [CompleteSpace E]
     (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx : IsInwardPointing (v x₀)) :
@@ -288,14 +293,6 @@ theorem exists_isRightMIntegralCurveAt_of_contMDiffAt [CompleteSpace E]
     intro x hx
     exact (hαI x  hx.2).2
 
-/-
-theorem exists_isLeftMIntegralCurveAt_of_contMDiffAt [CompleteSpace E]
-    (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
-    (hx : IsOutwardPointingMinimal (v x₀)) :
-    ∃ γ : ℝ → M, γ t₀ = x₀ ∧ IsLeftMIntegralCurveAt γ v t₀ := by
-  have := exists_isRightMIntegralCurveAt_of_contMDiffAt (v := -v) (x₀ := x₀) t₀
-  sorry-/
-
 theorem exists_isMRightIntegralCurveAt_of_contMDiffAt_of_isInteriorPoint [CompleteSpace E]
     (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx : I.IsInteriorPoint x₀) :
@@ -305,33 +302,10 @@ theorem exists_isMRightIntegralCurveAt_of_contMDiffAt_of_isInteriorPoint [Comple
 
 variable {t₀}
 
-
-open NNReal in
-/-- Local uniqueness of ODE solutions. -/
-theorem ODE_solution_unique_right_of_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {v : ℝ → E → E} {s : ℝ → Set E} {K : ℝ≥0} {f g : ℝ → E} {t₀ : ℝ}
-    (hv : ∀ᶠ t in 𝓝[≥] t₀, LipschitzOnWith K (v t) (s t))
-    (hf : ∀ᶠ t in 𝓝[≥] t₀, HasDerivWithinAt f (v t (f t)) (Ici t₀) t ∧ f t ∈ s t)
-    (hg : ∀ᶠ t in 𝓝[≥] t₀, HasDerivWithinAt g (v t (g t)) (Ici t₀) t ∧ g t ∈ s t)
-    (heq : f t₀ = g t₀) : f =ᶠ[𝓝[≥] t₀] g := by
-  obtain ⟨u, hu, h⟩ := Filter.eventually_iff_exists_mem.mp (hv.and (hf.and hg))
-  rw [mem_nhdsGE_iff_exists_Icc_subset] at hu
-  -- might be nicer to directly have a lemma that gives you this `t` instead of going through `u`
-  obtain ⟨t, htt₀, ht⟩ := hu
-  rw [Filter.eventuallyEq_iff_exists_mem]
-  use Icc t₀ t, Icc_mem_nhdsGE htt₀
-  exact ODE_solution_unique_of_mem_Icc_right (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).1)
-    (fun x hx ↦ (h x (ht hx)).2.1.1.continuousWithinAt.mono Icc_subset_Ici_self)
-    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.1.1.mono (Ici_subset_Ici.mpr hx.1))
-    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.1.2)
-    (fun x hx ↦ (h x (ht hx)).2.2.1.continuousWithinAt.mono Icc_subset_Ici_self)
-    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.2.1.mono (Ici_subset_Ici.mpr hx.1))
-    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.2.2) heq
-
 /-- Local integral curves are unique.
 
 If a $C^1$ vector field `v` admits two local integral curves `γ γ' : ℝ → M` at `t₀` with
-`γ t₀ = γ' t₀`, then `γ` and `γ'` agree on some open interval containing `t₀`. -/
+`γ t₀ = γ' t₀`, then `γ` and `γ'` agree on some right interval containing `t₀`. -/
 theorem isRightMIntegralCurveAt_eventuallyEq_of_contMDiffAt
     (hv : CMDiffAt 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) (γ t₀))
     (hγ : IsRightMIntegralCurveAt γ v t₀) (hγ' : IsRightMIntegralCurveAt γ' v t₀)
@@ -409,9 +383,9 @@ lemma IsMIntegralCurveOn.isRightMIntegralCurve [T2Space M] {a b : ℝ} (hab : a 
   rw [← nhdsWithin_eq_iff_eventuallyEqSet]
   exact nhdsWithin_Ico_eq_nhdsGE' ht.2
 
-/-- Integral curves are unique on open intervals.
+/-- Integral curves are unique on right open intervals.
 
-If a $C^1$ vector field `v` admits two integral curves `γ γ' : ℝ → M` on some open interval
+If a $C^1$ vector field `v` admits two integral curves `γ γ' : ℝ → M` on some half-open interval
 `Ico a b`, and `γ a = γ' a`, then `γ` and `γ'` agree on `Ico a b`. -/
 theorem isMIntegralCurveOn_Ico_eqOn_of_contMDiff [T2Space M] {a b : ℝ} (hab : a < b)
     (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
@@ -469,86 +443,3 @@ theorem isMIntegralCurveOn_Ico_eqOn_of_contMDiff [T2Space M] {a b : ℝ} (hab : 
   · exact (hxsa _ hzx haz).1
   · refine htγ (hct ?_)
     exact ⟨hzx, hz.trans ((midpoint_lt_right.mpr (lt_min hxb' hc)).le.trans (min_le_right b c))⟩
-
--- maybe use connected instead
-variable (v) in
-def maximalMIntegralCurveDomainAt (p : M) : Set ℝ :=
-  sUnion {s : Set ℝ | Convex ℝ s ∧ 0 ∈ s ∧ ∃ γ : ℝ → M, IsMIntegralCurveOn γ v s ∧ γ 0 = p}
-
-lemma mem_maximalMIntegralCurveDomainAt [CompleteSpace E]
-    (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-    (hx : ∀ x, IsInwardPointing (v x)) {p : M} :
-    0 ∈ maximalMIntegralCurveDomainAt v p := by
-  use {0}
-  simp only [mem_ofPred_eq, convex_singleton, mem_singleton_iff, true_and, and_true]
-  by_cases hp : I.IsInteriorPoint p
-  · obtain ⟨γ, hγp, hγ0⟩ := exists_isMIntegralCurveAt_of_contMDiffAt 0 hv.contMDiffAt hp
-    refine ⟨γ, IsMIntegralCurveAt.isMIntegralCurveOn ?_, hγp⟩
-    simpa
-  · obtain ⟨γ, hγp, hγ0⟩ := exists_isRightMIntegralCurveAt_of_contMDiffAt 0 hv.contMDiffAt (hx p)
-    refine ⟨γ, ?_, hγp⟩
-    simp only [IsMIntegralCurveOn, mem_singleton_iff, forall_eq]
-    rw [IsRightMIntegralCurveAt, IsMIntegralCurveWithinAt, Filter.eventually_iff_exists_mem] at hγ0
-    obtain ⟨s, hs0, hsv⟩ := hγ0
-    apply (hsv 0 (mem_of_mem_nhdsWithin self_mem_Ici hs0)).mono
-    simp
-
---lemma exists_of_subset_maximalMIntegralCurveDomain_of_isBounded {p : M} {a b : ℝ}
---  {hsp : s ⊆ maximalMIntegralCurveDomainAt v p} :
---  ∃ (t : Set ℝ), Convex ℝ t ∧ 0 ∈ t ∧ ∃ γ : ℝ → M, IsMIntegralCurveOn γ v s ∧ γ 0 = p
-
-lemma convex_maximalMIntegralCurveDomain [CompleteSpace E]
-    (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-    (hx : ∀ x, IsInwardPointing (v x)) {p : M} :
-    Convex ℝ (maximalMIntegralCurveDomainAt v p) := by
-  intro x hx y hy a b ha hb hab
-
-  sorry
-
--- # alternative way to define the domain
-
-variable (v) in
-def minimaSet (p : M) : Set ℝ := {a : ℝ | ∃ γ : ℝ → M, IsMIntegralCurveOn γ v (Icc a 0) ∧ γ 0 = p}
-
---variable (v) in
---def maximalMIntegralCurveDomainAt' (p : M) : Set ℝ :=
---  if BddBelow (minimaSet v p) then
-
-noncomputable def minIntegral (p : M) := sInf (minimaSet v p)
-
---lemma exists_subset_maximalMIntegralCurveDomainAt [CompleteSpace E]
---    (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
---    (hx : ∀ x, IsInwardPointing (v x)) {p : M} : sorry :=
---  sorry
-
-
--- do this with inclusion limits
--- use `iUnionLift`
-variable (v) in
-open Classical in
-noncomputable def maximalMIntegralCurveAt (p : M) (x : ℝ) : M :=
-  if hx' : x ∈ maximalMIntegralCurveDomainAt v p then hx'.choose_spec.1.2.2.choose x
-    else p
-
-lemma isMIntegralCurveOn_maximalMIntegralCurveAt
-    (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-    (hx : ∀ x, IsInwardPointing (v x)) (p : M) :
-    IsMIntegralCurveOn (maximalMIntegralCurveAt v p) v (maximalMIntegralCurveDomainAt v p) := by
-  intro t ht
-  by_cases ht' : t ∈ interior (maximalMIntegralCurveDomainAt v p)
-  · have := Metric.isOpen_iff.1 (isOpen_interior) t ht'
-    rw [mem_interior] at ht'
-    obtain ⟨s, hsp, hs, hst⟩ := ht'
-    sorry
-  let s := ht.choose
-  have hs : Convex ℝ s := ht.choose_spec.1.1
-  have hst : t ∈ s := ht.choose_spec.2
-  let γ := ht.choose_spec.1.2.2.choose
-  have hγ : IsMIntegralCurveOn γ v s := ht.choose_spec.1.2.2.choose_spec.1
-  have hγt : γ 0 = p := ht.choose_spec.1.2.2.choose_spec.2
-  by_cases ht : I.IsBoundaryPoint (γ t)
-  · sorry
-  · rw [← I.isInteriorPoint_iff_not_isBoundaryPoint] at ht
-    sorry
-
-end

@@ -5,21 +5,30 @@ Authors: Hannah Scholz
 -/
 module
 
-public import Mathlib.Analysis.Calculus.VectorField
-public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
-public import Mathlib.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Mathlib.Geometry.Manifold.Notation
-public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
-public import Mathlib.Geometry.Manifold.Instances.Real
-public import Mathlib.Geometry.Manifold.Instances.Icc
-public import Mathlib.Geometry.Manifold.Immersion
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.Calculus.LineDeriv.Basic
-public import Mathlib.Geometry.Convex.Cone.Basic
 public import CollarNeighbourhoods.DerivableCone
+public import Mathlib.Geometry.Manifold.Instances.Icc
 
-/-! Header-/
+/-!
+# Inward Pointing Vectors on Manifolds
+
+In this file we define realisable and inward pointing vectors and proof basic properties about them.
+
+# Main Definitions
+
+* `IsRealizable`: a tangent vector `v` at `p` is realisable if there is a curve `γ : ℝ → M` with
+  `γ 0 = p` which is differentiable from the right at `0` with derivative `v`.
+* `IsInwardPointing`: a vector is inward pointing at a point `p` if it is in the interior of the set
+  of realisable vectors at `p`.
+
+# Main Statements
+
+* `isRealizable_iff_derivableWithinAt_of_mem_maximalAtlas`: a vector is realisable iff the
+  derivative of ane extended chart in the direction of the vector is derivable in the model space.
+* `isInwardPointing_iff_inwardPointing_of_mem_maximalAtlas`: a vector is inward pointing iff the
+  derivative of ane extended chart in the direction of the vector is inward pointing in the model
+  space.
+
+-/
 
 @[expose] public section
 
@@ -28,47 +37,25 @@ open scoped Topology Manifold ContDiff
 
 section
 
--- this is how to say that `M` is a topological manifold
-variable {M H : Type*} [TopologicalSpace H]
-  [TopologicalSpace M] [ChartedSpace H M]
+variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H M]
 
--- this is how we say that `M` is a smooth manifold
-variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
-  [NormedSpace ℝ E]
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace ℝ E]
   {I : ModelWithCorners ℝ E H} {n : ℕ∞ω} [NeZero n] [IsManifold I n M]
 
 section
 
--- **Idea**: We probably want to have a "within" version as well
+/- **Idea**: We possible want within versions as well. -/
 
--- should this be `HasMFDerivAt[Ici 0]` or `HasMFDerivAt[Ico 0 ε]`
-def IsRealizable'' {p : M} (v : TangentSpace I p) : Prop :=
-  ∃ (γ : ℝ → M) (ε : ℝ) (_ : ε > 0) (_ : CMDiff[Ico 0 ε] ∞ γ),
-    γ 0 = p ∧ mfderiv[Ici 0] γ (0 : ℝ) 1 = v
-
--- should this be `HasMFDerivAt[Ici 0]`
-
+-- **ToDo**: think about whether `HasMFDerivAt[Ici 0]` might be better
+/-- A tangent vector `v` at `p` is realisable if there is a curve `γ : ℝ → M` with `γ 0 = p` which
+is differentiable from the right at `0` with derivative `v`. -/
 def IsRealizable {p : M} (v : TangentSpace I p) : Prop :=
   ∃ (γ : ℝ → M), MDiffAt[Ici 0] γ 0 ∧ γ 0 = p ∧ mfderiv[Ici 0] γ (0 : ℝ) 1 = v
 
--- should this be `HasMFDerivAt[Ici 0]` or `HasMFDerivAt[Ico 0 ε]`
-def IsRealizable' {p : M} (v : TangentSpace I p) : Prop :=
-  ∃ (γ : ℝ → M) (ε : ℝ) (_ : ε > 0) (_ : CMDiff[Ico 0 ε] ∞ γ),
-    γ 0 = p ∧ HasMFDerivAt[Ici 0] γ (0 : ℝ)
-    ((ContinuousLinearMap.toSpanSingleton ℝ v).comp
-      (NormedSpace.fromTangentSpace 1).toContinuousLinearMap)
-
-def IsInwardPointing' {p : M} (v : TangentSpace I p) : Prop :=
-  v ∈ interior {v | IsRealizable'' v}
-
+/-- A vector is inward pointing at a point `p` if it is in the interior of the set of realisable
+vectors at `p`. -/
 def IsInwardPointing {p : M} (v : TangentSpace I p) : Prop :=
   v ∈ interior {v | IsRealizable v}
-
-def IsTangent {p : M} (v : TangentSpace I p) : Prop :=
-  v ∈ frontier {v | IsRealizable'' v}
-
-def IsOutwardPointing {p : M} (v : TangentSpace I p) : Prop :=
-  ¬ IsRealizable'' v
 
 omit [IsManifold I n M] in
 lemma PartialDiffeomorph.isRealizable_apply {H' M' : Type*} [TopologicalSpace H']
@@ -97,7 +84,6 @@ lemma PartialDiffeomorph.isRealizable_iff {H' M' : Type*} [TopologicalSpace H']
     IsRealizable v ↔ IsRealizable (mfderiv% f p v) := by
   refine ⟨fun hv ↦ isRealizable_apply p v f hp hv, ?_⟩
   have : v = (mfderiv% f.symm (f p)) ((mfderiv% f p) v) := by
-    -- use proof def above to prove this
     rw [← mfderiv_comp_apply p ?_ (f.mdifferentiableAt (NeZero.ne n) hp) v]
     · rw [← mfderivWithin_of_isOpen f.open_source hp, mfderivWithin_congr_of_mem (f := id) ?_ hp]
       · rw [mfderivWithin_of_isOpen f.open_source hp, comp_apply, mfderiv_id]
@@ -137,7 +123,7 @@ lemma isRealizable_iff_chartAt {p : M} (v : TangentSpace I p) :
     (IsManifold.chart_mem_maximalAtlas (n := n) p)
 
 set_option backward.isDefEq.respectTransparency false in
--- fix `mvfderivWithin_eq_fderivWithin`
+-- **ToDo**: fix def-eq abuse in `mvfderivWithin_eq_fderivWithin`
 lemma IsRealizable.derivableWithinAt {p : H} {v : TangentSpace I p} (hv : IsRealizable v) :
     derivableWithinAt (range I) (I p) (d% I p v) := by
   obtain ⟨γ, hγ, hγp, hγv⟩ := hv
@@ -193,6 +179,8 @@ lemma isRealizable_iff_derivableWithinAt {p : H} {v : TangentSpace I p} :
   ⟨IsRealizable.derivableWithinAt, derivableWithinAt.IsRealizable⟩
 
 omit [IsManifold I n M] in
+/-- A vector is realisable iff the derivative of ane extended chart in the direction of the vector
+is derivable in the model space. -/
 lemma isRealizable_iff_derivableWithinAt_of_mem_maximalAtlas {p : M} {v : TangentSpace I p}
     (f : OpenPartialHomeomorph M H) (hp : p ∈ f.source)
     (hf : f ∈ IsManifold.maximalAtlas I n M) :
@@ -228,23 +216,12 @@ lemma isRealizable_iff_mem_posTangentConeAt_extChartAt {p : M} {v : TangentSpace
     (I.convex_range.derivableWithinAt_iff_mem_posTangentConeAt (mem_range_self _))
 
 include n in
+/-- Any tangent vector at an interior point is realisable. -/
 lemma isRealizable_of_isInteriorPoint {p : M} (hp : I.IsInteriorPoint p) {v : TangentSpace I p} :
     IsRealizable v := by
   rw [isRealizable_iff_mem_posTangentConeAt_extChartAt (n := n), posTangentConeAt,
     tangentConeAt_of_mem_nhds (range_mem_nhds_isInteriorPoint hp)]
   exact mem_univ _
-
-variable (n) in
-def ConvexConeIsRealizable (p : M) : ConvexCone ℝ (TangentSpace I p) where
-  carrier := {v | IsRealizable v}
-  smul_mem' c hc v hv := by
-    rw [mem_ofPred_eq, isRealizable_iff_mem_posTangentConeAt_extChartAt (n := n)] at hv ⊢
-    rw [ContinuousLinearMap.map_smul]
-    exact smul_mem_posTangentCone I.convex_range (mem_range_self _ ) _ hc _ hv
-  add_mem' v hv w hw := by
-    rw [mem_ofPred_eq, isRealizable_iff_mem_posTangentConeAt_extChartAt (n := n)] at hv hw ⊢
-    rw [ContinuousLinearMap.map_add]
-    apply add_mem_posTangentCone I.convex_range (mem_range_self _ ) _ hv _ hw
 
 lemma isRealizable_iff_euclideanHalfSpace {m : ℕ} [NeZero m] {M : Type*} [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace m) M] [IsManifold (𝓡∂ m) n M] {p : M}
@@ -257,8 +234,7 @@ lemma isRealizable_iff_euclideanHalfSpace {m : ℕ} [NeZero m] {M : Type*} [Topo
     ← modelWithCornersEuclideanHalfSpace_isBoundaryPoint_iff,
     Manifold.isBoundaryPoint_chartAt_iff (n := n)]
 
--- I think I need this because `PartialDiffeomorph` is private
--- Maybe try to isolate this an post on Zulip
+-- **ToDo**: expose `PartialDiffeomorph` in Mathlib
 set_option backward.isDefEq.respectTransparency false in
 lemma PartialDiffeomorph.interior_isRealizable_eq {H' M' : Type*} [TopologicalSpace H']
     [TopologicalSpace M'] [ChartedSpace H' M'] {I' : ModelWithCorners ℝ E H'} (p : M)
@@ -328,6 +304,8 @@ lemma interior_derivableWithinAt_eq {p : H} :
   congrm derivableWithinAt (range I) (I p) ?_
   exact (Homeomorph.symm_apply_eq (mvfderivModelWithCorners I p)).mp rfl
 
+/-- A vector is inward pointing iff the derivative of ane extended chart in the direction of the
+vector is inward pointing in the model space. -/
 lemma isInwardPointing_iff_inwardPointing_of_mem_maximalAtlas {p : M} (v : TangentSpace I p)
     (f : OpenPartialHomeomorph M H) (hp : p ∈ f.source)
     (hf : f ∈ IsManifold.maximalAtlas I n M) :
@@ -367,11 +345,24 @@ lemma isInwardPointing_iff_extChartAt_mem_interior_posTangentConeAt {p : M}
     (IsManifold.chart_mem_maximalAtlas (n := n) p)
 
 include n in
+/-- Any vector at an interior point is inward pointing. -/
 lemma isInwardPointing_of_isInteriorPoint {p : M} (hp : I.IsInteriorPoint p)
     {v : TangentSpace I p} : IsInwardPointing v := by
   rw [isInwardPointing_iff_extChartAt_mem_interior_posTangentConeAt (n := n), posTangentConeAt,
     tangentConeAt_of_mem_nhds (range_mem_nhds_isInteriorPoint hp), interior_univ]
   exact mem_univ _
+
+variable (n) in
+def ConvexConeIsRealizable (p : M) : ConvexCone ℝ (TangentSpace I p) where
+  carrier := {v | IsRealizable v}
+  smul_mem' c hc v hv := by
+    rw [mem_ofPred_eq, isRealizable_iff_mem_posTangentConeAt_extChartAt (n := n)] at hv ⊢
+    rw [ContinuousLinearMap.map_smul]
+    exact smul_mem_posTangentCone I.convex_range (mem_range_self _ ) _ hc _ hv
+  add_mem' v hv w hw := by
+    rw [mem_ofPred_eq, isRealizable_iff_mem_posTangentConeAt_extChartAt (n := n)] at hv hw ⊢
+    rw [ContinuousLinearMap.map_add]
+    apply add_mem_posTangentCone I.convex_range (mem_range_self _ ) _ hv _ hw
 
 variable (I n) in
 noncomputable def ConvexConeIsInwardPointing (p : M) : ConvexCone ℝ (TangentSpace I p) :=

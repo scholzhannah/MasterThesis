@@ -10,6 +10,9 @@ public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 /-!
 # Grönwall's inequality
 
+This code is the state of this file at the time of PR 26394 by Winston Yin
+(`https://github.com/leanprover-community/mathlib4/pull/26394`).
+
 The main technical result of this file is the Grönwall-like inequality
 `norm_le_gronwallBound_of_norm_deriv_right_le`. It states that if `f : ℝ → E` satisfies `‖f a‖ ≤ δ`
 and `∀ x ∈ [a, b), ‖f' x‖ ≤ K * ‖f x‖ + ε`, then for all `x ∈ [a, b]` we have `‖f x‖ ≤ δ * exp (K *

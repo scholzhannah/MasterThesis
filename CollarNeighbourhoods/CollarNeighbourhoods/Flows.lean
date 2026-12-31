@@ -1,17 +1,52 @@
 /-
-Copyright (c) 2026 Hannah Scholz. All rights reserved.
+Copyright (c) 2023 Winston Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Hannah Scholz
+Authors: Winston Yin, Hannah Scholz
 -/
 module
 
-public import CollarNeighbourhoods.IsInwardPointingVectorField
-public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
-public import Mathlib.Geometry.Manifold.IntegralCurve.ExistUnique
-public import CollarNeighbourhoods.ExistsUniqueBoundary
-public import CollarNeighbourhoods.PR26394.ExistUnique
+public import CollarNeighbourhoods.ExistUniqueBoundary
+public import CollarNeighbourhoods.IsInwardPointing
+public import CollarNeighbourhoods.References.PR26394.ExistUnique
 
-/-! Header-/
+/-!
+# (Maximal) Flows to an Inward Pointing Vector Field on a Manifold with Corners
+
+This file is supposed to show the existence of a maximal flow and basic properties about it.
+However, this work is not done yet.
+
+The proof of the existence of local flows is based on the PR
+`https://github.com/leanprover-community/mathlib4/pull/26394` by Winston Yin.
+
+## Main Definitions
+
+* `IsLocalFlowDomain`: a set `D` in `M × ℝ` is a local flow domain if for all `p `whenever the set
+  `{t | (p, t) ∈ D}` is non-empty, it is connected and contains `t₀`.
+* `IsFlowDomain`: a flow domain is a set `D` in `M × ℝ` such that for every `p`, the set
+  `{t | (p, t) ∈ D}` is non-empty and `t₀` lies in it.
+* `IsInducedFlowOn`: a function `γ : M → ℝ → M` is an induced flow to
+  `v : (x : M) → TangentSpace I x` on `D : Set (M × ℝ)` if for every `p` the function `γ p` is an
+  integral curve on `{t | (p, t) ∈ D}` and if that set is non-empty, then `γ p t₀ = p`.
+* `LocalInducedFlow`: a local induced flow consists of a local flow domain and an induced flow on
+  that set.
+* `LocalTwoSidedFlowAt`: a local two-sided flow at an interior point for a continuously
+  differentiable vector field.
+* `LocalRightFlowAt`: a local right flow at a point for a continuously differentiable inward
+  pointing vector field.
+* `MaximalFlowDomain`: the maximal flow domain.
+* `MaximalFlowMap`: the maximal flow.
+
+## Main Statements
+
+* `exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt`: if a vector field `v` is inward pointing and
+  continuously differentiable at `x₀`, then there is a local right flow.
+
+## ToDos
+
+* Prove some uniqueness results about flocal flows.
+* Prove that the maximal flow is a flow.
+
+-/
 
 open Set Function Filter Module EuclideanSpace Convexity
 open scoped Topology Manifold ContDiff
@@ -22,14 +57,19 @@ variable {M H : Type*} [TopologicalSpace H] [TopologicalSpace M] [ChartedSpace H
   [NormedAddCommGroup E] [NormedSpace ℝ E] {I : ModelWithCorners ℝ E H} {n : ℕ∞} [NeZero n]
   [IsManifold I n M] (t₀ : ℝ)
 
--- **Comment:** All of this is mixing induced flows and flows in general
-
+/-- A set `D` in `M × ℝ` is a local flow domain if for all `p `whenever the set `{t | (p, t) ∈ D}`
+is non-empty, it is connected and contains `t₀`. -/
 def IsLocalFlowDomain (D : Set (M × ℝ)) :=
   ∀ p, {t | (p, t) ∈ D}.Nonempty → (IsConnected {t | (p, t) ∈ D} ∧ (p, t₀) ∈ D)
 
+/-- A flow domain is a set `D` in `M × ℝ` such that for every `p`, the set `{t | (p, t) ∈ D}` is
+non-empty and `t₀` lies in it. -/
 def IsFlowDomain (D : Set (M × ℝ)) :=
   ∀ p, IsConnected {t | (p, t) ∈ D} ∧ (p, t₀) ∈ D
 
+/-- A function `γ : M → ℝ → M` is an induced flow to `v : (x : M) → TangentSpace I x` on
+`D : Set (M × ℝ)` if for every `p` the function `γ p` is an integral curve on `{t | (p, t) ∈ D}`
+and if that set is non-empty, then `γ p t₀ = p`. -/
 structure IsInducedFlowOn (γ : M → ℝ → M) (D : Set (M × ℝ)) (v : (x : M) → TangentSpace I x) where
   isMIntegralCurveOn p : IsMIntegralCurveOn (γ p) v {t | (p, t) ∈ D}
   toFun_zero : ∀ p, {t | (p, t) ∈ D}.Nonempty → γ p t₀ = p
@@ -63,6 +103,7 @@ lemma isLocalFlowDomain_sprod_ioo {u : Set M} {ε : ℝ} (hε : ε > 0) :
   exact lt_trans (sub_lt_self t₀ hε) ((lt_add_iff_pos_right t₀).mpr hε)
 
 variable (E H I v) in
+/-- A local induced flow consists of a local flow domain and an induced flow on that set. -/
 structure LocalInducedFlow (t₀ : ℝ) where
   domain : Set (M × ℝ)
   isLocalFlowDomain : IsLocalFlowDomain t₀ domain
@@ -108,6 +149,8 @@ lemma hasMFDerivAt_extChartAt_comp_of_hasDerivAt {ε : ℝ} {v : (x : M) → Tan
   simp only [mfld_simps]
   exact hasDerivAt_extChartAt_comp_extChartAt_comp_of_hasDerivAt_tangentCoordChange _ hε hmem hf
 
+/-- If a vector field `v` is inward pointing and continuously differentiable at `x₀`, then there is
+a local right flow. -/
 theorem exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
     (hx2 : IsInwardPointing (v x₀)) :
@@ -195,6 +238,7 @@ theorem exists_mem_nhds_isFlowOn_Ico_of_contMDiffAt [CompleteSpace E]
       · intro ⟨x, t⟩ ⟨hx, ht⟩
         exact hf' (extChartAt I x₀ x) hx.1.2 t (hεs ht).2
 
+/-- A local right flow at a point for a continuously differentiable inward pointing vector field. -/
 @[expose]
 def LocalRightFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
@@ -211,6 +255,7 @@ def LocalRightFlowAt [CompleteSpace E]
     map := γ
     flowOn := hγ.1 }
 
+/-- A local two-sided flow at an interior point for a continuously differentiable vector field. -/
 @[expose]
 def LocalTwoSidedFlowAt [CompleteSpace E]
     (hv1 : ContMDiffAt I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)) x₀)
@@ -243,6 +288,7 @@ lemma mem_localRightFlowAt_domain [CompleteSpace E]
   simp [LocalRightFlowAt, hε, mem_of_mem_nhds hu]
 
 variable (v) in
+/-- The maximal flow domain. -/
 def MaximalFlowDomain (t₀ : ℝ) :=
   ⋃₀ {D : Set (M × ℝ) | ∃ (γ : LocalInducedFlow E H I v t₀), γ.domain = D}
 
@@ -252,6 +298,7 @@ def inhabited_LocalFlow [CompleteSpace E] [Inhabited M]
   (hv2 : ∀ x, IsInwardPointing (v x)) : Inhabited (LocalInducedFlow E H I v t₀) :=
   ⟨LocalRightFlowAt t₀ (hv1 default) (hv2 default)⟩
 
+/-- The maximal flow domain is a flow domain. -/
 lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
     (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
     (hv2 : ∀ x, IsInwardPointing (v x)) (t₀ : ℝ) :
@@ -281,141 +328,9 @@ lemma isFlowDomain_maximalFlowDomain [CompleteSpace E] [Inhabited M]
 
 open Classical in
 variable (v) in
+/-- The maximal flow. -/
 def MaximalFlowMap [Inhabited M] (t₀ : ℝ) : M → ℝ → M :=
   fun x t ↦ if h : ∃ (γ : LocalInducedFlow E H I v t₀), (x, t) ∈ γ.domain then
       h.choose.map x t else default
 
-example (γ₁ γ₂ : LocalInducedFlow E H I v t₀) : EqOn (uncurry γ₁.map) (uncurry γ₂.map)
-    (γ₁.domain ∩ γ₂.domain) := by
-  intro ⟨x, t⟩ ⟨h1, h2⟩
-
-  sorry
-
-/-noncomputable def MaximalFlowMap [CompleteSpace E]
-  (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-  (hv2 : ∀ x, IsInwardPointing (v x)) (t₀ : ℝ) :
-  M → ℝ → M :=
-  fun x ↦ if h : I.IsInteriorPoint x then (LocalTwoSidedFlowAt t₀ (hv1 x) h).map x else
-    (LocalRightFlowAt t₀ (hv1 x) (hv2 x)).map x-/
-
-lemma isMIntegralCurveOn_maximalFlowMap [CompleteSpace E] [Inhabited M]
-    (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-    (hv2 : ∀ x, IsInwardPointing (v x)) (t₀ : ℝ) (p : M) :
-    IsMIntegralCurveOn (MaximalFlowMap v t₀ p) v {t | (p, t) ∈ MaximalFlowDomain v t₀} := by
-  -- I think I might have to differentiate between interior points and boundary points
-  by_cases hp : I.IsInteriorPoint p
-  · intro t ⟨_, ⟨⟨γ, rfl⟩, hpγ⟩⟩
-
-
-    rw [MaximalFlowMap, dite_eq_left ⟨γ, hpγ⟩]
-
-    have hγ := (LocalTwoSidedFlowAt t₀ (hv1 p) hp).flowOn.isMIntegralCurveOn p t
-
-
-
-    have := γ.flowOn.isMIntegralCurveOn p t hpγ
-    sorry
-  sorry
-
-
-lemma isFlowOn_maximalFlowMap_maximalFlowDomain [CompleteSpace E] [Inhabited M]
-    (hv1 : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
-    (hv2 : ∀ x, IsInwardPointing (v x))
-    (t₀ : ℝ) :
-    IsInducedFlowOn t₀ (MaximalFlowMap v t₀) (MaximalFlowDomain v t₀) v where
-  isMIntegralCurveOn := by
-    intro p t ⟨_, ⟨⟨γ, rfl⟩, hpγ⟩⟩
-    have := γ.flowOn.isMIntegralCurveOn p t hpγ
-
-
-    sorry
-  toFun_zero := by
-    rintro p _
-    rw [MaximalFlowMap, dite_eq_left ⟨LocalRightFlowAt t₀ (hv1 p) (hv2 p),
-      mem_localRightFlowAt_domain t₀ (hv1 p) (hv2 p)⟩]
-    apply (LocalInducedFlow.flowOn _).toFun_zero
-    use t₀
-    exact Exists.choose_spec (_ : ∃ (γ : LocalInducedFlow E H I v t₀), (p, t₀) ∈ γ.domain)
-
-/-
--- wrong
-lemma isFlowDomain_ico_prod_nhd (t₀ : ℝ) {ε : ℝ} (hε : ε > 0) {x₀ : M} {u : Set M} (hu : u ∈ 𝓝 x₀) :
-    IsLocalFlowDomain t₀ ((Ico t₀ (t₀ + ε)) ×ˢ u) := by
-  intro p
-  constructor
-  · sorry
-  · sorry
-
-
-
-
-
-
-#check exists_isMIntegralCurveAt_of_contMDiffAt
-
-lemma PartialEquiv.isInvertible_of_contMDiff  {H' : Type*} [TopologicalSpace H'] {E' : Type*}
-    [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    {I' : ModelWithCorners ℝ E' H'} {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
-    (p : M') (f : PartialEquiv M M') (hp : p ∈ f.target) (hf : CMDiff[f.source] n f) :
-    (mfderiv[f.target] f.symm p).IsInvertible := by
-
-  sorry
-
-lemma isMIntegralCurve_pullback
-    {H' : Type*} [TopologicalSpace H'] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
-    {I' : ModelWithCorners ℝ E' H'} {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
-    (γ : ℝ → M) (v : (x : M) → TangentSpace I x) (s : Set ℝ) (hγ : IsMIntegralCurveOn γ v s)
-    (f : PartialEquiv M M') (hs : γ '' s ⊆ f.source) (hf : CMDiff[f.source] n f)
-    (hf : CMDiff[f.target] n f.symm) :
-    IsMIntegralCurveOn (f ∘ γ)
-      (VectorField.mpullbackWithin I' I f.symm v f.target) s := by
-  intro t ht
-  unfold VectorField.mpullbackWithin
-  have : (mfderiv[f.target] f.symm ((f ∘ γ) t)).inverse = mfderiv[f.source] f (γ t) := by
-    have : (mfderiv[f.target] f.symm ((f ∘ γ) t)).IsInvertible := sorry
-    ext x
-    rw [this.inverse_apply_eq]
-
-    sorry
-  rw [this]
-  rw [comp_apply]
-  rw [PartialEquiv.left_inv f (hs (mem_image_of_mem γ ht))]
-
-  sorry
-
-theorem isMIntegralCurve_iff_isIntegralCurve (γ : ℝ → M) (v : (x : M) → TangentSpace I x)
-    (s : Set ℝ) (t : ℝ) (ht : t ∈ s) (hγ : IsMIntegralCurveOn γ v s) :
-    IsMIntegralCurveOn ((extChartAt I (γ t)) ∘ γ)
-      (VectorField.mpullbackWithin 𝓘(ℝ, E) I (extChartAt I (γ t)).symm v
-      (extChartAt I (γ t)).target)
-      (s ∩ (γ ⁻¹' (extChartAt I (γ t)).source)) := by
-  unfold IsMIntegralCurveOn HasMFDerivWithinAt at hγ
-  intro x hx
-  specialize hγ x hx.1
-
-
-
-  sorry
-
-theorem isMIntegralCurveOn_Ico_eqOn_of_contMDiff [IsManifold I 1 M] {γ γ' : ℝ → H}
-    {v : (x : H) → TangentSpace I x} {t₀ : ℝ} [T2Space M] {a : ℝ} (ha : 0 < a)
-    (hγ0 : I.IsBoundaryPoint (γ 0)) (hγt : ∀ t ∈ Ioo 0 a, I.IsInteriorPoint (γ 0))
-    (hv : ContMDiff I I.tangent 1 fun (x : H) => (⟨x, v x⟩ : TangentBundle I H))
-    (hγ : IsMIntegralCurveOn γ v (Ioo 0 a)) (hγ' : IsMIntegralCurveOn γ' v (Ico 0 a))
-    (h : γ 0 = γ' 0) :
-    EqOn γ γ' (Set.Ico 0 a) := by
-
-
-  suffices EqOn γ γ' (Ioo 0 a) by
-    intro x hx
-    rw [← Ioo_union_left ha] at hx
-    rcases hx with hx | hx
-    · exact this hx
-    · exact hx ▸ h
-  -- this doesn't work like this
-  sorry-/
-
-
-
--- look at `https://github.com/leanprover-community/mathlib4/pull/26394`.
--- this is only for interior points
+#min_imports

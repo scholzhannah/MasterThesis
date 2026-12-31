@@ -1,34 +1,28 @@
+/-
+Copyright (c) 2026 Winston Yin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Winston Yin, Hannah Scholz
+-/
 module
 
-public import Mathlib.Analysis.ODE.Gronwall
 public import CollarNeighbourhoods.PicardLindelofBoundary
+public import Mathlib.Analysis.ODE.ExistUnique
 
 /-!
-# Existence and uniqueness of solutions to ODEs
+# Existence of solutions to ODEs in closed convex sets
 
-This file collects the public-facing existence and uniqueness theorems for solutions to ODEs in
-normed spaces.
+In this file we prove different versions of the Picard-Lindelöf theorem and uniqueness theorems.
+This file is based on `Mathlib/Analysis/ODE/ExistUnique`. A lot of the proofs and statements are
+only lightly adapted from there.
 
-## Main results
+## Main statements
 
-* `IsPicardLindelof.exists_eq_forall_mem_Icc_hasDerivWithinAt`: the Picard-Lindelöf theorem,
-  stating the existence of a local solution to a time-dependent ODE.
-* `IsPicardLindelof.exists_forall_mem_closedBall_eq_hasDerivWithinAt_lipschitzOnWith`: the
-  existence of a local flow that is Lipschitz continuous in the initial point.
-* `IsPicardLindelof.exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn`: the existence
-  of a local flow `E × ℝ → E` that is continuous on its domain.
-* `IsPicardLindelof.exists_forall_mem_closedBall_eq_forall_mem_Icc_hasDerivWithinAt`: the existence
-  of a local flow to a time-dependent vector field.
-* `ContDiffAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt`: a `C¹` vector
-  field admits solutions on open intervals for all nearby initial points.
-* `ContDiffAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀`: a `C¹` vector
-  field admits a local solution.
-* `ContDiffAt.exists_eventually_eq_hasDerivAt`: a `C¹` vector field admits a local flow.
-* `ODE_solution_unique` and variants: uniqueness statements for ODE solutions on various intervals.
-
-## Tags
-
-integral curve, vector field, existence, uniqueness, Picard-Lindelöf, Gronwall
+* `IsPicardLindelofWithin.exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn`: this
+  version shows the existence of a local flow and that it is continuous on its domain as a map
+  `E × ℝ → E`.
+* `ContDiffWithinAt.exists_eventually_eq_hasDerivWithinAt_continuousWithinAt`: if a vector field
+  `f : E → E` is continuously differentiable at `x₀ : E`, then it admits a right local flow
+  `α : E × ℝ → E` which is continuous from the right.
 -/
 
 @[expose] public section
@@ -153,7 +147,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
   {f : E → E} {x₀ : E} {s : Set E}
 
 /-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
-integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x`, where
+integral curve `α : ℝ → E` defined on a closed interval, with initial condition `α t₀ = x`, where
 `x` may be different from `x₀`. -/
 theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivAt (hs₁ : Convex ℝ s)
     (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
@@ -169,7 +163,7 @@ theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivAt (hs₁ 
   refine ⟨α, hα1, fun t ht ↦ ?_⟩
   exact hα2 t (Ico_subset_Icc_self ht)
 
-/-- This version shows the existence of a local flow. -/
+/-- This version shows the existence of a right local flow. -/
 theorem exists_mem_closedBall_eq_forall_mem_Ico_hasDerivAt (hs₁ : Convex ℝ s)
     (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -185,7 +179,7 @@ theorem exists_mem_closedBall_eq_forall_mem_Ico_hasDerivAt (hs₁ : Convex ℝ s
   use r, hr, ε, hε, α
 
 /-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
-integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x₀`. -/
+integral curve `α : ℝ → E` defined on a closed interval, with initial condition `α t₀ = x₀`. -/
 theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivWithinAt₀ (hs₁ : Convex ℝ s)
     (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -198,7 +192,7 @@ theorem exists_forall_mem_closedBall_exists_eq_forall_mem_Ico_hasDerivWithinAt�
   ⟨α, hα1, ε, hε, hα2⟩
 
 /-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
-integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x₀`. -/
+integral curve `α : ℝ → E` defined on a closed interval, with initial condition `α t₀ = x₀`. -/
 theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn
     (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -214,7 +208,7 @@ theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn
   use r, hr, ε, hε, α
 
 /-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits an
-integral curve `α : ℝ → E` defined on an open interval, with initial condition `α t₀ = x₀`. -/
+integral curve `α : ℝ → E` defined on a closed interval, with initial condition `α t₀ = x₀`. -/
 theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt
     (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -229,6 +223,8 @@ theorem exists_forall_mem_closedBall_eq_hasDerivWithinAt
     this
   use r, hr, ε, hε, α
 
+/-- If a vector field `f : E → E` is continuously differentiable at `x₀ : E`, then it admits a
+right local flow `α : E × ℝ → E` which is continuous from the right. -/
 theorem exists_eventually_eq_hasDerivWithinAt_continuousWithinAt
     (hs₁ : Convex ℝ s) (hs₂ : IsClosed s) (hs₃ : (interior s).Nonempty) (hx₀ : x₀ ∈ s)
     (hfx₀ : inwardPointing s x₀ (f x₀))
@@ -259,7 +255,31 @@ theorem exists_eventually_eq_hasDerivWithinAt_continuousWithinAt
       refine Filter.prod_inj.mpr ⟨?_, nhdsWithin_Icc_eq_nhdsGE' ht.2⟩
       exact nhdsWithin_inter_of_mem (mem_nhdsWithin_of_mem_nhds (closedBall_mem_nhds_of_mem hx.1))
 
-
--- I'm missing the lemma `exists_eventually_eq_hasDerivAt` which is could do later
-
 end ContDiffWithinAt
+
+/-! ## Uniqueness of solutions to ODEs -/
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {v : ℝ → E → E} {s : ℝ → Set E} {K : ℝ≥0} {f g : ℝ → E} {a b t₀ : ℝ}
+
+open NNReal in
+/-- Local uniqueness of ODE solutions. -/
+theorem ODE_solution_unique_right_of_eventually {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {v : ℝ → E → E} {s : ℝ → Set E} {K : ℝ≥0} {f g : ℝ → E} {t₀ : ℝ}
+    (hv : ∀ᶠ t in 𝓝[≥] t₀, LipschitzOnWith K (v t) (s t))
+    (hf : ∀ᶠ t in 𝓝[≥] t₀, HasDerivWithinAt f (v t (f t)) (Ici t₀) t ∧ f t ∈ s t)
+    (hg : ∀ᶠ t in 𝓝[≥] t₀, HasDerivWithinAt g (v t (g t)) (Ici t₀) t ∧ g t ∈ s t)
+    (heq : f t₀ = g t₀) : f =ᶠ[𝓝[≥] t₀] g := by
+  obtain ⟨u, hu, h⟩ := Filter.eventually_iff_exists_mem.mp (hv.and (hf.and hg))
+  rw [mem_nhdsGE_iff_exists_Icc_subset] at hu
+  -- might be nicer to directly have a lemma that gives you this `t` instead of going through `u`
+  obtain ⟨t, htt₀, ht⟩ := hu
+  rw [Filter.eventuallyEq_iff_exists_mem]
+  use Icc t₀ t, Icc_mem_nhdsGE htt₀
+  exact ODE_solution_unique_of_mem_Icc_right (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).1)
+    (fun x hx ↦ (h x (ht hx)).2.1.1.continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.1.1.mono (Ici_subset_Ici.mpr hx.1))
+    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.1.2)
+    (fun x hx ↦ (h x (ht hx)).2.2.1.continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.2.1.mono (Ici_subset_Ici.mpr hx.1))
+    (fun x hx ↦ (h x (ht (Ico_subset_Icc_self hx))).2.2.2) heq

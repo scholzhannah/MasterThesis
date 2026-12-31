@@ -12,6 +12,9 @@ public import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Picard-Lindelöf (Cauchy-Lipschitz) Theorem
 
+This code is taken from PR 26394 by Winston Yin
+(`https://github.com/leanprover-community/mathlib4/pull/26394`).
+
 We prove the (local) existence of integral curves and flows to time-dependent vector fields.
 
 Let `f : ℝ → E → E` be a time-dependent (local) vector field on a Banach space, and let `t₀ : ℝ`

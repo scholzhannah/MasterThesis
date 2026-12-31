@@ -1,9 +1,21 @@
+/-
+Copyright (c) 2026 Yongxi Lin. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Yongxi Lin
+-/
+
 module
 
 public import Mathlib.Analysis.Convex.Join
 public import Mathlib.Analysis.LocallyConvex.Bounded
 
-/-! https://github.com/leanprover-community/mathlib4/pull/42255-/
+/-!
+# The closedness of convex hulls of unions
+
+This is taken from PR 42255 by Yongxi (Aaron) Lin
+(`https://github.com/leanprover-community/mathlib4/pull/42255`).
+
+-/
 
 @[expose] public section
 

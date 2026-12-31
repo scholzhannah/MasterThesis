@@ -5,8 +5,8 @@ Authors: Winston Yin
 -/
 module
 
-public import CollarNeighbourhoods.PR26394.Gronwall
-public import CollarNeighbourhoods.PR26394.PicardLindelof
+public import CollarNeighbourhoods.References.PR26394.Gronwall
+public import CollarNeighbourhoods.References.PR26394.PicardLindelof
 public import CollarNeighbourhoods.ToMathlib
 public import Mathlib.Geometry.Manifold.IntegralCurve.Transform
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
@@ -14,6 +14,9 @@ import Mathlib.Geometry.Manifold.Notation
 
 /-!
 # Existence and uniqueness of integral curves
+
+This code is taken from PR 26394 by Winston Yin
+(`https://github.com/leanprover-community/mathlib4/pull/26394`).
 
 ## Main results
 
