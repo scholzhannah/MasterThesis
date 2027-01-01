@@ -88,6 +88,7 @@ In order to avoid this, we almost always use total function in Lean and simply p
 So if mathematically, we wanted to talk about a continuous function $f \colon s \to Y$, in Lean we would implement this as a function \lstinline|f : X → Y| together with the predicate \lstinline|ContinuousOn f s|. 
 This means that we only need to prove that an element \lstinline|x| lies in \lstinline|s| when we want to use one of the assumptions on it. 
 The values of the function outside the relevant set are called \emph{junk values}. 
+For example, division on the real numbers is defined as a total function with division by zero giving the junk value $0$. 
 Again, in our mathematical discussions we will work with partial functions but in the Lean code you will mostly see total functions. 
 
 \section{Differential Calculus}\label{sec:differentialCalculus}
@@ -107,7 +108,7 @@ Read \cite{Gouezel2026} for a detailed discussion of the definition in \mathlib 
 Now let us discuss this definition. 
 To start, we need to define what it means for a function to be a derivative. 
 
-\begin{defi}{Derivatives and Differentiability}
+\begin{defi}[Derivatives and Differentiability]
 Let $\bk$ be a non-trivially normed field, i.e.\ let there be $x \in \bk$ with norm different from $0$ and $1$. 
 Let $E$ and $F$ be normed spaces over $\bk$. 
 Let $f \colon E \to F$ be a function and $f' \colon E \to F$ be continuous and $\bk$-linear.
@@ -125,7 +126,7 @@ The \lstinline|F| in \lstinline|HasFDerivWithinAt f f' s x| stands for ``Fréche
 
 Before defining continuous differentiability, we first define formal multilinear series: 
 
-\begin{defi}[Formal Mulilinear Series]
+\begin{defi}[Formal Multilinear Series]
 Let $\bk$ be a non-trivially normed field, $E$ and $F$ be normed spaces over $\bk$. 
 Then a \emph{formal multilinear series} from $E$ to $F$ over $\bk$ is a family $(p_n)_{n \in \bN}$ of continuous $\bk$-linear maps $p_n \colon E^n \to F$. 
 \end{defi}
@@ -195,7 +196,7 @@ Let $E$ and $F$ be normed spaces over $\bk$.
 Additionally, let $n \in \bN \cup \{\infty\}$, $f \colon E \to F$ a function, $s \subseteq E$ and $x \in E$.
 Then $f$ is \emph{$n$-times continuously differentiable at $x$ within $s$} if for all $m \le n$, there is a neighbourhood $u$ of $x$ and a family of formal power series $(p^x)_{x \in s \cap u}$ such that $f$ has Taylor series $(p^x)_x$ on $s \cap u$ up to $m$. 
 
-We say that $f$ is \emph{$n$-times continuously differentiable on $s$} if it is $n$-times continuously differentiable at $y$ within $s$ for all $y \in s$. 
+We say that $f$ is \emph{$n$-times continuously differentiable on $s$} if for all $y \in s$ it is $n$-times continuously differentiable at $y$ within $s$. 
 \end{defi}
 
 In \mathlib we express that $f$ is $n$-times continuously differentiable within $s$ at $x$ by writing \lstinline|ContDiffWithinAt n f s x|. 
@@ -238,14 +239,16 @@ Then $I(H)$ is closed.
 \end{lem}
 
 \begin{proof}
-Since the corresponding retraction $r \colon E \to H$ is a map from a Hausdorff space, we also know $I \circ \restrict{r}{\closure{I(H)}} = \id_{\closure{I(H)}}$ and thus $\closure{I(H)} \subset I(H)$. 
-This finishes the proof. 
+Since the corresponding retraction $r \colon E \to H$ is a map from a Hausdorff space, we also know $I \circ \restrict{r}{\closure{I(H)}} = \id_{\closure{I(H)}}$ and thus $\closure{I(H)} \subseteq I(H)$. 
 \end{proof}
 
 A model space can cover all of the typical examples: the whole normed space and the upper half plane and quadrant in euclidean space. 
 However, it also allows other shapes. 
-For example, the model space can also be bounded set in the normed space (e.g.\ a polygon) or its boundary can even be curved in $E$ (e.g.\ a circle). 
+For example, the model space can also be a bounded set in the normed space (e.g.\ a polygon) or its boundary can even be curved in $E$ (e.g.\ a circle). 
 You can see examples of possible model spaces in Figure \ref{fig:modelsWithCorners}. 
+Of course, locally and up to diffeomorphism, these agree with the upper half plane and quadrants. 
+However, generalising in this way allows us to not have to treat every model space separately. 
+Additionally, one can suspect that there are beautiful general arguments applying to all model spaces instead of separate proofs for each special case.
 This can require generalising results when formalising to also accommodate for these model spaces. 
 
 \begin{figure}
@@ -342,6 +345,8 @@ For $n \in \bN \cup \{\infty\}$ there are analogous definitions for $n$-times co
 Their shortened versions are: \lstinline|CMDiff n f|, \lstinline|CMDiff[s] n f|, \lstinline|CMDiffAt n f x| and \lstinline|CMDiffAt[s] n f x|. 
 
 Let $I \colon H \to E$ be a model with corners and $M$ a $\Cn{n}$ manifold for $n \in \bN \cup \{\infty, \omega\}$. 
+Again, the \lstinline|ω| in \lstinline|n : ℕ∞ω| gives analytic manifolds which we have not discussed in the text because some definitions in Section \ref{sec:differentialCalculus} would get more difficult. 
+However, the previous work applies to analytic manifolds in the same way, so we do not need to treat them differently here. 
 We denote the tangent space $\tanspace{p}{M}$ to $M$ at $p$ as \lstinline|TangentSpace I p|. 
 We write the derivative $\derivat{f}{x}$ of a function $f \colon M \to N$ between manifolds $M$ and $N$ over models with corners $I$ and $J$ at a point $x$ as \lstinline|mfderiv I J f x|. 
 The derivative within a set \lstinline|s| is \lstinline|mfderivWithin I J f s x|. 

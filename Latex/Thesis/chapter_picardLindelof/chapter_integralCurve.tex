@@ -48,8 +48,8 @@ Let $s \subseteq E$ a set, $\minsub{t}, \maxsub{t} \in \bR$, $f \colon [\minsub{
 Additionally, let $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E)$ be a family of sets. 
 Then we say that $f$ is \emph{Picard-Lindelöf} with respect to these variables if the following conditions hold: 
 \begin{enumerate}
-    \item \label{PicLindLipschitz} \emph{Lipschitz condition}: for all $t \in [\minsub{t}, \maxsub{t}]$, the function $f_t \colon s \to E, x \mapsto f (t, x)$ is Lipschitz on $s \cap \closedBall{a}{x_0}$ with Lipschitz constant $K$. 
-    \item \label{PicLindCont} \emph{Continuity}: for all $x \in s \cap \closedBall{a}{x_0}$, the function $f^x \colon [\minsub{t}, \maxsub{t}] \to E, t \mapsto f (t, x)$ is continuous. 
+    \item \label{PicLindLipschitz} \emph{Lipschitz condition}: for all $t \in [\minsub{t}, \maxsub{t}]$, the function $f_t \colon s \to E,\, x \mapsto f (t, x)$ is Lipschitz on $s \cap \closedBall{a}{x_0}$ with Lipschitz constant $K$. 
+    \item \label{PicLindCont} \emph{Continuity}: for all $x \in s \cap \closedBall{a}{x_0}$, the function $f^x \colon [\minsub{t}, \maxsub{t}] \to E,\, t \mapsto f (t, x)$ is continuous. 
     \item \label{PicLindNorm} \emph{Norm boundedness}: for all $t \in [\minsub{t}, \maxsub{t}]$ and $x \in s \cap \closedBall{a}{x_0}$, $\norm{f (t, x)} \le L$.
     \item \label{PicLindTime} \emph{Time condition}: We have $L (\maxsub{t} - \minsub{t}) \le a - r$. 
     \item \label{PicLindSet} \emph{Set closedness}: The set $s$ is closed.
@@ -195,7 +195,7 @@ where in (1) we used both of the conditions imposed on $g$.
 Let $f$ be Picard-Lindelöf and let $g \in \fM$. 
 Then the function 
 \begin{equation*}
-[\minsub{t}, \maxsub{t}] \to E, t \mapsto f (t, g(t))
+[\minsub{t}, \maxsub{t}] \to E,\, t \mapsto f (t, g(t))
 \end{equation*}
 is continuous. 
 \end{lem}
@@ -467,7 +467,7 @@ By the above corollary, there is a fixed point of $C_x$ in $\fM$.
 Let $g_x$ be that fixed point. 
 We want to show that
 \begin{equation*}
-g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E, (x, t) \mapsto g_x(t)
+g \colon \left( s \cap \closedBall{r}{x_0} \right) \times [\minsub{t}, \maxsub{t}] \to E,\, (x, t) \mapsto g_x(t)
 \end{equation*}
 is the function we are looking for. 
 Take $t \in [\minsub{t}, \maxsub{t}]$. 
@@ -848,7 +848,7 @@ Now we can prove that $f$ is Picard-Lindelöf for boundary points:
 \begin{lem}[based on \cite{Winston2026}]\label{lem:PicardLindelofOfBoundary}
 Assume that $x_0 \in \boundary s$. 
 Then there are $\varepsilon, r > 0$ and $a, L, K \ge 0$ such that for all $t_0 \in \bR$, 
-$f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E), q \mapsto c_p$. 
+$f$ is Picard-Lindelöf with respect to $s$, $t_0$, $t_0 + \varepsilon$, $x_0$, $\varepsilon$, $r$, $a$, $L$, $K$ and $s' \colon s \cap \closedBall{r}{x_0} \to \powset(E),\, q \mapsto c_p$. 
 \end{lem}
 
 \begin{proof}
@@ -1011,7 +1011,7 @@ Let $t_1 < t_2$ be in $\bR$ and $f, g \colon [t_1, t_2] \to E$ be two functions 
 Let $K \ge 0$. 
 Additionally assume that for all $t \in [t_1, t_2]$
 \begin{enumerate}
-    \item the function $v_t \colon E \to E, x \mapsto v(t, x)$ is Lipschitz continuous on $s_t$ with constant $K$,
+    \item the function $v_t \colon E \to E,\, x \mapsto v(t, x)$ is Lipschitz continuous on $s_t$ with constant $K$,
     \item $f$ has derivative $v(t, f(t))$ within at $t$ and $f(t) \in s_t$ and 
     \item $g$ has derivative $v(t, g(t))$ at $t$ and $g(t) \in s_t$. 
 \end{enumerate}

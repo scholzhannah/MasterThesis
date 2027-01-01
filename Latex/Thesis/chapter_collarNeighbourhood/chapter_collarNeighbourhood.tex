@@ -40,7 +40,7 @@ Let us first define an inward pointing vector field on the model space $H$:
 \begin{defi}
 Pick $y \in \interior{I(H)}$. Then we define 
 \begin{equation*}
-V' \colon H \to \tanbun{H}, x \mapsto \inv{\left(\derivat{I}{x}\right)} (y - I(x)). 
+V' \colon H \to \tanbun{H},\, x \mapsto \inv{\left(\derivat{I}{x}\right)} (y - I(x)). 
 \end{equation*}
 \end{defi}
 
@@ -100,7 +100,7 @@ Now we move on to the second part of the proof.
 Take $x \in H$ and $v \in \tanspace{x}{H}$. 
 The homeomorphism
 \begin{equation*}
-\varphi \colon \tanbun{H} \to H \times E, w \in \tanspace{z}{H} \mapsto (z, \derivat{I}{z}(w))
+\varphi \colon \tanbun{H} \to H \times E,\, w \in \tanspace{z}{H} \mapsto (z, \derivat{I}{z}(w))
 \end{equation*}
 forms a chart $(\tanbun{H}, \varphi)$. 
 For all $z$ in $H$, we have
@@ -197,7 +197,7 @@ So one could extend everything we will do to other types of manifolds that admit
 Let $(f_p)_{p \in M}$ be a $\Cn{n}$ partition of unity subordinate to $(U_p)_{p \in M}$. 
 We define 
 \begin{equation*}
-V \colon M \to \tanbun{M}, q \mapsto \sum_{p \in M} f_p(q) \cdot V_p(q). 
+V \colon M \to \tanbun{M},\, q \mapsto \sum_{p \in M} f_p(q) \cdot V_p(q). 
 \end{equation*}
 \end{defi}
 
@@ -237,7 +237,7 @@ $V$ is a $\Cn{n}$ vector field.
 \begin{proof}
 It suffices to show that for all $p \in M$, the map 
 \begin{equation*}
-V \colon M \to \tanbun{M}, q \mapsto f_p(q) \cdot V_p(q)
+V \colon M \to \tanbun{M},\, q \mapsto f_p(q) \cdot V_p(q)
 \end{equation*}
 is $\Cn{n}$. 
 Let $p \in M$. 
@@ -275,7 +275,7 @@ We call $D$ a \emph{local flow domain} with respect to $t_0$ if for all $p \in M
 
 A \emph{local induced flow} at $t_0$ is a map $f \colon D \to M$ where $D$ is a local flow domain with respect to $t_0$ and such that for all $p \in M$,
 \begin{enumerate}
-  \item the map $\gamma_p \colon D_p \to M, t \mapsto \gamma (p, t)$ is an integral curve and 
+  \item the map $\gamma_p \colon D_p \to M,\, t \mapsto \gamma (p, t)$ is an integral curve and 
   \item if $D_p$ is non-empty, then $\gamma(p, t_0) = p$. 
 \end{enumerate}
 \end{defi}
@@ -326,13 +326,13 @@ We want to reduce this problem to a problem on normed spaces and then apply Coro
 First, we pick a chart $(U_p, \varphi_p)$ around every $p \in M$.  
 Then we define
 \begin{equation*}
-\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left(\tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_p(p)}(w))   
+\psi \colon V \to H \times E,\, w \in \tanspace{p}{M} \mapsto (\varphi_{x_0}(p), \derivat{\left(\tilde{\varphi}_{x_0}\right)}{\tilde{\varphi}_p(p)}(w))   
 \end{equation*}
 where $V$ is the set on which this function is defined. 
 Then $(V, \psi)$ is a chart around $v(x_0) \in \tanbun{M}$. 
 Additionally, we set 
 \begin{equation*}
-f \colon I(\varphi(U_{x_0} \cap \inv{v}(V))) \to E, y \mapsto \psi_2(v(\inv{\tilde{\varphi}_{x_0}}(y)))
+f \colon I(\varphi(U_{x_0} \cap \inv{v}(V))) \to E,\, y \mapsto \psi_2(v(\inv{\tilde{\varphi}_{x_0}}(y)))
 \end{equation*}
 where with $\psi_2$ we denote the second component of $\psi \colon \tanbun{M} \to H \times E$.
 Now we need to verify that the conditions of Corollary \ref{cor:existenceLocalFlows} are met: 
@@ -392,7 +392,7 @@ D \coloneq \inv{(\tilde{\varphi}_{x_0})} (u) \times [t_0, t_0 + \delta),
 and
 
 \begin{equation*}
-\gamma \colon D \to M, (x, t) \mapsto \inv{(\tilde{\varphi}_{x_0})}(g(\tilde{\varphi}_{x_0}(x), t)).
+\gamma \colon D \to M,\, (x, t) \mapsto \inv{(\tilde{\varphi}_{x_0})}(g(\tilde{\varphi}_{x_0}(x), t)).
 \end{equation*}
 
 We want to show that this is the desired local flow. 
@@ -445,7 +445,7 @@ Last, we need to show that $\gamma$ is continuous.
 Since $\inv{(\tilde{\varphi}_{x_0})} \colon (\tilde{\varphi}_{x_0})(U_{x_0}) \to M$ is continuous, it suffices to show that 
 
 \begin{equation*}
-u \times [t_0, t_0 + \varepsilon) \to E, (x, t) \mapsto g(\tilde{\varphi}_{x_0}(x), t)
+u \times [t_0, t_0 + \varepsilon) \to E,\, (x, t) \mapsto g(\tilde{\varphi}_{x_0}(x), t)
 \end{equation*}
 
 is continuous and that the above function sends $u \times [t_0, t_0 + \varepsilon)$ to $(\tilde{\varphi}_{x_0})(U_{x_0})$. 
@@ -508,13 +508,13 @@ Then there is an $\varepsilon > 0$ with $\varepsilon < \min(\delta_1, \delta_2)$
 We want to reduce this to the uniqueness of solutions to ODEs. 
 Like in Lemma \ref{lem:existenceFlowManifold}, pick a chart $(U_p, \varphi_p)$ for every $p \in M$ and then define
 \begin{equation*}
-\psi \colon V \to H \times E, w \in \tanspace{p}{M} \mapsto (\varphi_{\gamma_1(t_0)}(p), \derivat{\left(\tilde{\varphi}_{\gamma_1(t_0)}\right)}{\tilde{\varphi}_p(p)}(w))   
+\psi \colon V \to H \times E,\, w \in \tanspace{p}{M} \mapsto (\varphi_{\gamma_1(t_0)}(p), \derivat{\left(\tilde{\varphi}_{\gamma_1(t_0)}\right)}{\tilde{\varphi}_p(p)}(w))   
 \end{equation*}
 where $V$ is the set on which this function is defined. 
 Then $(V, \psi)$ is a chart around $v(\gamma_1(t_0)) \in \tanbun{M}$.
 Now we can pull the vector field through this chart to get 
 \begin{equation*}
-v' \colon \tilde{\varphi}_{\gamma_1(t_0)}(U \cap \inv{v}(V)) \to E, y \mapsto \psi_2(v(\inv{(\tilde{\varphi}_{\gamma_1(t_0)})}(y)))
+v' \colon \tilde{\varphi}_{\gamma_1(t_0)}(U \cap \inv{v}(V)) \to E,\, y \mapsto \psi_2(v(\inv{(\tilde{\varphi}_{\gamma_1(t_0)})}(y)))
 \end{equation*}
 where $\psi_2$ is second component of $\psi$.
 Since $\gamma_1$ and $\gamma_2$ are continuous, there is an $\varepsilon_1 > 0$ such that $\varepsilon_1 < \min(\delta_1, \delta_2)$ and $\gamma_1([t_0, t_0 + \varepsilon_1]), \gamma_2([t_0, t_0 + \varepsilon_1]) \subseteq U_{\gamma_1(t_0)}$. 
@@ -629,7 +629,7 @@ Then $\gamma(t_0)$ is an interior point.
 Towards a contradiction suppose that $\gamma(t_0)$ is a boundary point. 
 First notice that
 \begin{equation*}
-\hat{\gamma} \colon [t_0, t_0 + \varepsilon) \to M, t \mapsto \gamma(2t_0 - t)
+\hat{\gamma} \colon [t_0, t_0 + \varepsilon) \to M,\, t \mapsto \gamma(2t_0 - t)
 \end{equation*}
 is an integral curve of the vector field $-v$. 
 Thus $-v(\gamma(t_0))$ is realisable by definition. 
@@ -722,11 +722,11 @@ Take $t \in \bR$ and $p \in M$ with $(p, t) \in D \cap C$.
 We need to show that $F(p, t) = G(p, t)$. 
 We consider the integral curves 
 \begin{equation*}
-f \colon D_p \to M, x \mapsto F(p, x)
+f \colon D_p \to M,\, x \mapsto F(p, x)
 \end{equation*}
 and 
 \begin{equation*}
-g \colon C_p \to M, x \mapsto G(p, x).
+g \colon C_p \to M,\, x \mapsto G(p, x).
 \end{equation*}
 By the definition of a local induced flow we know that $f(t_0) = p = g(t_0)$. 
 Additionally, because $D_p$ and $C_p$ are connected, so is their intersection. 
@@ -746,7 +746,7 @@ Then we define the \emph{maximal flow domain $\fD$} for $t_0$ as
 \end{equation*} 
 and the \emph{maximal induced flow at $t_0$} as 
 \begin{equation*}
-\fF \colon \fD \to M, (x, t) \mapsto F(x, t)
+\fF \colon \fD \to M,\, (x, t) \mapsto F(x, t)
 \end{equation*} 
 where $F \colon D \to M$ is a local induced flow at $t_0$ with $(x, t) \in D$ which exists by the definition of $\fD$. 
 $\fF$ is well-defined by Lemma \ref{lem:localFlowsAgree}. 
@@ -896,7 +896,7 @@ Fix the families $(u_p)_p$ and $(\varepsilon_p)_p$.
 Now pick a partition of unity $(\psi_p)_{p \in \boundary M}$ subordinate to $(u_p)_p$. 
 Now we can define 
 \begin{equation*}
-\delta \colon \boundary M \to \bR_>, p \mapsto \sum_{q \in M} \varepsilon_q \psi_q(p)
+\delta \colon \boundary M \to \bR_>,\, p \mapsto \sum_{q \in M} \varepsilon_q \psi_q(p)
 \end{equation*}
 this is well defined because a partition of unity is locally finite. 
 Using Definition \ref{defi:maximalInducedFlow}, take the maximal induced flow $\fF \colon \fD \to M$ at $0$. 
@@ -918,7 +918,7 @@ Thus $\fF$ is also defined for $(p, t)$.
 
 Now let us define 
 \begin{equation*}
-\varPhi \colon \boundary M \times [0, 1) \to M, (p, t) \mapsto \fF(p, t \delta(p)).
+\varPhi \colon \boundary M \times [0, 1) \to M,\, (p, t) \mapsto \fF(p, t \delta(p)).
 \end{equation*}
 
 This map is well-defined since $t \delta(p) < \delta(p)$ for all $t \in [0, 1)$. 

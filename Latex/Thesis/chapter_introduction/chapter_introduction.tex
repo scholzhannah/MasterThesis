@@ -1,17 +1,18 @@
 \chapter{Introduction}
 
 A \emph{theorem prover} is a program that can verify formally specified proofs and thus certify their correctness.
-Their importance has grown significantly in the last years with the rise of artificial intelligence (AI) for maths. 
+Their importance has grown significantly in the last year with the rise of artificial intelligence (AI) for maths. 
 Proofs produced by generative AI have gotten longer and their presentation is still lesser than that of the typical academic paper. 
 This makes it so that understanding and verifying an AI-generated proof could take an expert years. 
 When such a proof has been formally verified in a theorem prover, this can suggest that it might be worthwhile to pursue this work. 
-For this reason, companies such as OpenAI and Anthropic as well as individual mathematicians have started to provide formal verification of their AI-generated proofs \cite{OpenAIBlog, Anthropic, Palomar}. 
+For this reason, companies such as OpenAI and Anthropic as well as individual mathematicians have started to provide formal verification of their AI-generated proofs, for example of Alpöge's proof of the Riemann Hypothesis \cite{OpenAIBlog, Anthropic, Palomar, RiemannBlog}. 
 
 The theorem prover of choice for this is usually \emph{Lean}. 
 Lean \cite{Lean} is both a functional programming language and a \emph{proof assistant}, i.e.\ a theorem prover in which the user can interactively develop a formal proof with feedback from the program. 
 Lean was created by Leonardo de Moura and its current version Lean 4 is now maintained by the Lean Focused Research Organisation (Lean FRO) which he co-founded \cite{LeanWebsite}. 
 Its popularity grew in part because of its unified community-written library for mathematics called \emph{Mathlib} \cite{Mathlib} of which the development is currently supported by the Mathlib Initiative \cite{MathlibInitiative}.
 Since its creation over 700 people have contributed to the repository and in 2026 alone, over \num{10000} commits have been made to it \cite{MathlibWebsite}. 
+Currently, it contains around \num{2500000} lines of code \cite{MathlibWebsite}. 
 
 In the same way that mathematicians still need to come to a common understanding and language about new mathematics, a unified library with high quality and agreed-upon definitions is invaluable. 
 Mathlib has continued to be mostly human written with very strict guidelines on AI usage \cite{MathlibWebsite}. 
@@ -24,11 +25,13 @@ It roughly states that for any smooth manifold with boundary $M$ there is a smoo
 This result is a well-known consequence of the theory of flows on smooth manifolds and is of particular importance in cobordism theory.
 Broadly speaking, cobordism theory studies when the disjoint union of two manifolds $N_1$ and $N_2$ an be expressed as the boundary of a compact smooth  manifold $M$, i.e.\ whether there is an $M$ such that $N_1 \sqcup N_2 \cong \boundary M$. 
 The Collar Neighbourhood Theorem provides a way to define a smooth structure on two the topological glueing of two manifolds along a common boundary. 
-It is therefore a necessary step in proving the transitivity of the cobordism relation \cite[Lemma 17.2]{Milnor1974}. 
+It is therefore a key step in proving the transitivity of the cobordism relation \cite[Lemma 17.2]{Milnor1974}. 
 
 \citeauthor{Rothgang2026} has been working on formalising cobordism theory and adding it to \mathlib \cite{Rothgang2026}. 
 The aforementioned transitivity of the cobordism relation is still missing from this work. 
-This thesis aims to start filling this whole by describing the path towards formalising the Collar Neighbourhood Theorem and realising a significant part of the formalisation. 
+This thesis aims to start filling this hole by describing the path towards formalising the Collar Neighbourhood Theorem and realising a significant part of the formalisation. 
+Tau Ceti also has plans to formalise the Smooth Collar Neighbourhood Theorem as stated in their roadmap on geometric topology \cite{TauCetiRoadmap}. 
+Its status ois currently reported as partial \cite{TauCetiRoadmap}. 
 
 There is also a version of the Collar Neighbourhood Theorem for topological manifolds due to \citeauthor{Brown1962} with later improvements by \citeauthor{Connelly1971} \cite{Brown1962,Connelly1971}. 
 The proof strategies for the smooth and topological version are completely different which is why this thesis will exclusively discuss the former. 
@@ -40,13 +43,13 @@ These increase the comfort of formalising mathematics in Lean.
 In differential geometry in \mathlib, so-called \emph{elaborators} and \emph{delaborators} are used to provide shorter notation to the user. 
 In this thesis, we discuss why and how this is done and add more elaborators and delaborators. 
 
-The overarching structure of the proof of the Collar Neighbourhood Theorem is standard material in differential geometry and can for example be found in \cite{Lee2006}. 
+The overarching structure of the proof of the Collar Neighbourhood Theorem is standard material in differential geometry and can be found in \cite{Lee2006}. 
 We will start this thesis by giving discussing some prerequisites in Chapter \ref{chap:prerequisites} focusing on the differences between the presentation in textbooks and the realisation in Lean. 
 
 In Chapter \ref{chap:inwardPointing}, we will discuss how to implement inward pointing vectors on manifolds with corners and prove basic results about them. 
 Then in Chapter \ref{chap:picardLindelof} we will prove a version of the Picard-Lindelöf Theorem for closed convex sets with non-empty interior.
 In particular, Section \ref{sec:smootheness} discusses a significant limitation of this thesis: we do not prove smoothness of flows as this would entail a lot of additional work both in the mathematical theory and formalisation. 
-This means that we only provide a full prove of the existence of rough collar neighbourhoods. 
+This means that we only provide a full proof of the existence of rough collar neighbourhoods. 
 The content of Chapters \ref{chap:inwardPointing} and \ref{chap:picardLindelof} has fully been formalised in Lean (with two exceptions in Section \ref{sec:moreOnCones}). 
 
 In Chapter \ref{chap:collarNeighbourhood}, we explain how to derive the rough Collar Neighbourhood Theorem from the Picard-Lindelöf theorem. 
@@ -55,6 +58,4 @@ For a lack of time, the results in this chapter have mostly not been formalised 
 However, taking this chapter as a blueprint, it should be straightforward to finish the formalisation of the rough Collar Neighbourhood Theorem. 
 Last, in Chapter \ref{chap:metaprogramming} we will discuss elaborators and delaborators for differential geometry in \mathlib. 
 
-The Lean code corresponding to this thesis can be found at \url{https://github.com/scholzhannah/MasterThesis}. \todo{rename? link to release?}
-
-\todo[inline]{Investigate what Tau Ceti already has}
+The Lean code corresponding to this thesis can be found at \url{https://github.com/scholzhannah/MasterThesis}.

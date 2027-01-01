@@ -29,7 +29,10 @@ We first tried the first option and considered these candidates for definitions 
 Unfortunately, this definition doesn't exclude vectors tangent to the boundary: 
 
 \begin{example}\label{ex:InwLee2}
-    Take $M$ to be the upper half plane $\mathcal{H}$ in $\bR^2$ let $p$ be $(0, 0)$ and let $\gamma \colon [0, 1) \to \mathcal{H}, x \mapsto x^2$. 
+    Take $M$ to be the upper half plane $\mathcal{H}$ in $\bR^2$ let $p$ be $(0, 0)$ and let 
+    \begin{equation*}
+        \gamma \colon [0, 1) \to \mathcal{H}, x \mapsto x^2.
+    \end{equation*}
     Then $\gamma'(0) = (1, 0)$ and thus by this definition $(1, 0)$ would be inward pointing even though it is clearly tangent to the boundary.
     See Figure \ref{fig:InwLee2} for an illustration of this example. 
 \end{example}
@@ -53,7 +56,7 @@ Unfortunately, this definition doesn't exclude vectors tangent to the boundary:
 Then we found a definition by \citeauthor{Melrose1996} of inward pointing vector fields. Here is an adapted version for individual vectors:  
 
 \begin{defi}[Inward Pointing, adapted from {\cite[Definition 1.13.10]{Melrose1996}}]\label{defi:InwMelrose}
-    Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if $\direcderiv{v}f (p) \ge 0$ for every non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$. 
+    Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if $\derivat{f}{p}(v) \ge 0$ for every non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$. 
 \end{defi}
 
 For some manifolds this definition includes vectors tangent to the boundary: 
@@ -61,7 +64,7 @@ For some manifolds this definition includes vectors tangent to the boundary:
 \begin{example}
     Take $M$ to be the upper half plane $\mathcal{H}$ in $\bR^2$ and let $p$ be $(0, 0)$. 
     Let $f$ be any non-negative function in $\smoothfunc{\mathcal{H}}$ that is zero on $\boundary{\mathcal{H}}$. 
-    Then $\direcderiv{(0, 1)}f (0, 0) = 0$. 
+    Then $\derivat{f}{(0, 0)}(0, 1) = 0$. 
     Thus $(0, 1)$ is inward pointing by this definition even though it is clearly tangent to the boundary. 
 \end{example}
 
@@ -69,7 +72,7 @@ Thus this definition is clearly intended to define what we call ``realisable''.
 To remedy this we came up with this definition: 
 
 \begin{defi}[Inward Pointing, our idea inspired by Definition \ref{defi:InwMelrose}]\label{defi:InwMelrose2}
-    Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if there is a non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$ such that $\direcderiv{v}f (p) > 0$. 
+    Let $M$ be a smooth manifold with corners. Let $p \in M$. Then $v \in \tanspace{p}{M}$ is inward pointing if and only if there is a non-negative $f \in \smoothfunc{M}$ that is zero on $\boundary{M}$ such that $\derivat{f}{p}(v) > 0$. 
 \end{defi}
 
 Note that this definition, in contrast to Definition \ref{defi:InwMelrose}, asks for the existence of such a function $f$.
@@ -78,9 +81,9 @@ Unfortunately, both of the above definitions do not work for manifolds with corn
 
 \begin{example}
     Take $M$ to be the right upper quadrant $Q_I \subset \bR^2$ and let $p$ be $(0, 0)$. 
-    Let $f$ be any non-negative function in $\smoothfunc{Q_I}$ that is zero on $\boundary{\mathcal{Q_I}}$. 
-    Then clearly $\direcderiv{(0, 1)}f (0, 0) =\direcderiv{(1, 0)}f (0, 0) = 0$. 
-    This means that the Jacobian is zero and since $f$ is smooth and thus differentiable at $(0, 0)$, this means that $\direcderiv{v}f (0, 0) = 0$ for all vectors $v$. 
+    Let $f$ be any non-negative function in $\smoothfunc{Q_I}$ that is zero on $\boundary{Q_I}$. 
+    Then clearly $\derivat{f}{(0, 0)} (0, 1) =  \derivat{f}{(0, 0)}(1, 0) = 0$. 
+    This means that the Jacobian is zero and since $f$ is smooth and thus differentiable at $(0, 0)$, this means that $\derivat{f}{(0, 0)}(v) = 0$ for all vectors $v$. 
 
     So in the case of Definition \ref{defi:InwMelrose}, this would mean that any vector was inward pointing, and in the case of Definition \ref{defi:InwMelrose2}, no vector would be inward pointing. 
 \end{example}
@@ -121,7 +124,8 @@ def IsInwardPointing {M H E : Type*} [TopologicalSpace H] [TopologicalSpace M]
   v ∈ interior {v | IsRealizable v}
 \end{lstlisting}
 
-Now we can move on to finding a definition of realisability. We first note conditions for such a definition: 
+Now we can move on to finding a definition of realisability.
+We first note conditions for such a definition.
 
 \begin{rem}\label{rem:realcond}
     A sensible definition of realisability needs to fulfil these two conditions: 
@@ -333,9 +337,9 @@ A \emph{partial $\Cn{n}$ diffeomorphism} is a diffeomorphism $f \colon s \to t$ 
 Now let us get to the actual proof: 
 
 \begin{lem}\label{lem:invariantRealisable}
-Let $M$ and $M'$ be two $\Cn{n}$ manifolds for $n > 0$, potentially over different model spaces. 
+Let $M$ and $\tilde{M}$ be two $\Cn{n}$ manifolds for $n > 0$, potentially over different model spaces. 
 Take $p \in M$ and $v \in \tanspace{p}{M}$. 
-Let $f \colon s \to s'$ be a partial $\Cn{n}$ diffeomorphism with $s \subseteq M$ and $s' \subseteq M'$ such that $p \in s$.
+Let $f \colon s \to \tilde{s}$ be a partial $\Cn{n}$ diffeomorphism with $s \subseteq M$ and $\tilde{s} \subseteq \tilde{M}$ such that $p \in s$.
 Then $v$ is realisable at $p$ if and only if $\derivat{f}{p}(v)$ is realisable at $f (p)$.
 \end{lem}
 
@@ -495,10 +499,7 @@ lemma isInwardPointing_iff_inwardPointing_extChartAt {M H E: Type*}
     IsInwardPointing v ↔
       inwardPointing (range I) (extChartAt I p p) (d% (extChartAt I p) p v) :=
   /- Proof omitted. -/
-\end{lstlisting}
-
-Here, the \lstinline|ω| in \lstinline|n : ℕ∞ω| gives analytic manifolds which we have not discussed in the text because some definitions in Section \ref{sec:differentialCalculus} would get more difficult. 
-However, the previous work applies to analytic manifolds in the same way, so we do not need to treat them differently here. 
+\end{lstlisting} 
 
 \section{Equivalence with Tangent Cone on Model Space}
 
@@ -569,7 +570,7 @@ We need to show that $c \cdot v$ is derivable.
 Take $\gamma \colon [0, \varepsilon) \to E$ such that it is differentiable at $0$ with $\gamma ([0, \varepsilon)) \subseteq C$, $\gamma (0) = p$ and $\gamma'(0) = v$. 
 We want to show that
 \begin{equation*}
-\mu \colon \Bigl[0, \frac{\varepsilon}{c}\Bigr) \to E, x \mapsto \gamma (c \cdot x)
+\mu \colon \Bigl[0, \frac{\varepsilon}{c}\Bigr) \to E,\, x \mapsto \gamma (c \cdot x)
 \end{equation*}
 witnesses that $c \cdot v$ is derivable. 
 We see that $\mu$ is derivable at $0$ and 
@@ -622,7 +623,7 @@ For every $n$, we pick an $i_n$ such that it fulfils the properties described in
 Now we use these to define a decreasing sequence recursively:
 
 \begin{equation*}
-\iota \colon \bN \to \bR, n \mapsto \begin{cases}
+\iota \colon \bN \to \bR,\, n \mapsto \begin{cases}
     i_0 & n = 0 \\ 
     \min (\frac{i_{n-1}}{2}, i_n) & \text{otherwise} \\ 
 \end{cases}
@@ -649,7 +650,7 @@ All of these follow directly from the definitions.
 We can now use this to define the required curve: 
 
 \begin{equation*}
-\gamma \colon [0, \iota_0) \to E, x \mapsto \begin{cases} \gamma_n (x) & x \in (\iota_{n + 1}, \iota_n],\\ 
+\gamma \colon [0, \iota_0) \to E,\, x \mapsto \begin{cases} \gamma_n (x) & x \in (\iota_{n + 1}, \iota_n],\\ 
 p & x = 0.\\
 \end{cases}
 \end{equation*}
@@ -799,9 +800,7 @@ For every $n \in \bN$ we have
 \begin{equation*}
 \begin{split}
 \frac{1}{N + 1 + n} \cdot w_n + p &= \frac{1}{N + 1 + n} \cdot \frac{\gamma\left(\frac{1}{N + 1 + n}\right)}{\frac{1}{N + 1 + n}} + p \\
-&= \gamma\left(\frac{1}{N + 1 + n}\right) \\
-&\in \gamma([0, \varepsilon)) \\
-&\subseteq C
+&= \gamma\left(\frac{1}{N + 1 + n}\right) \in \gamma([0, \varepsilon)) \subseteq C
 \end{split}
 \end{equation*}
 and thus $w_n$ is in the feasible cone.
@@ -811,7 +810,7 @@ So let $v$ be in the feasible cone to $C$ at $p$.
 Pick $r > 0$ such that $r \cdot v + p \in C$. 
 We want to show that 
 \begin{equation*}
-\gamma \colon [0 , r) \to E, i \mapsto i \cdot v + p
+\gamma \colon [0 , r) \to E,\, i \mapsto i \cdot v + p
 \end{equation*}
 witnesses that $v$ is derivable within $C$ at $p$. 
 Clearly, $\gamma$ is derivable at $0$ with derivative $v$. 
@@ -888,12 +887,12 @@ We start with the following lemma:
 
 \begin{lem}\label{lem:closureFeasConeInterior}
 Let $C$ be convex with non-empty interior. 
-The $\closure{\feasCone{p}{C}} = \closure{\feasCone{\interior{C}}{p}}$.
+The $\closure{\feasCone{p}{C}} = \closure{\feasCone{p}{\interior{C}}}$.
 \end{lem}
 \begin{proof}
 We show both inclusions. 
 The backward inclusion is clear. 
-For the forward direction, it suffices to show that $\feasCone{p}{C} \subseteq \closure{\feasCone{\interior{C}}{p}}$. 
+For the forward direction, it suffices to show that $\feasCone{p}{C} \subseteq \closure{\feasCone{p}{\interior{C}}}$. 
 Let $v$ be in the feasible cone to $C$ at $p$. 
 Take $r > 0$ such that $r \cdot v + p \in C$. 
 We want to show that for all $\varepsilon > 0$, there is a $w \in \feasCone{p}{\interior{C}}$ with $\norm{w - v} < \varepsilon$.
